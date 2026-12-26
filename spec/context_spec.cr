@@ -4,7 +4,7 @@ describe CUI::Context do
   it "renders owned RGBA snapshots with the software backend" do
     CUI::Context.open(160, 80) do |ctx|
       expect_raises(CUI::Error) { ctx.pixels }
-      ctx.frame { |ui| ui.viewport.x.should eq(160) }
+      ctx.frame(&.viewport.x.should(eq(160)))
       blank = ctx.pixels
       blank.size.should eq(160 * 80 * 4)
       ctx.frame { |ui| LibCUI.text_ex(ui.to_unsafe, "hello", nil) }
@@ -24,7 +24,8 @@ describe CUI::Context do
         raise "unwind"
       end
     end
-    ctx.frame { expect_raises(CUI::Error) { old.not_nil!.viewport } }
+    stale = old || fail "No frame captured"
+    ctx.frame { expect_raises(CUI::Error) { stale.viewport } }
     ctx.close
     ctx.close
     ctx.closed?.should be_true

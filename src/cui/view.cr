@@ -19,7 +19,7 @@ module CUI
 
   class Frame
     # Pass a stable key when repeating a view containing identical labels.
-    def render(view : View, *, key : String | Int32 | Nil = nil)
+    def render(view : View, *, key : String | Int32? = nil)
       return view.render(self) unless key
       scope(key) { view.render(self) }
     end
@@ -53,7 +53,7 @@ module CUI
     end
 
     {% for kind in [:row, :column, :box] %}
-      def {{kind.id}}(*, gap : Number = 0, pad : Number = 0,
+      def {{ kind.id }}(*, gap : Number = 0, pad : Number = 0,
                       width : LibCUI::Size = LibCUI::Size.new,
                       height : LibCUI::Size = LibCUI::Size.new,
                       align : LibCUI::Align = :default, justify : LibCUI::Justify = :start,
@@ -61,7 +61,7 @@ module CUI
         opts = LibCUI::Box.new(gap: gap.to_f32, pad: pad.to_f32, width: width,
           height: height, align: align, justify: justify, wrap: wrap)
         ctx = to_unsafe
-        LibCUI.{{kind.id}}_begin(ctx, pointerof(opts))
+        LibCUI.{{ kind.id }}_begin(ctx, pointerof(opts))
         begin
           yield self
         ensure

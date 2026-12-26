@@ -52,9 +52,9 @@ module CUI
 
     {% for kind in [:checkbox, :switch] %}
       # Returns the updated value, not a change flag.
-      def {{kind.id}}(label : String, value : Bool, *, disabled = false) : Bool
+      def {{ kind.id }}(label : String, value : Bool, *, disabled = false) : Bool
         opts = LibCUI::CheckOpts.new(disabled: disabled)
-        LibCUI.{{kind.id}}_ex(to_unsafe, label, pointerof(value), pointerof(opts))
+        LibCUI.{{ kind.id }}_ex(to_unsafe, label, pointerof(value), pointerof(opts))
         value
       end
     {% end %}
@@ -68,7 +68,8 @@ module CUI
       min, max = bounds.begin.to_f32, bounds.end.to_f32
       current = value.to_f32
       increment = step.to_f32
-      unless !bounds.excludes_end? && min.finite? && max.finite? && min < max && min <= current <= max && increment.finite? && increment >= 0
+      raise ArgumentError.new("Use inclusive bounds") if bounds.excludes_end?
+      unless min.finite? && max.finite? && min < max && min <= current <= max && increment.finite? && increment >= 0
         raise ArgumentError.new("Expected an inclusive slider range, in-range value and nonnegative step")
       end
       opts = LibCUI::SliderOpts.new(step: increment)

@@ -14,9 +14,9 @@ describe CUI::TextBuffer do
   it "edits UTF-8 through a focused native control" do
     buf = CUI::TextBuffer.new
     CUI::Context.open do |ctx|
-      2.times { ctx.frame { |ui| ui.input("name", buf, autofocus: true) } }
+      2.times { ctx.frame(&.input("name", buf, autofocus: true)) }
       ctx.text_input("Málaga")
-      result = ctx.frame { |ui| ui.input("name", buf, autofocus: true) }
+      result = ctx.frame(&.input("name", buf, autofocus: true))
       result.changed?.should be_true
       buf.value.should eq("Málaga")
     end

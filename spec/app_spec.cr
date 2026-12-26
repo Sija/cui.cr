@@ -24,7 +24,8 @@ describe "CUI.run" do
           raise "unwind"
         end
       end
-      expect_raises(CUI::Error) { saved.not_nil!.quit }
+      closed = saved || fail "No window captured"
+      expect_raises(CUI::Error) { closed.quit }
     end
   {% end %}
 end
