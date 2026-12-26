@@ -9,7 +9,7 @@ source = Path('src/cui/lib_cui.cr').read_text()
 c = ['#include <cui/cui_app.h>', '#include <cui/cui_render.h>', '#include <stdio.h>',
      '#include <stddef.h>', 'int main(void) {']
 cr = ['require "../../src/cui"']
-functions = re.findall(r'fun \w+ = (cui_\w+)\(', source)
+functions = re.findall(r'fun \w+ = (cui_\w+)\b', source)
 for fn in functions:
     c.append(f'printf("%p\\n", (void *)&{fn});')
 for kind, name, body in re.findall(r'^  (struct|union|enum) (\w+)\n(.*?)^  end', source, re.M | re.S):
