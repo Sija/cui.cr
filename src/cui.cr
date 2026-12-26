@@ -14,3 +14,4 @@ lib LibCUI
 end
 
 require "./cui/lib_cui"
+require "./cui/context"
