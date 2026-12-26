@@ -29,5 +29,13 @@ jobs:
       - name: Install dependencies
         run: shards install
 
+      - name: Install X11 headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libgl-dev
+
+      - name: Build CUI
+        shell: bash
+        run: sh tools/build.sh
+
       - name: Run specs
         run: crystal spec

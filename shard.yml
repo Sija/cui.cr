@@ -9,6 +9,9 @@ development_dependencies:
     github: crystal-ameba/ameba
     version: ~> 1.7.0
 
-crystal: ~> 1.19.0
+scripts:
+  postinstall: sh tools/build.sh
+
+crystal: ~> 1.19
 
 license: MIT
