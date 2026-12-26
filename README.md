@@ -47,6 +47,32 @@ end
 
 Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. To use lower-level widgets, pass the current frame to `LibCUI` functions. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
 
+## Optional block syntax
+
+Use `frame.build` for nested layouts. It runs immediately and returns the last expression. No widgets are retained. The methods are the same ones you call on `frame`, so both styles work together. Prefer explicit receivers when a view defines a helper with the same name as a widget.
+
+```crystal
+require "cui"
+
+name = CUI::TextBuffer.new
+CUI.run("Profile") do |frame, window|
+  frame.build do
+    column(pad: 24, gap: 8) do
+      label("Name")
+      input("name", name)
+      button("Clear", disabled: name.empty?) { name.clear }
+      tooltip("Clear the name field")
+      muted("Press Escape to close")
+    end
+  end
+  window.quit if frame.shortcut?(:escape)
+end
+```
+
+`button` runs its block on activation and still returns a Boolean. Call `tooltip` or `last_hovered?` immediately after the target widget. `gap(12)` inserts fixed space; `spacer` takes up flexible space. `label`, `secondary` and `muted` use the current theme.
+
+Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, ctrl: true)` for an exact modifier match. Extra modifiers prevent a match. `super_key: true` means Command on macOS. These are raw input queries, not focus-aware command handlers.
+
 ## Development
 
 From a checkout, run `shards install` and `sh tools/build.sh` before `crystal spec`. With a desktop session, `crystal spec -Dwindow_specs` also exercises hidden windows. Run `crystal run examples/counter.cr` for the interactive example.
