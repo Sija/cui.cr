@@ -22,6 +22,15 @@ module CUI
       String.new(to_unsafe)
     end
 
+    def empty? : Bool
+      @bytes[0].zero?
+    end
+
+    # Reset the text without reallocating its storage.
+    def clear : Nil
+      @bytes[0] = 0_u8
+    end
+
     def to_unsafe
       @bytes.to_unsafe
     end

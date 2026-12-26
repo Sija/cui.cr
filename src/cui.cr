@@ -16,5 +16,6 @@ end
 require "./cui/lib_cui"
 require "./cui/context"
 require "./cui/view"
+require "./cui/interaction"
 require "./cui/controls"
 require "./cui/app"
