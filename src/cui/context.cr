@@ -21,10 +21,21 @@ module CUI
       @handle = Pointer(LibCUI::Ctx).null
     end
 
+    private def check_active!
+      raise Error.new("Frame has ended") if @handle.null?
+    end
+
     # Borrow for direct LibCUI calls. Never retain or free the pointer.
     def to_unsafe
-      raise Error.new("Frame has ended") if @handle.null?
+      check_active!
       @handle
+    end
+
+    # Make frame methods available without a receiver inside this block.
+    # The block executes immediately and returns its last expression.
+    def build(&)
+      check_active!
+      with self yield
     end
 
     def viewport
