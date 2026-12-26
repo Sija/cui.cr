@@ -37,5 +37,14 @@ jobs:
         shell: bash
         run: sh tools/build.sh
 
+      - name: Check macOS deployment target compatibility
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          crystal build examples/counter.cr -o "$RUNNER_TEMP/counter" 2>&1 | tee "$RUNNER_TEMP/counter.log"
+          if grep -E 'libcui\.a.*(newer than target minimum|built for newer macOS)' "$RUNNER_TEMP/counter.log"; then
+            exit 1
+          fi
+
       - name: Run specs
         run: crystal spec
