@@ -40,12 +40,12 @@ module CUI
     def input(id : String, buffer : TextBuffer, *, multiline = false, autofocus = false,
               password = false, disabled = false, placeholder : String = "") : Edit
       opts = LibCUI::InputOpts.new(autofocus: autofocus, password: password,
-        disabled: disabled, placeholder: placeholder.to_unsafe)
+        disabled: disabled, placeholder: placeholder)
       capacity = LibC::SizeT.new(buffer.capacity + 1)
       flags = if multiline
-                LibCUI.textarea_ex(to_unsafe, id, buffer, capacity, pointerof(opts))
+                LibCUI.textarea_ex(self, id, buffer, capacity, pointerof(opts))
               else
-                LibCUI.input_ex(to_unsafe, id, buffer, capacity, pointerof(opts))
+                LibCUI.input_ex(self, id, buffer, capacity, pointerof(opts))
               end
       Edit.new(flags)
     end
@@ -54,13 +54,13 @@ module CUI
       # Returns the updated value, not a change flag.
       def {{ kind.id }}(label : String, value : Bool, *, disabled = false) : Bool
         opts = LibCUI::CheckOpts.new(disabled: disabled)
-        LibCUI.{{ kind.id }}_ex(to_unsafe, label, pointerof(value), pointerof(opts))
+        LibCUI.{{ kind.id }}_ex(self, label, pointerof(value), pointerof(opts))
         value
       end
     {% end %}
 
     def radio(label : String, current : Int32, option : Int32) : Int32
-      LibCUI.radio_ex(to_unsafe, label, pointerof(current), option, nil)
+      LibCUI.radio_ex(self, label, pointerof(current), option, nil)
       current
     end
 
@@ -73,20 +73,20 @@ module CUI
         raise ArgumentError.new("Expected an inclusive slider range, in-range value and nonnegative step")
       end
       opts = LibCUI::SliderOpts.new(step: increment)
-      LibCUI.slider_ex(to_unsafe, label, pointerof(current), min, max, pointerof(opts))
+      LibCUI.slider_ex(self, label, pointerof(current), min, max, pointerof(opts))
       current
     end
 
     def select(id : String, items : Array(String), index : Int32) : Int32
       raise ArgumentError.new("Invalid choice") unless 0 <= index < items.size
       pointers = items.map(&.to_unsafe)
-      LibCUI.select_ex(to_unsafe, id, pointers, items.size, pointerof(index), nil)
+      LibCUI.select_ex(self, id, pointers, items.size, pointerof(index), nil)
       index
     end
 
     def progress(value : Number)
       raise ArgumentError.new("Expected progress between 0 and 1") unless 0 <= value <= 1
-      LibCUI.progress_ex(to_unsafe, value.to_f32, nil)
+      LibCUI.progress_ex(self, value.to_f32, nil)
     end
   end
 end

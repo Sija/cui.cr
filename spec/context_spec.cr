@@ -7,7 +7,7 @@ describe CUI::Context do
       ctx.frame(&.viewport.x.should(eq(160)))
       blank = ctx.pixels
       blank.size.should eq(160 * 80 * 4)
-      ctx.frame { |ui| LibCUI.text_ex(ui.to_unsafe, "hello", nil) }
+      ctx.frame { |ui| LibCUI.text_ex(ui, "hello", nil) }
       ctx.pixels.should_not eq(blank)
     end
   end

@@ -33,7 +33,7 @@ module CUI
   def self.run(title : String, *, width : Int32 = 800, height : Int32 = 600,
                theme : LibCUI::ThemeMode = :light, hidden : Bool = false, &)
     raise ArgumentError.new("Invalid window dimensions") unless width > 0 && height > 0
-    desc = LibCUI::AppDesc.new(title: title.to_unsafe, width: width, height: height,
+    desc = LibCUI::AppDesc.new(title: title, width: width, height: height,
       theme: theme, hidden: hidden)
     Window.run(desc) { |frame, window| yield frame, window }
   end

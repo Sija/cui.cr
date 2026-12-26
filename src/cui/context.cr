@@ -28,24 +28,24 @@ module CUI
     end
 
     def viewport
-      LibCUI.viewport_size(to_unsafe)
+      LibCUI.viewport_size(self)
     end
 
     def theme
-      LibCUI.get_theme_mode(to_unsafe)
+      LibCUI.get_theme_mode(self)
     end
 
     def theme=(mode : LibCUI::ThemeMode)
-      LibCUI.set_theme(to_unsafe, mode)
+      LibCUI.set_theme(self, mode)
     end
 
     def accent
-      LibCUI.get_accent(to_unsafe)
+      LibCUI.get_accent(self)
     end
 
     def accent=(value : LibCUI::Accent)
       raise ArgumentError.new("Invalid accent") if value.count?
-      LibCUI.set_accent(to_unsafe, value)
+      LibCUI.set_accent(self, value)
     end
   end
 
@@ -121,7 +121,7 @@ module CUI
       handle = idle
       raise Error.new("No frame rendered") unless @rendered
       bytes = Bytes.new(@width * @height * 4)
-      LibCUI.sw_render(@renderer, LibCUI.get_draw_data(handle), bytes.to_unsafe, @width, @height, @width * 4, LibCUI::SwFormat::Rgba)
+      LibCUI.sw_render(@renderer, LibCUI.get_draw_data(handle), bytes, @width, @height, @width * 4, LibCUI::SwFormat::Rgba)
       bytes
     end
 
