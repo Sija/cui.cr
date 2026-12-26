@@ -5,7 +5,12 @@ import subprocess
 import tempfile
 import sys
 
-source = Path('src/cui/lib_cui.cr').read_text()
+index = Path('src/cui/lib_cui.cr')
+groups = re.findall(r'^require "\./lib_cui/(\w+)"$', index.read_text(), re.M)
+directory = index.with_suffix('')
+if not groups or sorted(groups) != sorted(p.stem for p in directory.glob('*.cr')):
+    raise SystemExit('Binding index does not match the generated files')
+source = '\n'.join((directory / f'{group}.cr').read_text() for group in groups)
 c = ['#include <cui/cui_app.h>', '#include <cui/cui_render.h>', '#include <stdio.h>',
      '#include <stddef.h>', 'int main(void) {']
 cr = ['require "../../src/cui"']

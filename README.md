@@ -45,7 +45,7 @@ CUI::Context.open(320, 180) do |ctx|
 end
 ```
 
-Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. To use lower-level widgets, pass the current frame to `LibCUI` functions in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
+Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. To use lower-level widgets, pass the current frame to `LibCUI` functions. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
 
 ## Development
 
