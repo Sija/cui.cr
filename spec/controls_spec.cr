@@ -24,6 +24,36 @@ describe CUI::TextBuffer do
 end
 
 describe "form controls" do
+  it "updates the selected tab after a click and preserves it on the next frame" do
+    CUI::Context.open(320, 100) do |ctx|
+      index = 0
+      draw = -> {
+        ctx.frame do |ui|
+          index = ui.tabs("pages", ["One", "Two"], index, variant: :pill, full_width: true)
+        end
+      }
+      2.times { draw.call }
+      index.should eq(0)
+      ctx.mouse_move(240, 16)
+      draw.call
+      ctx.mouse_button(true)
+      draw.call
+      ctx.mouse_button(false)
+      draw.call.should eq(1)
+      draw.call.should eq(1)
+    end
+  end
+
+  it "validates tab indexes before calling CUI" do
+    CUI::Context.open do |ctx|
+      ctx.frame do |ui|
+        ui.tabs("pages", ["One"]).should eq(0)
+        expect_raises(ArgumentError) { ui.tabs("empty", [] of String) }
+        expect_raises(ArgumentError) { ui.tabs("bad", ["One"], 1) }
+      end
+    end
+  end
+
   it "returns current values and rejects invalid ranges and indexes" do
     CUI::Context.open do |ctx|
       ctx.frame do |ui|
