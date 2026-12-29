@@ -37,6 +37,18 @@ jobs:
         shell: bash
         run: sh tools/build.sh
 
+      - name: Check the bindings against the headers
+        if: runner.os != 'Windows'
+        run: crystal run tools/check_abi.cr
+
+      # Once is enough, and the formatter of a nightly Crystal may differ.
+      - name: Check that the bindings are up to date
+        if: runner.os == 'Linux' && matrix.crystal == 'latest'
+        run: |
+          crystal run tools/generate.cr
+          git add --intent-to-add src
+          git diff --exit-code src
+
       - name: Check macOS deployment target compatibility
         if: runner.os == 'macOS'
         shell: bash
