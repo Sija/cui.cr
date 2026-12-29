@@ -178,7 +178,7 @@ class CUI::Frame
   end
 
   private def picked(selected : Int32, index : Nil) : Int32?
-    selected if selected >= 0
+    found selected
   end
 
   # The native controls clamp or ignore a bad index, which would hide a bug.
