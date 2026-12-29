@@ -12,7 +12,7 @@ Crystal views and bindings for [CUI](https://github.com/yappologistic/CUI), an i
        github: Sija/cui.cr
    ```
 
-2. Install Git, CMake, a C compiler and platform development headers (X11 and OpenGL on Linux; Xcode command line tools on macOS). Run `shards install`. The postinstall script fetches the pinned CUI 1.6.0 source and builds a static library. No system CUI installation is required.
+2. Install Git, CMake, a C compiler and platform development headers (X11 and OpenGL on Linux; Xcode command line tools on macOS). Run `shards install`. The postinstall script fetches the source of CUI, at a pinned commit after 1.6.0, and builds a static library. No system CUI installation is required.
 
 ## Usage
 

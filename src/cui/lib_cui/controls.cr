@@ -46,6 +46,17 @@ lib LibCUI
     Sm = 1
     Lg = 2
   end
+  enum Tone
+    Neutral = 0
+    Info    = 1
+    Success = 2
+    Warning = 3
+    Danger  = 4
+    Violet  = 5
+    Teal    = 6
+    Rose    = 7
+    Accent  = 8
+  end
 
   struct ButtonOpts
     __ : LibC::Int
@@ -129,6 +140,8 @@ lib LibCUI
     height : Float32
     prefix : UInt8*
     suffix : UInt8*
+    badge : UInt8*
+    badge_tone : Tone
   end
 
   fun input_ex = cui_input_ex(Ctx*, UInt8*, UInt8*, LibC::SizeT, InputOpts*) : LibC::Int

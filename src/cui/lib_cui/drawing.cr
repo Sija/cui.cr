@@ -49,6 +49,8 @@ lib LibCUI
   fun frame_strdup = cui_frame_strdup(Ctx*, UInt8*) : UInt8*
   fun wheel_region = cui_wheel_region(Ctx*, Id, Rect) : Void
   fun wheel_take = cui_wheel_take(Ctx*, Id, Vec2*) : Bool
+  fun pinch_region = cui_pinch_region(Ctx*, Id, Rect) : Void
+  fun pinch_take = cui_pinch_take(Ctx*, Id, Float32*) : Bool
   fun state = cui_state(Ctx*, Id, LibC::SizeT) : Void*
   fun state_on_free = cui_state_on_free(Ctx*, Id, (Ctx*, Void* -> Void)) : Void
   fun animate = cui_animate(Ctx*, Id, Float32) : Float32

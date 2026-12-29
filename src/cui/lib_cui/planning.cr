@@ -60,6 +60,7 @@ lib LibCUI
     day_names : UInt8**
     hour12 : Bool
     today : Date
+    movable : Bool
   end
 
   struct MonthResult
@@ -67,6 +68,8 @@ lib LibCUI
     day_clicked : Bool
     day_activated : Bool
     month_changed : Bool
+    moved : LibC::Int
+    moved_days : LibC::Int
   end
 
   fun month_calendar_ex = cui_month_calendar_ex(Ctx*, UInt8*, Date*, MonthEvent*, LibC::Int, MonthOpts*) : MonthResult

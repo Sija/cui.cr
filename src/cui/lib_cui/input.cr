@@ -99,15 +99,23 @@ lib LibCUI
     Count      = 7
   end
   enum InputEventKind
-    MouseMove   = 0
-    MouseButton = 1
-    MouseLeave  = 2
-    Scroll      = 3
-    Key         = 4
-    Text        = 5
-    Focus       = 6
-    Touch       = 7
-    TouchMove   = 8
+    MouseMove   =  0
+    MouseButton =  1
+    MouseLeave  =  2
+    Scroll      =  3
+    Key         =  4
+    Text        =  5
+    Focus       =  6
+    Touch       =  7
+    TouchMove   =  8
+    ScrollPhase =  9
+    Pinch       = 10
+  end
+  enum ScrollPhase
+    Wheel     = 0
+    Fingers   = 1
+    Momentum  = 2
+    Cancelled = 3
   end
 
   struct InputEvent
@@ -121,6 +129,8 @@ lib LibCUI
     down : Bool
     focused : Bool
     text : UInt8*
+    phase : ScrollPhase
+    scale : Float32
   end
 
   alias InputHookFn = (Ctx*, InputEvent*, Void* -> Bool)
@@ -133,9 +143,14 @@ lib LibCUI
   fun input_mouse_button = cui_input_mouse_button(Ctx*, MouseButton, Bool) : Void
   fun input_mouse_leave = cui_input_mouse_leave(Ctx*) : Void
   fun input_scroll = cui_input_scroll(Ctx*, Float32, Float32) : Void
+  fun input_pinch = cui_input_pinch(Ctx*, Float32) : Void
   fun input_key = cui_input_key(Ctx*, Key, Bool, LibC::Int) : Void
   fun input_text = cui_input_text(Ctx*, UInt8*) : Void
   fun input_focus = cui_input_focus(Ctx*, Bool) : Void
+  fun input_selection = cui_input_selection(Ctx*, LibC::Int, LibC::Int) : Void
+  fun input_replace = cui_input_replace(Ctx*, LibC::Int, LibC::Int, UInt8*) : Void
+  fun input_replace_sel = cui_input_replace_sel(Ctx*, LibC::Int, LibC::Int, UInt8*, LibC::Int, LibC::Int) : Void
+  fun input_scroll_phase = cui_input_scroll_phase(Ctx*, ScrollPhase) : Void
   fun input_touch = cui_input_touch(Ctx*, LibC::Int, Bool, Float32, Float32) : Void
   fun input_touch_move = cui_input_touch_move(Ctx*, LibC::Int, Float32, Float32) : Void
   fun input_touch_cancel = cui_input_touch_cancel(Ctx*, LibC::Int) : Void
@@ -153,6 +168,8 @@ lib LibCUI
   struct WindowFrame
     maximized : Bool
     resizable : Bool
+    system_buttons : Bool
+    system_buttons_rect : Rect
   end
 
   enum WindowButton
@@ -171,6 +188,7 @@ lib LibCUI
     draw_emoji : (Void*, UInt8*, LibC::Int, LibC::Int, UInt8* -> Bool)
     window_frame : (Void*, WindowFrame* -> Bool)
     window_button : (Void*, WindowButton -> Void)
+    set_edit_doc : (Void*, UInt8*, LibC::Int, LibC::Int, Bool, Void* -> Void)
   end
 
   fun set_platform = cui_set_platform(Ctx*, PlatformIface*) : Void

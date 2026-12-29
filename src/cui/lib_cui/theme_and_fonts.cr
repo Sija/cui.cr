@@ -32,6 +32,7 @@ lib LibCUI
     shadow_floating : Shadow[2]
     motion : Float32
     font_scale : Float32
+    spacing : Float32
   end
 
   fun set_theme = cui_set_theme(Ctx*, ThemeMode) : Void
