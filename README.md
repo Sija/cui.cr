@@ -109,6 +109,18 @@ ui.table("orders", columns, sort: sort) do
 end
 ```
 
+## Window
+
+`CUI.run` takes the size, theme, accent and more. The block's second argument is the `CUI::Window`, with the title, size, state, file dialogs and screenshots. Save `window.placement` and pass it back as `placement:` to reopen a window where it was.
+
+`backdrop:` asks for a system material behind the window, and `backdrop_opacity:` sets how much of the theme's background covers it. With `custom_title_bar: true` the app draws its own title bar, on Windows and macOS. Not every system has them, so check `window.backdrop` and `window.custom_title_bar?` for what the window got.
+
+Call `window.quit` to close the window from the block, where Crystal does not allow `break`: CUI also calls the block while the user drags an edge of the window, to redraw it at the new size.
+
+Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)` on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work on another thread, publish its result safely and call `window.wake`, the only method allowed outside the window's thread.
+
+To ask before closing, set `window.intercept_close = true`, check `window.close_requested?` and call `window.quit` when done.
+
 ## Optional block syntax
 
 Use `frame.build` for nested layouts. It runs immediately and returns the last expression. No widgets are retained. The methods are the same ones you call on `frame`, so both styles work together. Prefer explicit receivers when a view defines a helper with the same name as a widget. `select` is a Crystal keyword, so it always needs one: `build` also yields the frame.
