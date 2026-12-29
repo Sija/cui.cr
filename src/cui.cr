@@ -14,6 +14,7 @@ lib LibCUI
 end
 
 require "./cui/lib_cui"
+require "./cui/icon"
 require "./cui/context"
 require "./cui/view"
 require "./cui/interaction"

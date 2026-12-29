@@ -75,9 +75,9 @@ Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, c
 
 ## Development
 
-From a checkout, run `shards install` and `sh tools/build.sh` before `crystal spec`. With a desktop session, `crystal spec -Dwindow_specs` also exercises hidden windows. Run `crystal run examples/counter.cr` for the interactive example.
+From a checkout, run `shards install` and `sh tools/build.sh` before `crystal spec --order random`. With a desktop session, `-Dwindow_specs` also exercises hidden windows. When a run fails, repeat its order with the seed it prints: `--order <seed>`. Run `crystal run examples/counter.cr` for the interactive example.
 
-Regenerate bindings with `python3 tools/generate.py lib/cui-native` using Clang. On macOS or Linux, `python3 tools/check_abi.py` links the declared symbols and compares C sizes and field offsets with Crystal. This checks layout, not the behavior of every upstream widget.
+Regenerate the bindings and `CUI::Icon` with `crystal run tools/generate.cr`, which needs Clang. On macOS or Linux, `crystal run tools/check_abi.cr` links the declared symbols and compares C sizes, field offsets and constants with Crystal. This checks layout, not the types of parameters or the behavior of every upstream widget.
 
 ## Contributing
 
