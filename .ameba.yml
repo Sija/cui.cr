@@ -4,6 +4,7 @@ Naming/BlockParameterName:
 # Mistakes the bodies of `activatable def` and `choosable def` for arguments.
 Lint/AssignmentInCallArgument:
   Excluded:
+    - src/cui/actions.cr
     - src/cui/buttons.cr
     - src/cui/controls.cr
     - src/cui/data.cr
