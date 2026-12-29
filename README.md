@@ -149,11 +149,12 @@ Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, c
 
 ## Examples
 
-`examples/` has ports of the CUI examples. Run one with `crystal run examples/todo.cr`.
+`examples/` has ports of all the CUI examples. Run one with `crystal run examples/gallery.cr`.
 
 | Example | Shows |
 | --- | --- |
 | `hello`, `counter`, `todo` | The basics: state, input, lists, dialogs |
+| `gallery` | Every widget, a page for each group. The command palette finds each page and component |
 | `dashboard`, `finance`, `tracker` | Charts, tables and figures |
 | `mail`, `notes`, `assistant`, `settings` | Layouts that adapt to the window |
 | `music`, `caffeine`, `mindmap` | Custom drawing and direct manipulation |
