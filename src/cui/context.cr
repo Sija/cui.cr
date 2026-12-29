@@ -139,18 +139,55 @@ module CUI
       LibCUI.input_mouse_move(idle, x.to_f32, y.to_f32)
     end
 
+    # Presses or releases a mouse button.
+    #
+    # A press and a release that come before the same frame, as a tap on a
+    # trackpad does, click in that frame. The button counts as held in it, and as
+    # released in the next one.
     def mouse_button(down : Bool, button : MouseButton = :left)
       LibCUI.input_mouse_button(idle, button, down)
     end
 
     # Moves the pointer out of the window.
+    #
+    # While a mouse button is down, `Frame#mouse_position` stays where it was, so
+    # what is dragged does not jump. Releasing the button then clicks nothing.
     def mouse_leave
       LibCUI.input_mouse_leave(idle)
     end
 
     # Scrolls by wheel steps. A positive *y* scrolls up.
+    #
+    # A scroll stays with what was under the pointer when it began, whatever
+    # comes there meanwhile. A wheel starts another one after a pause of half a
+    # second, a move of the pointer or a click, a trackpad when fingers come down
+    # again (see `#scroll_phase=`), and both when a modifier key changes.
     def scroll(y : Number, x : Number = 0)
       LibCUI.input_scroll(idle, x.to_f32, y.to_f32)
+    end
+
+    # Tells what the following calls of `#scroll` come from: a wheel, fingers on
+    # a trackpad, or the momentum after they lift. A swipe row follows the
+    # fingers and settles when they lift.
+    #
+    # ```
+    # context.scroll_phase = :fingers
+    # context.scroll(0, x: -2)
+    # context.scroll_phase = :momentum
+    # ```
+    #
+    # `:cancelled` is for a swipe that the system took away: the row settles as
+    # after `:momentum`, and runs no action.
+    def scroll_phase=(phase : ScrollPhase)
+      LibCUI.input_scroll_phase(idle, phase)
+    end
+
+    # Pinches on a trackpad: zooms what is under the pointer by a factor. A
+    # *scale* above 1 zooms in, below 1 zooms out.
+    def pinch(scale : Number)
+      factor = scale.to_f32
+      raise ArgumentError.new("Invalid pinch scale") unless factor.finite? && factor > 0
+      LibCUI.input_pinch(idle, factor)
     end
 
     # Drops files at a position, for `Frame#dropped_files`.
