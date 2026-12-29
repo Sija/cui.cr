@@ -46,4 +46,17 @@ describe CUI::Frame do
     stage.press(:delete)
     times.should eq([8.0, 12.0])
   end
+
+  it "limits the labels of an axis" do
+    CUI::Context.open do |ctx|
+      series = [CUI::DotSeries.new([1, 2])]
+      ctx.frame do |ui|
+        ui.dot_chart("chart", series, x_range: 0..10_000, x_step: 1)
+        ui.event_track("track", [0.5], 0..10_000, label_step: 1)
+        expect_raises(ArgumentError) { ui.dot_chart("chart", series, x_range: 0..86_400, x_step: 1) }
+        expect_raises(ArgumentError) { ui.dot_chart("chart", series, x_step: 1e-9) }
+        expect_raises(ArgumentError) { ui.event_track("track", [0.5], 0..86_400, label_step: 1) }
+      end
+    end
+  end
 end

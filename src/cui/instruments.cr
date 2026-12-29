@@ -81,6 +81,8 @@ class CUI::Frame
       opts.x_min = x_range.begin.to_f64
       opts.x_max = x_range.end.to_f64
     end
+    # Without a range the axis counts the values.
+    check_axis(x_range ? opts.x_max - opts.x_min : size, x_step)
     if annotations
       opts.annotations = kept(annotations.map { |mark| native_annotation(mark) })
       opts.annotation_count = annotations.size
@@ -95,6 +97,12 @@ class CUI::Frame
     end
     result = LibCUI.dot_chart_ex(self, id, kept(entries), entries.size, size, pointerof(opts))
     DotChartResult.new(found(result.hovered), result.x, result.value, result.clicked)
+  end
+
+  # CUI goes through every label, so a tiny step would freeze the window.
+  private def check_axis(length : Number, step : Number) : Nil
+    return unless step > 0 && length / step > 10_000
+    raise ArgumentError.new("Expected a step for up to 10000 labels")
   end
 
   private def axis_label(label : Float64 -> String) : Void*
@@ -118,6 +126,7 @@ class CUI::Frame
                   width : Size | Number? = nil) : EventTrackResult
     check_choice(times, selected)
     slider_bounds(bounds)
+    check_axis(bounds.end.to_f64 - bounds.begin.to_f64, label_step)
     raise ArgumentError.new("Expected up to #{capacity} times") if times.size > capacity
     index = selected || -1
     count = times.size
