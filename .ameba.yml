@@ -7,6 +7,7 @@ Lint/AssignmentInCallArgument:
     - src/cui/actions.cr
     - src/cui/assistant.cr
     - src/cui/buttons.cr
+    - src/cui/collaboration.cr
     - src/cui/controls.cr
     - src/cui/creative.cr
     - src/cui/data.cr
