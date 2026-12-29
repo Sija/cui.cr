@@ -4,7 +4,6 @@
 # dot-matrix chart with annotations, an event track under it, readouts and a
 # dot-matrix display.
 require "../src/cui"
-require "./support/native"
 
 class Caffeine < CUI::View
   MAX_CUPS  =  12
@@ -17,7 +16,7 @@ class Caffeine < CUI::View
 
   # Hours since midnight, sorted.
   @cups = [8.0, 10.75, 12.25]
-  @selected = 2
+  @selected : Int32? = 2
 
   def render(ui : CUI::Frame)
     curves = @cups.map { |cup| Array(Float32).new(SAMPLES) { |sample| level(cup, time_of(sample)).to_f32 } }
@@ -35,7 +34,7 @@ class Caffeine < CUI::View
         end
         ui.spacer
         verdict = self.verdict
-        native ui.dot_display(verdict, pitch: 3, width: CUI.grow, accent: verdict.starts_with?("OVER"))
+        ui.dot_display(verdict, pitch: 3, width: CUI.grow, accent: verdict.starts_with?("OVER"))
       end
     end
   end
@@ -48,10 +47,10 @@ class Caffeine < CUI::View
           font: :mono, color: :text_muted, size: 12)
       end
       ui.spacer
-      native ui.readout("PEAK", @cups.empty? ? "—" : "%.0f" % peak, unit: "MG", size: :sm,
+      ui.readout("PEAK", @cups.empty? ? "—" : "%.0f" % peak, unit: "MG", size: :sm,
         detail: @cups.empty? ? "" : clock(peak_at))
       over = at_bed > LIMIT_MG
-      native ui.readout("AT BED", "%.0f" % at_bed, unit: "MG", size: :sm, accent: over,
+      ui.readout("AT BED", "%.0f" % at_bed, unit: "MG", size: :sm, accent: over,
         detail: over ? "OVER THE LINE" : "UNDER THE LINE")
     end
   end
@@ -59,32 +58,27 @@ class Caffeine < CUI::View
   # One series per cup, the selected one in the accent color.
   private def chart(ui, curves, peak, peak_at, at_bed)
     series = curves.map_with_index do |curve, index|
-      native DotSeries.new(values: curve, accent: index == @selected)
+      CUI::DotSeries.new(curve, accent: index == @selected)
     end
-    notes = [native ChartAnnotation.new(kind: :y, y: LIMIT_MG, label: "50")]
+    notes = [CUI::Annotation.y(LIMIT_MG, "50")]
     unless @cups.empty?
-      notes << native ChartAnnotation.new(kind: :x, x: BEDTIME, label: "BED 23:00", detail: "%.0f MG STILL IN YOU" % at_bed)
-      notes << native ChartAnnotation.new(kind: :x, x: peak_at, label: "PEAK %.0f MG" % peak, detail: clock(peak_at))
+      notes << CUI::Annotation.x(BEDTIME, "BED 23:00", detail: "%.0f MG STILL IN YOU" % at_bed)
+      notes << CUI::Annotation.x(peak_at, "PEAK %.0f MG" % peak, detail: clock(peak_at))
     end
-    result = native ui.dot_chart("level", series, series.size, SAMPLES, height: 300,
-      x_min: DAY.begin, x_max: DAY.end, x_units: :hours, min: 0, max: 260, unit: "MG", no_axis: true,
-      annotations: notes, annotation_count: notes.size)
+    result = ui.dot_chart("level", series, height: 300, x_range: DAY, units: :hours, min: 0, max: 260, unit: "MG",
+      axis: false, annotations: notes)
     pour((result.x * 4 + 0.5).floor / 4) if result.clicked && @cups.size < MAX_CUPS
   end
 
-  # The track moves, adds and removes the cups in place, and keeps them sorted.
   private def event_track(ui)
-    buffer = Slice(Float64).new(MAX_CUPS) { |index| @cups[index]? || 0.0 }
-    count = @cups.size
-    native ui.event_track("cups", buffer, pointerof(count), MAX_CUPS, DAY.begin, DAY.end, step: 0.25,
-      units: :hours, label_step: 6, selected: pointerof(@selected))
-    @cups = buffer[0, count].to_a
+    result = ui.event_track("cups", @cups, DAY, @selected, step: 0.25, units: :hours, label_step: 6, capacity: MAX_CUPS)
+    @cups, @selected = result.times, result.selected
   end
 
   private def pour(time)
     index = @cups.index { |cup| cup > time }
     # A second cup at the time of the last one leaves that selected.
-    repeated = index.nil? && @selected >= 0 && @cups[@selected]? == time
+    repeated = index.nil? && @selected == @cups.size - 1 && @cups.last? == time
     @cups.insert(index || @cups.size, time)
     @selected = index || @cups.size - 1 unless repeated
   end

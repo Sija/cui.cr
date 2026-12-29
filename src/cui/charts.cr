@@ -88,17 +88,18 @@ class CUI::Frame
         opts.x_max = x_range.end.to_f64
       end
       if annotations
-        marks = annotations.map do |mark|
-          LibCUI::ChartAnnotation.new(kind: mark.kind, x: mark.x, y: mark.y,
-            label: cstr(mark.label), detail: cstr(mark.detail),
-            accent: mark.accent, color: paint(mark.color))
-        end
+        marks = annotations.map { |mark| native_annotation(mark) }
         opts.annotations = marks
         opts.annotation_count = marks.size
       end
       LibCUI.{{ kind.id }}_chart_ex(self, id, entries, entries.size, pointerof(opts))
     end
   {% end %}
+
+  private def native_annotation(mark : Annotation) : LibCUI::ChartAnnotation
+    LibCUI::ChartAnnotation.new(kind: mark.kind, x: mark.x, y: mark.y, label: cstr(mark.label),
+      detail: cstr(mark.detail), accent: mark.accent, color: paint(mark.color))
+  end
 
   # A ring of labelled shares. *slices* pairs labels with values, like a hash.
   # The middle shows the total, or the leading share when *format* has a `%%`.

@@ -12,23 +12,22 @@ class Gallery::SmartInputs < Gallery::Page
   @salary = 98_000.0
   @url = CUI::TextBuffer.new("cui.dev", capacity: 95)
   @weight = CUI::TextBuffer.new("72", capacity: 15)
-  @palette_keys = LibCUI::KeyCombo.new(mods: PRIMARY | LibCUI::Mod::Shift.value, key: CUI::Key::P)
-  @search_keys = LibCUI::KeyCombo.new
+  @palette_keys : CUI::Shortcut? = CUI::Shortcut.new(:p, primary: true, shift: true)
+  @search_keys : CUI::Shortcut?
   @message = CUI::TextBuffer.new("Release notes are up ", capacity: 159)
-  @recent_emoji = CUI::TextBuffer.new(capacity: 255)
-  @skin_tone = 0
+  @emoji = CUI::EmojiMemory.new
 
   def render(ui : CUI::Frame)
     section(ui, "Inline edit", "Click the text to edit it in place. Enter saves, Esc cancels.")
     ui.column(gap: 6) do
-      native ui.inline_edit("title", @title, @title.capacity + 1, font: :display, size: 26)
-      native ui.inline_edit("owner", @owner, @owner.capacity + 1, placeholder: "Add an owner")
+      ui.inline_edit("title", @title, font: :display, size: 26)
+      ui.inline_edit("owner", @owner, placeholder: "Add an owner")
     end
     section(ui, "Scrub fields", "Drag sideways to change the value, Shift for fine steps, click to type.")
     ui.row(gap: 12, wrap: true) do
-      native ui.scrub("Opacity", pointerof(@opacity), 0, 100, suffix: "%")
-      native ui.scrub("Radius", pointerof(@radius), 0, 48, step: 0.5, format: "%.1f", suffix: "px")
-      native ui.scrub("Blur", pointerof(@blur), 0, 80, suffix: "px", width: 140)
+      @opacity = ui.scrub("Opacity", @opacity, 0..100, suffix: "%")
+      @radius = ui.scrub("Radius", @radius, 0..48, step: 0.5, format: "%.1f", suffix: "px")
+      @blur = ui.scrub("Blur", @blur, 0..80, suffix: "px", width: 140)
     end
     money(ui)
     section(ui, "Prefix and suffix", "Any text field can carry muted text before and after the value.")
@@ -38,8 +37,8 @@ class Gallery::SmartInputs < Gallery::Page
     end
     section(ui, "Shortcut recorder", "Click, then press a combination. Backspace clears.")
     ui.row(gap: 12, wrap: true) do
-      native ui.shortcut_recorder("palette-key", pointerof(@palette_keys))
-      native ui.shortcut_recorder("search-key", pointerof(@search_keys), placeholder: "Record shortcut")
+      @palette_keys = ui.shortcut_recorder("palette-key", @palette_keys)
+      @search_keys = ui.shortcut_recorder("search-key", @search_keys, placeholder: "Record shortcut")
     end
     emoji(ui)
   end
@@ -48,10 +47,10 @@ class Gallery::SmartInputs < Gallery::Page
     section(ui, "Money", "Grouped digits at rest, plain digits while typing.")
     ui.row(gap: 12, align: :start) do
       ui.box(width: 240) do
-        native ui.money_input("amount", pointerof(@amount), label: "Amount", code: "USD")
+        @amount = ui.money_input("amount", @amount, label: "Amount", code: "USD")
       end
       ui.box(width: 240) do
-        native ui.money_input("salary", pointerof(@salary), label: "Salary", symbol: "€", code: "EUR", decimals: -1,
+        @salary = ui.money_input("salary", @salary, label: "Salary", symbol: "€", code: "EUR", decimals: 0,
           hint: "Gross per year")
       end
     end
@@ -63,9 +62,7 @@ class Gallery::SmartInputs < Gallery::Page
       ui.input("message", @message, width: CUI.grow)
       ui.icon_button(:smile, "Emoji") { ui.toggle_popover("emoji-pop") }
       ui.popover("emoji-pop", placement: :bottom_end, width: 340) do
-        picked = native ui.emoji_picker("emoji", recent: @recent_emoji, recent_cap: @recent_emoji.capacity + 1,
-          tone: pointerof(@skin_tone), height: 260)
-        append(ui, String.new(picked)) if picked
+        ui.emoji_picker("emoji", @emoji, height: 260).try { |picked| append(ui, picked) }
       end
     end
   end

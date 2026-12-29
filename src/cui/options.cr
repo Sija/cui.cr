@@ -40,6 +40,12 @@ class CUI::Frame
     Math.max(value.to_f32, 1e-6_f32)
   end
 
+  # For options whose zero would silently become the default of C.
+  private def positive(value : Number) : Number
+    raise ArgumentError.new("Expected a positive number") unless value > 0
+    value
+  end
+
   # Pointers to optional strings, such as the icons of tabs. C reads as many
   # entries as there are items, so the sizes must match.
   private def cstrs(texts : Enumerable?, size : Int32) : UInt8**
@@ -47,6 +53,30 @@ class CUI::Frame
     pointers = texts.map { |text| glyph(text) }.to_a
     raise ArgumentError.new("Expected #{size} entries, got #{pointers.size}") unless pointers.size == size
     pointers.to_unsafe
+  end
+
+  # Copies structs to the memory of the frame, for lists that CUI reads after the
+  # call. Fill their strings with `cstr`.
+  private def kept(entries : Array(T)) : T* forall T
+    return Pointer(T).null if entries.empty?
+    memory = LibCUI.frame_alloc(self, LibC::SizeT.new(sizeof(T) * entries.size)).as(T*)
+    memory.copy_from(entries.to_unsafe, entries.size)
+    memory
+  end
+
+  # The same for a list of strings.
+  private def kept_labels(texts : Enumerable) : UInt8**
+    kept(texts.map { |text| glyph(text) }.to_a)
+  end
+
+  # Indexes that C reports as -1 when there is none.
+  private def found(index : Int32) : Int32?
+    index if index >= 0
+  end
+
+  # Whole days of the calendar date, for differences between dates.
+  private def day_number(time : Time) : Int32
+    (Time.utc(*time.date).to_unix // 86_400).to_i
   end
 
   # CUI passes one double to printf, so any other conversion reads garbage.

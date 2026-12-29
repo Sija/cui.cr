@@ -3,22 +3,17 @@ require "./page"
 class Gallery::DataGrid < Gallery::Page
   title "Data grid", :grid3x3
 
-  PEOPLE  = 2_000
-  FIRST   = %w[Maya Priya Jonas Lena Sam Tomas Aiko Daniel Rosa Omar Elif Ben Nora Kwame Hana Felix]
-  LAST    = %w[Okafor Nair Berg Fischer Whitfield Rivera Tanaka Mensah Delgado Haddad Kaya Carter Lindqvist Asante Novak Moreau]
-  TEAMS   = %w[Engine Design Platform Docs Growth]
-  FILTERS = [
-    native(FilterField.new(name: "Team", icon: :users, options: TEAMS, option_count: TEAMS.size)),
-    native(FilterField.new(name: "Status", icon: :circle_dot, options: %w[Active Away Invited], option_count: 3)),
-    native(FilterField.new(name: "Role", icon: :key_round, options: %w[Owner Admin Member], option_count: 3)),
-  ]
+  PEOPLE = 2_000
+  FIRST  = %w[Maya Priya Jonas Lena Sam Tomas Aiko Daniel Rosa Omar Elif Ben Nora Kwame Hana Felix]
+  LAST   = %w[Okafor Nair Berg Fischer Whitfield Rivera Tanaka Mensah Delgado Haddad Kaya Carter Lindqvist Asante Novak Moreau]
+  TEAMS  = %w[Engine Design Platform Docs Growth]
 
   COLUMNS = [
-    native(GridColumn.new(title: "Name", width: 200, sortable: true)),
-    native(GridColumn.new(title: "Email", width: 196)),
-    native(GridColumn.new(title: "Team", width: 110, sortable: true)),
-    native(GridColumn.new(title: "Commits", width: 96, align: :right, sortable: true)),
-    native(GridColumn.new(title: "Score", width: 130, align: :right, sortable: true)),
+    CUI::GridColumn.new("Name", 200, sortable: true),
+    CUI::GridColumn.new("Email", 196),
+    CUI::GridColumn.new("Team", 110, sortable: true),
+    CUI::GridColumn.new("Commits", 96, align: :right, sortable: true),
+    CUI::GridColumn.new("Score", 130, align: :right, sortable: true),
   ]
 
   TREE_COLUMNS = [
@@ -53,15 +48,23 @@ class Gallery::DataGrid < Gallery::Page
   @selected = Array(Bool).new(PEOPLE, false)
   @sort = CUI::TableSort.new(3, descending: true)
   @sorted_by : {Int32?, Bool}?
-  @filters = [0b101_u32, 0_u32, 0_u32] # A bit for each option.
-  @search = CUI::TextBuffer.new(capacity: 63)
-  @source = CUI::Disclosure.new(true)
-  @widgets = CUI::Disclosure.new
+  @filters = CUI::Filters.new([
+    CUI::FilterField.new("Team", TEAMS, :users),
+    CUI::FilterField.new("Status", %w[Active Away Invited], :circle_dot),
+    CUI::FilterField.new("Role", %w[Owner Admin Member], :key_round),
+  ])
+  @source = true
+  @widgets = false
+
+  def initialize(gallery)
+    super
+    @filters["Team"] = %w[Engine Platform]
+  end
 
   def render(ui : CUI::Frame)
     sort_people
     section(ui, "Filter bar", "Chips for active filters, values in a list, and a search.")
-    native ui.filter_bar("filters", FILTERS, FILTERS.size, @filters, @search, @search.capacity + 1)
+    ui.filter_bar("filters", @filters)
     section(ui, "Data grid", "2,000 rows, virtualized. Sort, resize columns, select with Shift and #{PRIMARY_NAME}, edit names with a double click.")
     grid(ui)
     section(ui, "Tree table", "Tree cells inside a table: disclosure, indentation, totals.",
@@ -91,47 +94,45 @@ class Gallery::DataGrid < Gallery::Page
 
   private def grid(ui)
     any_selected = @selected.includes?(true)
-    first = last = 0
-    if native ui.data_grid_begin("people", COLUMNS, COLUMNS.size, PEOPLE, pointerof(first), pointerof(last), height: 420,
-         selected: @selected, sort: @sort)
-      (first...last).each { |index| person_row(ui, index) }
-      native ui.data_grid_end
+    ui.data_grid("people", COLUMNS, PEOPLE, height: 420, selected: @selected, sort: @sort) do |index|
+      person_row(ui, @people[index])
     end
     ui.muted(any_selected ? "Rows selected. Press Esc to clear." : "Click a row, Shift+click to select a range, #{PRIMARY_NAME}+A for all.")
   end
 
-  private def person_row(ui, index)
-    person = @people[index]
-    native ui.data_grid_row(index)
-    native ui.data_grid_cell
-    ui.avatar(person.name.value, size: 24)
-    native ui.data_grid_edit(person.name, person.name.capacity + 1)
-    native ui.data_grid_cell_text(person.email)
-    native ui.data_grid_cell
-    ui.badge(person.team)
-    native ui.data_grid_cell_text(person.commits.to_s)
-    native ui.data_grid_cell
-    ui.progress(person.score / 100, width: 70, height: 5)
-    ui.text("%.1f" % person.score, tabular: true, size: 13, color: :text_secondary)
+  private def person_row(ui, person)
+    ui.grid_cell do
+      ui.avatar(person.name.value, size: 24)
+      ui.grid_edit(person.name)
+    end
+    ui.grid_cell(person.email)
+    ui.grid_cell { ui.badge(person.team) }
+    ui.grid_cell(person.commits)
+    ui.grid_cell do
+      ui.progress(person.score / 100, width: 70, height: 5)
+      ui.text("%.1f" % person.score, tabular: true, size: 13, color: :text_secondary)
+    end
   end
 
   private def tree_table(ui)
     ui.table("tree", TREE_COLUMNS) do
-      tree_row(ui, "src", 0, @source, :folder, "42", "1.2 MB")
-      if @source.open?
-        tree_row(ui, "ui", 1, @widgets, :folder, "18", "640 KB")
-        tree_row(ui, "button.c", 2, nil, :file, "1", "24 KB") if @widgets.open?
+      @source = tree_row(ui, "src", 0, @source, :folder, "42", "1.2 MB")
+      if @source
+        @widgets = tree_row(ui, "ui", 1, @widgets, :folder, "18", "640 KB")
+        tree_row(ui, "button.c", 2, nil, :file, "1", "24 KB") if @widgets
         tree_row(ui, "main.c", 1, nil, :file, "1", "8 KB")
       end
       tree_row(ui, "README.md", 0, nil, :file_text, "1", "12 KB")
     end
   end
 
-  private def tree_row(ui, name, depth, children : CUI::Disclosure?, icon : CUI::Icon, files, size)
+  # Returns whether the row is open.
+  private def tree_row(ui, name, depth, open : Bool?, icon : CUI::Icon, files, size) : Bool
     ui.table_row do
-      ui.table_cell { native ui.tree_cell(name, depth, !children.nil?, children, icon) }
+      ui.table_cell { open = ui.tree_cell(name, open, depth: depth, icon: icon) }
       ui.table_cell(files)
       ui.table_cell(size)
     end
+    open || false
   end
 end

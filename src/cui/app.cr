@@ -28,19 +28,25 @@ module CUI
         window.run
       ensure
         window.invalidate
+        context = LibCUI.app_ui(handle)
         LibCUI.app_destroy(handle)
+        FrameState.close(context)
       end
     end
 
     protected def run : Nil
+      state = FrameState.open(LibCUI.app_ui(@handle))
       # macOS and Windows hold the loop below while the user drags an edge of
       # the window. CUI then asks for frames through this callback.
       LibCUI.app_set_live_frame(@handle, ->(_ui : LibCUI::Ctx*, window : Void*) {
         window.as(Window).draw_live
       }, self.as(Void*))
       while LibCUI.app_frame(@handle)
+        state.finish(failed: !@error.nil?)
         draw
       end
+      # The error of the frame comes first.
+      state.finish(failed: !@error.nil?)
       @error.try { |error| raise error }
     end
 

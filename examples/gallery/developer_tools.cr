@@ -4,9 +4,9 @@ class Gallery::DeveloperTools < Gallery::Page
   title "Developer tools", :square_terminal
 
   # Noon on 8 November 2026, so the page looks the same every day.
-  NOW = 1794211200
+  NOW = Time.unix(1794211200)
 
-  TRACKS = ["Main thread", "Render", "Worker 1", "Worker 2", "GPU"].map { |name| native TraceTrack.new(name: name) }
+  TRACKS = ["Main thread", "Render", "Worker 1", "Worker 2", "GPU"].map { |name| CUI::TraceTrack.new(name) }
 
   FRAME_TIME = 0.0166
 
@@ -21,10 +21,10 @@ class Gallery::DeveloperTools < Gallery::Page
   ]
 
   MARKERS = [
-    native(TraceMarker.new(name: "vsync", time: 0)),
-    native(TraceMarker.new(name: "vsync", time: 0.0166)),
-    native(TraceMarker.new(name: "GC pause", time: 0.0273, tone: :warning)),
-    native(TraceMarker.new(name: "vsync", time: 0.0332)),
+    CUI::TraceMarker.new("vsync", 0.0),
+    CUI::TraceMarker.new("vsync", 0.0166),
+    CUI::TraceMarker.new("GC pause", 0.0273, :warning),
+    CUI::TraceMarker.new("vsync", 0.0332),
   ]
 
   # The timing is the wait, DNS, connect, TLS, first byte and download.
@@ -42,141 +42,133 @@ class Gallery::DeveloperTools < Gallery::Page
   ]
 
   MODULES = [
-    native(GraphNode.new(label: "app", detail: "executable", tone: :violet)),
-    native(GraphNode.new(label: "ui", detail: "libcui.a", tone: :info)),
-    native(GraphNode.new(label: "net", detail: "http client", tone: :info)),
-    native(GraphNode.new(label: "storage", detail: "sqlite", tone: :teal)),
-    native(GraphNode.new(label: "render", detail: "software, OpenGL", tone: :info)),
-    native(GraphNode.new(label: "text", detail: "fonts, shaping", tone: :info)),
-    native(GraphNode.new(label: "tls", detail: "mbedtls", tone: :warning)),
-    native(GraphNode.new(label: "zlib")),
-    native(GraphNode.new(label: "platform", detail: "X11, Win32, Cocoa", tone: :info)),
+    CUI::GraphNode.new("app", "executable", :violet),
+    CUI::GraphNode.new("ui", "libcui.a", :info),
+    CUI::GraphNode.new("net", "http client", :info),
+    CUI::GraphNode.new("storage", "sqlite", :teal),
+    CUI::GraphNode.new("render", "software, OpenGL", :info),
+    CUI::GraphNode.new("text", "fonts, shaping", :info),
+    CUI::GraphNode.new("tls", "mbedtls", :warning),
+    CUI::GraphNode.new("zlib"),
+    CUI::GraphNode.new("platform", "X11, Win32, Cocoa", :info),
   ]
   DEPENDENCIES = [{0, 1}, {0, 2}, {0, 3}, {1, 4}, {1, 5}, {1, 8}, {2, 6}, {2, 7}, {3, 7}, {5, 7}, {4, 8}]
-    .map { |user, used| native GraphEdge.new(from: user, to: used) }
+    .map { |user, used| CUI::GraphEdge.new(user, used) }
 
   HISTORY = [
-    commit("a91f3c2e", "Merge branch 'feature/trace-viewer'", "Maya Okafor", "2 hours ago", {1, 4}, "main, origin/main"),
-    commit("7be04d19", "Docs: the trace viewer and the waterfall", "Maya Okafor", "3 hours ago", {2, -1}),
-    commit("c3d8a7f0", "Fix the ruler's last tick on narrow panels", "Jonas Berg", "5 hours ago", {3, -1}),
-    commit("1f22b9e4", "Release 1.2", "Jonas Berg", "yesterday", {6, -1}, "tag: v1.2.0"),
-    commit("e8a0c55b", "Trace viewer: measure a range with Shift+drag", "Priya Nair", "yesterday", {5, -1}, "feature/trace-viewer"),
-    commit("4d9e1a77", "Trace viewer: lanes, spans and markers", "Priya Nair", "2 days ago", {6, -1}),
-    commit("90b7f3c1", "Merge pull request #21 from fix/atlas", "Maya Okafor", "3 days ago", {7, 8}),
-    commit("52ce8d0a", "Faster soft shadows in software", "Lena Fischer", "3 days ago", {9, -1}),
-    commit("b6f1e2d3", "Glyph atlas: compact after a zoom", "Aiko Tanaka", "4 days ago", {9, -1}, "fix/atlas"),
-    commit("0aa4c9e8", "Right to left layout", "Omid Saadat", "5 days ago", {-1, -1}),
+    CUI::Commit.new("a91f3c2e", "Merge branch 'feature/trace-viewer'", [1, 4], "Maya Okafor", "2 hours ago", "main, origin/main"),
+    CUI::Commit.new("7be04d19", "Docs: the trace viewer and the waterfall", [2], "Maya Okafor", "3 hours ago"),
+    CUI::Commit.new("c3d8a7f0", "Fix the ruler's last tick on narrow panels", [3], "Jonas Berg", "5 hours ago"),
+    CUI::Commit.new("1f22b9e4", "Release 1.2", [6], "Jonas Berg", "yesterday", "tag: v1.2.0"),
+    CUI::Commit.new("e8a0c55b", "Trace viewer: measure a range with Shift+drag", [5], "Priya Nair", "yesterday", "feature/trace-viewer"),
+    CUI::Commit.new("4d9e1a77", "Trace viewer: lanes, spans and markers", [6], "Priya Nair", "2 days ago"),
+    CUI::Commit.new("90b7f3c1", "Merge pull request #21 from fix/atlas", [7, 8], "Maya Okafor", "3 days ago"),
+    CUI::Commit.new("52ce8d0a", "Faster soft shadows in software", [9], "Lena Fischer", "3 days ago"),
+    CUI::Commit.new("b6f1e2d3", "Glyph atlas: compact after a zoom", [9], "Aiko Tanaka", "4 days ago", "fix/atlas"),
+    CUI::Commit.new("0aa4c9e8", "Right to left layout", [] of Int32, "Omid Saadat", "5 days ago"),
   ]
 
   STAGES = %w[Build Test Package Deploy]
   JOBS   = [
-    native(PipelineJob.new(name: "linux-x64", stage: 0, status: :passed, duration: 142)),
-    native(PipelineJob.new(name: "macos-arm64", stage: 0, status: :passed, duration: 201)),
-    native(PipelineJob.new(name: "windows-x64", stage: 0, status: :passed, duration: 236)),
-    native(PipelineJob.new(name: "unit", stage: 1, status: :passed, duration: 64)),
-    native(PipelineJob.new(name: "integration", stage: 1, status: :running, duration: 95)),
-    native(PipelineJob.new(name: "lint", stage: 1, status: :failed, duration: 12, allow_failure: true)),
-    native(PipelineJob.new(name: "docker image", stage: 2, status: :pending, duration: -1)),
-    native(PipelineJob.new(name: "release notes", stage: 2, status: :skipped, duration: -1)),
-    native(PipelineJob.new(name: "staging", stage: 3, status: :pending, duration: -1)),
-    native(PipelineJob.new(name: "production", stage: 3, status: :pending, duration: -1)),
+    CUI::PipelineJob.new("linux-x64", 0, :passed, 142.seconds),
+    CUI::PipelineJob.new("macos-arm64", 0, :passed, 201.seconds),
+    CUI::PipelineJob.new("windows-x64", 0, :passed, 236.seconds),
+    CUI::PipelineJob.new("unit", 1, :passed, 64.seconds),
+    CUI::PipelineJob.new("integration", 1, :running, 95.seconds),
+    CUI::PipelineJob.new("lint", 1, :failed, 12.seconds, allow_failure: true),
+    CUI::PipelineJob.new("docker image", 2, :pending),
+    CUI::PipelineJob.new("release notes", 2, :skipped),
+    CUI::PipelineJob.new("staging", 3, :pending),
+    CUI::PipelineJob.new("production", 3, :pending),
   ]
 
   PROBLEMS = [
-    native(Diagnostic.new(severity: :error, message: "use of undeclared identifier 'frame_time'",
-      file: "src/render/timing.c", line: 42, column: 17, source: "clang", code: "undeclared-var")),
-    native(Diagnostic.new(severity: :warning, message: "unused variable 'scale'",
-      file: "src/render/timing.c", line: 88, column: 11, source: "clang", code: "-Wunused-variable")),
-    native(Diagnostic.new(severity: :error, message: "incompatible pointer types passing 'float *' to 'double *'",
-      file: "src/core/layout.c", line: 210, column: 33, source: "clang", code: "-Wincompatible-pointer-types")),
-    native(Diagnostic.new(severity: :warning, message: "implicit conversion loses floating-point precision",
-      file: "src/core/layout.c", line: 318, column: 22, source: "clang", code: "-Wfloat-conversion")),
-    native(Diagnostic.new(severity: :info, message: "function 'measure' could be declared static",
-      file: "src/core/layout.c", line: 402, column: 6, source: "clang-tidy", code: "misc-use-internal-linkage")),
-    native(Diagnostic.new(severity: :hint, message: "loop variable copied on each iteration; consider a pointer",
-      file: "src/app/main.c", line: 51, column: 9, source: "clang-tidy", code: "performance-for-range-copy")),
-    native(Diagnostic.new(severity: :warning, message: "comparison of integers of different signs",
-      file: "src/app/main.c", line: 77, column: 18, source: "gcc", code: "-Wsign-compare")),
+    CUI::Diagnostic.new(:error, "use of undeclared identifier 'frame_time'",
+      "src/render/timing.c", 42, 17, "clang", "undeclared-var"),
+    CUI::Diagnostic.new(:warning, "unused variable 'scale'",
+      "src/render/timing.c", 88, 11, "clang", "-Wunused-variable"),
+    CUI::Diagnostic.new(:error, "incompatible pointer types passing 'float *' to 'double *'",
+      "src/core/layout.c", 210, 33, "clang", "-Wincompatible-pointer-types"),
+    CUI::Diagnostic.new(:warning, "implicit conversion loses floating-point precision",
+      "src/core/layout.c", 318, 22, "clang", "-Wfloat-conversion"),
+    CUI::Diagnostic.new(:info, "function 'measure' could be declared static",
+      "src/core/layout.c", 402, 6, "clang-tidy", "misc-use-internal-linkage"),
+    CUI::Diagnostic.new(:hint, "loop variable copied on each iteration; consider a pointer",
+      "src/app/main.c", 51, 9, "clang-tidy", "performance-for-range-copy"),
+    CUI::Diagnostic.new(:warning, "comparison of integers of different signs",
+      "src/app/main.c", 77, 18, "gcc", "-Wsign-compare"),
   ]
 
   FIELDS = [
-    native(QueryField.new(name: "Status", type_: :choice, choices: ["Open", "In progress", "Closed"], choice_count: 3)),
-    native(QueryField.new(name: "Assignee", type_: :text)),
-    native(QueryField.new(name: "Priority", type_: :number)),
-    native(QueryField.new(name: "Has PR", type_: :bool)),
+    CUI::QueryField.new("Status", :choice, ["Open", "In progress", "Closed"]),
+    CUI::QueryField.new("Assignee"),
+    CUI::QueryField.new("Priority", :number),
+    CUI::QueryField.new("Has PR", :bool),
   ]
-  MAX_CONDITIONS = 16
 
   CATEGORIES = ["File", "Navigate", "Edit", "Run and debug"]
 
-  SHIFT  = LibCUI::Mod::Shift.value
-  KEYMAP = [
+  SHIFTED = CUI.modifiers(primary: true, shift: true)
+  KEYMAP  = [
     bind(:s, "Save", 0), bind(:o, "Open", 0), bind(:n, "New file", 0), bind(:w, "Close tab", 0),
     bind(:p, "Go to file", 1), bind(:g, "Go to line", 1), bind(:f, "Find", 2), bind(:h, "Replace", 2),
     bind(:z, "Undo", 2), bind(:y, "Redo", 2), bind(:b, "Build", 3), bind(:r, "Run", 3), bind(:d, "Debug", 3),
     bind(:slash, "Comment", 2), bind(:e, "Recent files", 1), bind(:r, "Rename symbol", 2),
-    bind(:f5, "Continue", 3, 0), bind(:f9, "Breakpoint", 3, 0), bind(:f10, "Step over", 3, 0),
-    bind(:f11, "Step into", 3, 0), bind(:f2, "Rename", 2, 0), bind(:f12, "Definition", 1, 0),
-    bind(:p, "Commands", 1, PRIMARY | SHIFT), bind(:f, "Find in files", 2, PRIMARY | SHIFT),
+    bind(:f5, "Continue", 3, :none), bind(:f9, "Breakpoint", 3, :none), bind(:f10, "Step over", 3, :none),
+    bind(:f11, "Step into", 3, :none), bind(:f2, "Rename", 2, :none), bind(:f12, "Definition", 1, :none),
+    bind(:p, "Commands", 1, SHIFTED), bind(:f, "Find in files", 2, SHIFTED),
   ]
 
-  MAX_HEADERS = 12
-
-  @spans : Array(LibCUI::TraceSpan) = trace
-  @trace_view = LibCUI::TraceView.new(start: 0.0042, end_: 0.0418, mark_start: 0.0161, mark_end: 0.0236)
-  @span = -1
-  @request = 2
-  @module = 1
-  @commit = 1
-  @job = 3
-  @headers = Array(LibCUI::KvPair).new(MAX_HEADERS, LibCUI::KvPair.new)
-  @header_count = 4
-  @conditions = Array(LibCUI::QueryNode).new(MAX_CONDITIONS, LibCUI::QueryNode.new)
-  @condition_count = 5
+  @tracks : Array(CUI::TraceTrack) = TRACKS
+  @trace : CUI::Trace = record_trace
+  @trace_view = CUI::TraceView.new
+  @span : Int32?
+  @request : Int32? = 2
+  @module : Int32? = 1
+  @commit : Int32? = 1
+  @job : Int32? = 3
+  @headers = [
+    CUI::KeyValue.new("Authorization", "Bearer 4f9c2e81d0b7a6", secret: true),
+    CUI::KeyValue.new("Accept", "application/json"),
+    CUI::KeyValue.new("X-Request-Id", "7d1c0a", enabled: false),
+    CUI::KeyValue.new("Accept", "text/html"),
+  ]
+  @query = CUI::Query.new(FIELDS, capacity: 16)
   @schedule = CUI::TextBuffer.new("30 9 * * 1-5", capacity: 63)
-  @modifiers : Int32 = PRIMARY
+  @modifiers : CUI::Modifiers? = PRIMARY
 
   def initialize(gallery)
     super
-    @headers[0] = Page.pair("Authorization", "Bearer 4f9c2e81d0b7a6", secret: true)
-    @headers[1] = Page.pair("Accept", "application/json")
-    @headers[2] = Page.pair("X-Request-Id", "7d1c0a", enabled: false)
-    @headers[3] = Page.pair("Accept", "text/html")
+    @trace_view.range = 0.0042..0.0418
+    @trace_view.measured = 0.0161..0.0236
+    # The update of the second frame.
+    @span = @trace.spans.index { |span| span.name == "Update" && 0.016 < span.start < 0.03 }
     # Open, and either mine or urgent.
-    @conditions[0] = LibCUI::QueryNode.new(group: true)
-    @conditions[1] = condition(1, field: 0, value: "Open")
-    @conditions[2] = LibCUI::QueryNode.new(depth: 1, group: true, any: true)
-    @conditions[3] = condition(2, field: 1, value: "me")
-    @conditions[4] = condition(2, field: 2, op: 2, value: "2")
+    @query.add(0, "is", "Open")
+    @query.group(any: true) do
+      @query.add(1, "is", "me")
+      @query.add(2, ">", "2")
+    end
   end
 
-  private def self.request(url, method, status, type, size, start, timing) : LibCUI::NetRequest
-    native NetRequest.new(name: url, method: method, status: status, type_: type, size: size, start: start,
-      timing: StaticArray(Float32, 6).new { |phase| timing[phase].to_f32 })
+  private def self.request(url, method, status, kind, bytes, start, timing) : CUI::NetRequest
+    queued, dns, connect, tls, waiting, download = timing.map(&.seconds)
+    CUI::NetRequest.new(url, CUI::NetTiming.new(queued, dns, connect, tls, waiting, download), start.seconds,
+      method, status, kind, bytes.to_i64)
   end
 
-  private def self.commit(hash, message, author, date, parents, refs = nil) : LibCUI::Commit
-    native Commit.new(hash: hash, message: message, author: author, date: date, refs: refs,
-      parent: StaticArray(Int32, 2).new { |index| parents[index] })
-  end
-
-  private def self.bind(key : CUI::Key, action, category, modifiers = PRIMARY) : LibCUI::KeymapBinding
-    native KeymapBinding.new(combo: LibCUI::KeyCombo.new(mods: modifiers, key: key), action: action, category: category)
+  private def self.bind(key : CUI::Key, action, category, modifiers : CUI::Modifiers = PRIMARY) : CUI::KeyBinding
+    CUI::KeyBinding.new(CUI::Shortcut.new(key, modifiers), action, category)
   end
 
   # Three frames of work.
-  private def self.trace : Array(LibCUI::TraceSpan)
+  private def self.record_trace : CUI::Trace
     spans = Array.new(3, &.* FRAME_TIME).flat_map do |time|
       FRAME.map do |name, start, finish, track, depth|
-        native TraceSpan.new(name: name, start: time + start, end_: time + finish, track: track, depth: depth)
+        CUI::TraceSpan.new(name, time + start, time + finish, track, depth)
       end
     end
-    LibCUI.trace_sort(spans, spans.size)
-    spans
-  end
-
-  private def condition(depth, field, value, op = 0) : LibCUI::QueryNode
-    LibCUI::QueryNode.new(depth: depth, field: field, op: op, value: Page.chars(value, StaticArray(UInt8, 64)))
+    CUI::Trace.new(spans)
   end
 
   def render(ui : CUI::Frame)
@@ -187,72 +179,62 @@ class Gallery::DeveloperTools < Gallery::Page
     section(ui, "Key-value editor", "Type in the empty row to add a pair; the lock hides a value.")
     ui.column(gap: 10, width: CUI.grow, max_width: 680) do
       ui.text("Headers", font: :medium)
-      native ui.kv_editor("headers", @headers, pointerof(@header_count), MAX_HEADERS)
+      @headers = ui.key_value_editor("headers", @headers, capacity: 12)
     end
     query(ui)
     section(ui, "Schedule picker", "Writes a cron expression and shows the next runs.")
     ui.column(gap: 10, width: CUI.grow, max_width: 560) do
-      native ui.schedule_picker("backup", @schedule, @schedule.capacity + 1, now: NOW, utc: true, next_count: 3)
+      ui.schedule_picker("backup", @schedule, now: NOW)
     end
     section(ui, "Keymap", "Shortcuts on a keyboard; keys bound twice are marked.")
     ui.column(gap: 10, width: CUI.grow, max_width: 900) do
-      native ui.keymap("keys", KEYMAP, KEYMAP.size, categories: CATEGORIES, category_count: CATEGORIES.size,
-        mods: pointerof(@modifiers))
+      @modifiers = ui.keymap("keys", KEYMAP, categories: CATEGORIES, modifiers: @modifiers).modifiers
     end
   end
 
   private def trace(ui)
     section(ui, "Trace viewer", "Wheel scrolls lanes; wheel on the ruler zooms. Drag pans, Shift+drag measures.")
-    @span = second_update if @span < 0
     ui.column(gap: 10, width: CUI.grow, max_width: 1000) do
-      native ui.trace_view("trace", TRACKS, TRACKS.size, @spans, @spans.size, pointerof(@trace_view), pointerof(@span),
-        markers: MARKERS, marker_count: MARKERS.size, height: 320)
+      result = ui.trace_view("trace", @tracks, @trace, @trace_view, @span, markers: MARKERS, height: 320)
+      @tracks, @span = result.tracks, result.selected
     end
-  end
-
-  # The span of the update in the second frame.
-  private def second_update : Int32
-    @spans.index! { |span| String.new(span.name) == "Update" && 0.016 < span.start < 0.03 }
   end
 
   private def waterfall(ui)
     section(ui, "Network waterfall", "Hover a bar for its timing; Up and Down move the selection.")
     ui.column(gap: 10, width: CUI.grow, max_width: 1000) do
-      native ui.waterfall("net", REQUESTS, REQUESTS.size, selected: pointerof(@request), height: 340,
-        dom_loaded: 0.395, loaded: 0.68)
+      @request = ui.waterfall("net", REQUESTS, @request, height: 340, dom_loaded: 0.395.seconds,
+        loaded: 0.68.seconds).selected
     end
   end
 
   private def graphs(ui)
     section(ui, "Dependency graph", "Hover a node to light up its neighbours; wheel zooms, F fits.")
     ui.column(gap: 10, width: CUI.grow, max_width: 1000) do
-      native ui.graph_view("deps", MODULES, MODULES.size, DEPENDENCIES, DEPENDENCIES.size, selected: pointerof(@module),
-        height: 340)
+      @module = ui.graph_view("deps", MODULES, DEPENDENCIES, @module, height: 340).selected
     end
     section(ui, "Commit graph", "Branch lanes, merges and refs; only the rows in view are built.")
     ui.column(gap: 10, width: CUI.grow, max_width: 920) do
-      native ui.commit_graph("history", HISTORY, HISTORY.size, selected: pointerof(@commit), height: 320)
+      @commit = ui.commit_graph("history", HISTORY, @commit, height: 320).selected
     end
   end
 
   private def pipeline(ui)
     section(ui, "Pipeline", "Stages of jobs; a stage sums up its jobs.")
     ui.column(gap: 10, width: CUI.grow, max_width: 920) do
-      native ui.pipeline("run", STAGES, STAGES.size, JOBS, JOBS.size, selected: pointerof(@job))
+      @job = ui.pipeline("run", STAGES, JOBS, @job).selected
     end
     section(ui, "Problems", "Grouped by file; filter by severity or text, Enter opens.")
     ui.column(gap: 10, width: CUI.grow, max_width: 760) do
-      native ui.problems("problems", PROBLEMS, PROBLEMS.size, height: 300)
+      ui.problems("problems", PROBLEMS, height: 300)
     end
   end
 
   private def query(ui)
     section(ui, "Query builder", "Nested all and any groups.")
     ui.column(gap: 10, width: CUI.grow, max_width: 720) do
-      native ui.query_builder("filter", FIELDS, FIELDS.size, @conditions, pointerof(@condition_count), MAX_CONDITIONS)
-      text = CUI::TextBuffer.new(capacity: 255)
-      LibCUI.query_text(FIELDS, FIELDS.size, @conditions, @condition_count, text, text.capacity + 1)
-      ui.text(text.value, size: 12, color: :text_muted)
+      ui.query_builder("filter", @query)
+      ui.text(@query.to_s, size: 12, color: :text_muted)
     end
   end
 end

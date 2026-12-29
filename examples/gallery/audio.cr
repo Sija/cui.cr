@@ -12,17 +12,14 @@ class Gallery::Audio < Gallery::Page
   @pan = 0.15_f32
   @gains = [-4_f32, -9_f32, 0_f32, -15_f32, -6_f32, -2_f32]
   @tick = 0
-  @tour = -1
-  STEPS = [
-    native(TourStep.new(title: "Turn a knob", body: "Drag up and down. Hold Shift for fine steps, double-click to reset.",
-      placement: :bottom_start)),
-    native(TourStep.new(title: "Watch the levels", body: "Bars fall back after each peak; the mark above them holds the peak a moment.",
-      placement: :top_start)),
-    native(TourStep.new(title: "Ride the faders", body: "Click a fader, then use the wheel or the arrow keys.",
-      placement: :left_start)),
-  ]
+  @tour : Int32?
 
-  @steps : Array(LibCUI::TourStep) = STEPS.dup
+  @steps = [
+    CUI::TourStep.new("Turn a knob", "Drag up and down. Hold Shift for fine steps, double-click to reset."),
+    CUI::TourStep.new("Watch the levels", "Bars fall back after each peak; the mark above them holds the peak a moment.",
+      placement: :top_start),
+    CUI::TourStep.new("Ride the faders", "Click a fader, then use the wheel or the arrow keys.", placement: :left_start),
+  ]
 
   # The button of the tour is above the first section.
   def components : Array(Component)
@@ -39,7 +36,7 @@ class Gallery::Audio < Gallery::Page
         CHANNELS.each_with_index { |name, channel| ui.scope(channel) { fader(ui, name, channel, levels[channel]) } }
       end
     end
-    native ui.tour("audio-tour", @steps, @steps.size, pointerof(@tour)) if @tour >= 0
+    @tour = ui.tour("audio-tour", @steps, @tour)
   end
 
   # A made-up beat for each channel, a little apart left and right.
@@ -52,28 +49,25 @@ class Gallery::Audio < Gallery::Page
   private def synth(ui, levels)
     heading(ui, "Synth", components: ["Knob", "Level meter", "Fader"])
     ui.row(gap: 14, wrap: true) do
-      native ui.knob("Cutoff", pointerof(@cutoff), 20, 20_000, unit: "Hz", log_scale: true, reset: 1000)
+      @cutoff = ui.knob("Cutoff", @cutoff, 20..20_000, unit: "Hz", log_scale: true, reset: 1000)
       explain(ui, 0)
-      native ui.knob("Resonance", pointerof(@resonance), 0, 1, format: "%.2f")
-      native ui.knob("Attack", pointerof(@attack), 1, 2000, unit: "ms", log_scale: true, reset: 10)
-      native ui.knob("Pan", pointerof(@pan), -1, 1, bipolar: true, format: "%+.2f")
+      @resonance = ui.knob("Resonance", @resonance, 0..1, format: "%.2f")
+      @attack = ui.knob("Attack", @attack, 1..2000, unit: "ms", log_scale: true, reset: 10)
+      @pan = ui.knob("Pan", @pan, -1..1, bipolar: true, format: "%+.2f")
     end
     mix = [levels[0][0] * 1.4_f32, levels[4][1] * 1.3_f32]
-    native ui.level_meter("master", mix, mix.size, horizontal: true, length: 240, scale: true, segmented: true)
+    ui.level_meter("master", mix, horizontal: true, length: 240, scale: true, segmented: true)
     explain(ui, 1)
   end
 
   private def fader(ui, name, channel, levels)
-    native ui.fader(name, @gains.to_unsafe + channel, -48, 6, unit: "dB", length: 180, ticks: MARKS,
-      tick_count: channel.zero? ? MARKS.size : 0, meter: levels, meter_channels: levels.size)
+    @gains[channel] = ui.fader(name, @gains[channel], -48..6, unit: "dB", length: 180,
+      ticks: (MARKS if channel.zero?), meter: levels)
     explain(ui, 2) if channel == 2
   end
 
   # Points a step of the tour at the last widget.
   private def explain(ui, step)
-    @steps.update(step) do |stop|
-      stop.target = LibCUI.last_id(ui)
-      stop
-    end
+    @steps[step] = @steps[step].copy_with(target: ui.last_id)
   end
 end

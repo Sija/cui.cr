@@ -1,4 +1,13 @@
 module CUI
+  # The keys held with another one. `CUI.modifiers` picks the ones of the platform.
+  @[Flags]
+  enum Modifiers
+    Shift = LibCUI::Mod::Shift
+    Ctrl  = LibCUI::Mod::Ctrl
+    Alt   = LibCUI::Mod::Alt
+    Super = LibCUI::Mod::Super
+  end
+
   # The label of a shortcut, for the `shortcut` of a button, menu item or
   # `Command`, or for `Frame#kbd`. It takes the arguments of `Frame#shortcut?`
   # and names the keys as the platform does.
@@ -18,6 +27,19 @@ module CUI
       names.each { |name, held| io << name << ' ' if held }
       io << String.new(LibCUI.key_name(key))
     end
+  end
+
+  # The modifiers for a `Shortcut`, `Context#key` and `Frame#keymap`. *primary* is
+  # Command on macOS and Ctrl elsewhere.
+  def self.modifiers(*, primary : Bool = false, ctrl : Bool = false, shift : Bool = false,
+                     alt : Bool = false, super_key : Bool = false) : Modifiers
+    {% if flag?(:darwin) %} super_key ||= primary {% else %} ctrl ||= primary {% end %}
+    held = Modifiers::None
+    held |= Modifiers::Ctrl if ctrl
+    held |= Modifiers::Shift if shift
+    held |= Modifiers::Alt if alt
+    held |= Modifiers::Super if super_key
+    held
   end
 end
 
@@ -47,13 +69,7 @@ class CUI::Frame
   # shortcut that a text field could use.
   def shortcut?(key : Key, *, primary : Bool = false, ctrl : Bool = false,
                 shift : Bool = false, alt : Bool = false, super_key : Bool = false) : Bool
-    {% if flag?(:darwin) %} super_key ||= primary {% else %} ctrl ||= primary {% end %}
-    mods = 0
-    mods |= LibCUI::Mod::Ctrl.value if ctrl
-    mods |= LibCUI::Mod::Shift.value if shift
-    mods |= LibCUI::Mod::Alt.value if alt
-    mods |= LibCUI::Mod::Super.value if super_key
-    LibCUI.shortcut(self, mods, key)
+    LibCUI.shortcut(self, CUI.modifiers(primary: primary, ctrl: ctrl, shift: shift, alt: alt, super_key: super_key).value, key)
   end
 
   # Is a text field using the keyboard?

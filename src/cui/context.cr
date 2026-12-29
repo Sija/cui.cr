@@ -48,6 +48,7 @@ module CUI
     @renderer = Pointer(LibCUI::SwRenderer).null
     @active = false
     @rendered = false
+    @state : FrameState?
 
     def self.open(width = 800, height = 600, &)
       ctx = new(width, height)
@@ -68,6 +69,7 @@ module CUI
         close
         raise Error.new("Cannot create CUI context")
       end
+      @state = FrameState.open(@handle)
       LibCUI.set_viewport(@handle, @width.to_f32, @height.to_f32, 1_f32)
     end
 
@@ -77,14 +79,21 @@ module CUI
 
     def close : Nil
       raise Error.new("Cannot close inside a frame") if @active
+      FrameState.close(@handle) unless closed?
+      free
+    end
+
+    # Runs during a garbage collection, which can interrupt code that holds the
+    # lock of `FrameState.close`.
+    def finalize
+      free
+    end
+
+    private def free : Nil
       LibCUI.destroy(@handle) unless closed?
       @handle = Pointer(LibCUI::Ctx).null
       LibCUI.sw_destroy(@renderer) unless @renderer.null?
       @renderer = Pointer(LibCUI::SwRenderer).null
-    end
-
-    def finalize
-      close
     end
 
     private def idle
@@ -98,13 +107,21 @@ module CUI
       raise ArgumentError.new("Invalid frame time") unless delta.finite? && delta >= 0
       LibCUI.begin_frame(idle, delta)
       @active = true
+      failed = false
       begin
-        Frame.draw(@handle) { |ui| yield ui }
+        result = Frame.draw(@handle) { |ui| yield ui }
+      rescue error
+        failed = true
+        raise error
       ensure
         LibCUI.end_frame(@handle)
         @active = false
         @rendered = true
+        # The error of the frame comes first.
+        @state.try(&.finish(failed: true)) if failed
       end
+      @state.try(&.finish)
+      result
     end
 
     # A new RGBA buffer, independent of subsequent frames and context lifetime.
@@ -196,10 +213,10 @@ module CUI
       LibCUI.input_file_drop(idle, names.map(&.to_unsafe), names.size, x.to_f32, y.to_f32)
     end
 
-    # Presses or releases a key. *modifiers* combines values of `LibCUI::Mod`,
-    # which stay held until the next press.
-    def key(key : Key, down : Bool, modifiers = 0)
-      LibCUI.input_key(idle, key, down, modifiers)
+    # Presses or releases a key. The *modifiers* stay held until the next
+    # press.
+    def key(key : Key, down : Bool, modifiers : Modifiers | Int = Modifiers::None)
+      LibCUI.input_key(idle, key, down, modifiers.to_i)
     end
 
     def text_input(text : String)

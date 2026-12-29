@@ -6,7 +6,6 @@
 # right edits what is selected. It shows the board with its lines, labels and
 # context menu, and the components hosted inside its items.
 require "../src/cui"
-require "./support/native"
 
 class MindMap < CUI::View
   # What an idea holds besides its title and note.
@@ -55,28 +54,25 @@ class MindMap < CUI::View
     getter tasks : Array(Task)
     property content : Content
     property color : Color
+    # The board returns another one when the idea is moved or resized.
+    property area : CUI::Rect
     # A video's page, opened in the browser.
     getter url : String
 
     def initialize(x, y, title : String, @color = Color::Plain, *, width = 180, note = "",
                    @content = Content::Text, @tasks = [] of Task, @url = "https://www.youtube.com/")
       # No height follows the content.
-      @rect = CUI::Rect.new(x: x.to_f32, y: y.to_f32, w: width.to_f32, h: 0_f32)
+      @area = CUI::Rect.new(x: x.to_f32, y: y.to_f32, w: width.to_f32, h: 0_f32)
       @title = CUI::TextBuffer.new(title, capacity: 47)
       @note = CUI::TextBuffer.new(note, capacity: 159)
     end
 
     def right : Float32
-      @rect.x + @rect.w
+      @area.x + @area.w
     end
 
     def top : Float32
-      @rect.y
-    end
-
-    # The board moves and resizes the idea through this.
-    def rect_pointer : CUI::Rect*
-      pointerof(@rect)
+      @area.y
     end
   end
 
@@ -84,11 +80,11 @@ class MindMap < CUI::View
     getter from : Int32
     getter to : Int32
     getter label : CUI::TextBuffer
-    property path = LibCUI::BoardPath::Curve
-    property stroke : LibCUI::BoardDash
+    property path = CUI::BoardPath::Curve
+    property stroke : CUI::BoardDash
     property? arrow : Bool
 
-    def initialize(@from, @to, label = "", *, @stroke = LibCUI::BoardDash::Solid, @arrow = true)
+    def initialize(@from, @to, label = "", *, @stroke = CUI::BoardDash::Solid, @arrow = true)
       @label = CUI::TextBuffer.new(label, capacity: 31)
     end
   end
@@ -123,7 +119,7 @@ class MindMap < CUI::View
   @next_id = 6
 
   @name = CUI::TextBuffer.new("Summer festival", capacity: 47)
-  @view = LibCUI::NodeView.new
+  @view = CUI::NodeView.new
   @selected_idea : Int32? # Unless several are.
   @selected_line : Int32?
   @minimap = true
@@ -140,7 +136,7 @@ class MindMap < CUI::View
         ui.stack(width: CUI.grow, height: CUI.grow, pad: 12) do
           board(ui)
           board_menu(ui)
-          native ui.canvas_controls("zoom", pointerof(@view), content: CUI::Rect.new(x: 30, y: 20, w: 690, h: 500))
+          ui.canvas_controls("zoom", @view, content: CUI::Rect.new(x: 30, y: 20, w: 690, h: 500))
         end
         if @panel && !narrow
           ui.separator
@@ -154,10 +150,9 @@ class MindMap < CUI::View
     ui.row(width: CUI.grow, pad_x: 16, pad_y: 10, gap: 10, align: :center) do
       ui.icon(:sparkles, size: 18, color: :accent)
       ui.text("Grove", font: :medium)
-      ui.box(width: CUI.grow) { native ui.inline_edit("name", @name, @name.capacity + 1) }
+      ui.box(width: CUI.grow) { ui.inline_edit("name", @name) }
       ui.button("New idea", icon: :plus, variant: :primary) do
-        zoom = @view.zoom > 0 ? @view.zoom : 1
-        add_idea((300 - @view.x) / zoom, (200 - @view.y) / zoom)
+        add_idea((300 - @view.x) / @view.zoom, (200 - @view.y) / @view.zoom)
       end
       ui.icon_button(:compass, "Minimap", selected: @minimap) { @minimap = !@minimap }
       ui.icon_button(:panel_left, "Panel", selected: @panel) { @panel = !@panel } unless narrow
@@ -185,54 +180,42 @@ class MindMap < CUI::View
   end
 
   private def board(ui)
-    native ui.board("map", pointerof(@view), height: CUI.grow, minimap: @minimap, snap: 4) do
+    ui.board("map", @view, height: CUI.grow, minimap: @minimap, snap: 4) do |changes|
       # First what the person did, so that a deleted idea is not built.
-      apply_changes(ui)
+      apply_changes(changes)
       selected = [] of Int32
       @ideas.each do |id, idea|
         plain = idea.content.text? && idea.note.empty?
-        native ui.board_item(id, idea.rect_pointer, tone: idea.color.tone, radius: plain ? -1 : 0) do
+        idea.area = ui.board_item(id, idea.area, tone: idea.color.tone, radius: plain ? -1 : 0) do
           ui.scope(id) { idea_content(ui, idea) }
         end
-        selected << id if native ui.board_selected(id)
+        selected << id if ui.board_selected?(id)
       end
       @selected_idea = selected.first if selected.size == 1
       @selected_idea = nil unless selected.size == 1
 
       @selected_line = nil
       @lines.each do |id, line|
-        clicked = native ui.board_link(id, line.from, line.to, path: line.path, dash: line.stroke,
-          end_cap: line.arrow? ? LibCUI::BoardCap::Arrow : LibCUI::BoardCap::None,
-          tone: @ideas[line.to].color.tone, label_edit: line.label, label_cap: line.label.capacity + 1)
+        clicked = ui.board_link(id, line.from, line.to, path: line.path, dash: line.stroke,
+          end_cap: line.arrow? ? CUI::BoardCap::Arrow : CUI::BoardCap::None,
+          tone: @ideas[line.to].color.tone, label: line.label)
         @selected_line = id if clicked
       end
     end
   end
 
   # The board reports changes, and the app makes them.
-  private def apply_changes(ui)
-    id = from = to = 0
-    x = y = 0_f32
-    while native ui.board_item_deleted(pointerof(id))
-      remove_idea(id)
-    end
-    while native ui.board_link_removed(pointerof(id))
-      @lines.delete(id)
-    end
-    while native ui.board_link_created(pointerof(from), pointerof(to))
-      join(from, to)
-    end
-    while native ui.board_link_dropped(pointerof(from), pointerof(x), pointerof(y))
-      add_idea(x - 90, y - 20, from: from)
-    end
-    while native ui.board_activated(pointerof(id), pointerof(x), pointerof(y))
-      add_idea(x - 90, y - 20) if id < 0
-    end
+  private def apply_changes(changes)
+    changes.deleted.each { |id| remove_idea(id) }
+    changes.unlinked.each { |id| @lines.delete(id) }
+    changes.linked.each { |ends| join(*ends) }
+    changes.dropped.each { |place| add_idea(place.x - 90, place.y - 20, from: place.item) }
+    changes.activated.each { |place| add_idea(place.x - 90, place.y - 20) unless place.item }
   end
 
   # An idea's title, then what it holds.
   private def idea_content(ui, idea)
-    native ui.inline_edit("##title", idea.title, idea.title.capacity + 1, width: CUI.grow)
+    ui.inline_edit("##title", idea.title, width: CUI.grow)
     case idea.content
     in .text?
     in .list?
@@ -254,15 +237,15 @@ class MindMap < CUI::View
   end
 
   private def board_menu(ui)
-    target = uninitialized LibCUI::BoardTarget
-    native ui.board_menu("map", pointerof(target)) do
-      if idea = @ideas[target.item]?
+    ui.board_menu("map") do |target|
+      item, line = target.item, target.link
+      if item && (idea = @ideas[item]?)
         ui.menu_item("Add an idea joined to it", icon: :plus) do
-          add_idea(idea.right + 60, idea.top, from: target.item)
+          add_idea(idea.right + 60, idea.top, from: item)
         end
-        ui.menu_item("Delete idea", icon: :trash2, danger: true) { remove_idea(target.item) }
-      elsif target.link >= 0
-        ui.menu_item("Delete line", icon: :trash2, danger: true) { @lines.delete(target.link) }
+        ui.menu_item("Delete idea", icon: :trash2, danger: true) { remove_idea(item) }
+      elsif line
+        ui.menu_item("Delete line", icon: :trash2, danger: true) { @lines.delete(line) }
       else
         ui.menu_item("New idea here", icon: :plus) { add_idea(target.x - 90, target.y - 20) }
       end

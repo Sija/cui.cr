@@ -31,66 +31,82 @@ class Gallery::Planning < Gallery::Page
     ]),
   ]
 
-  # Days count from Monday, times are in hours.
-  WEEK = [
-    native(CalEvent.new(title: "Standup", detail: "Zoom", day: 0, start: 9.5, end_: 9.75, tone: :info)),
-    native(CalEvent.new(title: "Design review", detail: "Room 2", day: 0, start: 11, end_: 12.5, tone: :violet)),
-    native(CalEvent.new(title: "Lunch with Maya", day: 1, start: 12.5, end_: 13.5, tone: :success)),
-    native(CalEvent.new(title: "Standup", detail: "Zoom", day: 1, start: 9.5, end_: 9.75, tone: :info)),
-    native(CalEvent.new(title: "Release planning", detail: "Room 1", day: 2, start: 10, end_: 11.5, tone: :warning)),
-    native(CalEvent.new(title: "1:1 Jonas", day: 2, start: 10.5, end_: 11, tone: :rose)),
-    native(CalEvent.new(title: "Focus time", detail: "No meetings", day: 2, start: 14, end_: 17, tone: :teal)),
-    native(CalEvent.new(title: "Standup", detail: "Zoom", day: 3, start: 9.5, end_: 9.75, tone: :info)),
-    native(CalEvent.new(title: "Customer call", detail: "Northlight", day: 3, start: 15, end_: 16, tone: :danger)),
-    native(CalEvent.new(title: "Demo day", detail: "All hands", day: 4, start: 16, end_: 17.5, tone: :violet)),
-    native(CalEvent.new(title: "Gym", day: 5, start: 10, end_: 11.5, tone: :success)),
-  ]
+  @events : Array(CUI::CalendarEvent) = begin
+    first = Time.local.at_beginning_of_month
+    EVENTS.map_with_index do |title, index|
+      start = first.shift(days: index * 5 % 27, hours: 9 + index % 8)
+      CUI::CalendarEvent.new(title, start, (start.shift(days: 2) if title.in?(TRIPS)),
+        all_day: title.in?(TRIPS) || title == "Release", tone: CUI::Tone.new(1 + index % 8))
+    end
+  end
 
-  @week : Array(LibCUI::CalEvent) = WEEK.dup
+  @month : Time = Time.local.at_beginning_of_month
+  @picked : Time?
+  @week : Array(CUI::CalendarEvent)
+  @tasks : Array(CUI::GanttTask)
+
+  def initialize(gallery)
+    super
+    monday = Time.local.at_beginning_of_week
+    @week = Planning.week(monday)
+    @tasks = Planning.tasks(monday.shift(days: -7))
+  end
+
+  protected def self.week(monday) : Array(CUI::CalendarEvent)
+    at = ->(day : Int32, hour : Float64) { monday.shift(days: day, minutes: (hour * 60).to_i) }
+    [
+      CUI::CalendarEvent.new("Standup", at.call(0, 9.5), at.call(0, 9.75), "Zoom", tone: :info),
+      CUI::CalendarEvent.new("Design review", at.call(0, 11.0), at.call(0, 12.5), "Room 2", tone: :violet),
+      CUI::CalendarEvent.new("Lunch with Maya", at.call(1, 12.5), at.call(1, 13.5), tone: :success),
+      CUI::CalendarEvent.new("Standup", at.call(1, 9.5), at.call(1, 9.75), "Zoom", tone: :info),
+      CUI::CalendarEvent.new("Release planning", at.call(2, 10.0), at.call(2, 11.5), "Room 1", tone: :warning),
+      CUI::CalendarEvent.new("1:1 Jonas", at.call(2, 10.5), at.call(2, 11.0), tone: :rose),
+      CUI::CalendarEvent.new("Focus time", at.call(2, 14.0), at.call(2, 17.0), "No meetings", tone: :teal),
+      CUI::CalendarEvent.new("Standup", at.call(3, 9.5), at.call(3, 9.75), "Zoom", tone: :info),
+      CUI::CalendarEvent.new("Customer call", at.call(3, 15.0), at.call(3, 16.0), "Northlight", tone: :danger),
+      CUI::CalendarEvent.new("Demo day", at.call(4, 16.0), at.call(4, 17.5), "All hands", tone: :violet),
+      CUI::CalendarEvent.new("Gym", at.call(5, 10.0), at.call(5, 11.5), tone: :success),
+    ]
+  end
 
   # No tones: each bar takes its state's color, worked out from its progress and
-  # today. Days count from the start of the chart.
-  TASKS = [
-    native(GanttTask.new(name: "Research", owner: "Maya Okafor", start: 0, end_: 5, progress: 1, depends_on: -1)),
-    native(GanttTask.new(name: "Wireframes", owner: "Aiko Tanaka", start: 4, end_: 10, progress: 1, depends_on: 0)),
-    native(GanttTask.new(name: "Design system", owner: "Rosa Delgado", start: 8, end_: 17, progress: 0.7, depends_on: 1)),
-    native(GanttTask.new(name: "Core engine", owner: "Jonas Berg", start: 6, end_: 20, progress: 0.55, depends_on: 0)),
-    native(GanttTask.new(name: "Platform backends", owner: "Daniel Mensah", start: 14, end_: 26, progress: 0.2, depends_on: 3)),
-    native(GanttTask.new(name: "Beta", start: 27, end_: 27, depends_on: 4, milestone: true)),
-    native(GanttTask.new(name: "Docs and launch", owner: "Priya Nair", start: 28, end_: 36, depends_on: 5)),
-  ]
-
-  @tasks : Array(LibCUI::GanttTask) = TASKS.dup
-
-  @month = LibCUI::Date.new
-  @picked = LibCUI::Date.new
-  # The days each event of the month was dragged by.
-  @shifts : Array(Int32) = Array.new(EVENTS.size, 0)
+  # today.
+  protected def self.tasks(start) : Array(CUI::GanttTask)
+    day = ->(days : Int32) { start.shift(days: days) }
+    [
+      CUI::GanttTask.new("Research", day.call(0), day.call(5), "Maya Okafor", 1),
+      CUI::GanttTask.new("Wireframes", day.call(4), day.call(10), "Aiko Tanaka", 1, depends_on: 0),
+      CUI::GanttTask.new("Design system", day.call(8), day.call(17), "Rosa Delgado", 0.7, depends_on: 1),
+      CUI::GanttTask.new("Core engine", day.call(6), day.call(20), "Jonas Berg", 0.55, depends_on: 0),
+      CUI::GanttTask.new("Platform backends", day.call(14), day.call(26), "Daniel Mensah", 0.2, depends_on: 3),
+      CUI::GanttTask.new("Beta", day.call(27), depends_on: 4, milestone: true),
+      CUI::GanttTask.new("Docs and launch", day.call(28), day.call(36), "Priya Nair", depends_on: 5),
+    ]
+  end
 
   def render(ui : CUI::Frame)
     kanban(ui)
-    today = Time.local.at_beginning_of_day
-    monday = today.at_beginning_of_week
+    monday = Time.local.at_beginning_of_week
     week_calendar(ui, monday)
-    gantt(ui, monday.shift(days: -7), today.day_of_week.value - 1 + 7)
-    month_calendar(ui, today.at_beginning_of_month)
+    gantt(ui, monday.shift(days: -7))
+    month_calendar(ui)
   end
 
   private def kanban(ui)
     section(ui, "Kanban", "Drag cards within and between columns. Columns can carry a work-in-progress limit.")
-    native ui.kanban_begin("board")
-    @columns.each do |column|
-      added = native ui.kanban_column(column.name, column.cards.size, dot: column.color, limit: column.limit, width: 264) do
-        column.cards.each { |card| kanban_card(ui, card) }
+    move = ui.kanban("board") do
+      @columns.each do |column|
+        added = ui.kanban_column(column.name, column.cards.size, dot: column.color, limit: column.limit, width: 264) do
+          column.cards.each { |card| kanban_card(ui, card) }
+        end
+        ui.toast("New card", description: column.name) if added
       end
-      ui.toast("New card", description: column.name) if added
     end
-    move = LibCUI::KanbanMove.new
-    apply(move) if native ui.kanban_end(pointerof(move))
+    apply(move) if move
   end
 
   private def kanban_card(ui, card)
-    clicked = native ui.kanban_card(card.id) do
+    clicked = ui.kanban_card(card.id) do
       ui.badge(card.tag, tone: card.tone, size: :sm)
       ui.text(card.title, font: :medium, size: 13.5, line_height: 1.35)
       ui.progress(card.progress, height: 4) if 0 < card.progress < 1
@@ -121,31 +137,27 @@ class Gallery::Planning < Gallery::Page
 
   private def week_calendar(ui, monday)
     section(ui, "Week calendar", "Drag events to move them in 15 minute steps, or pull the bottom edge to resize.")
-    clicked = native ui.week_calendar("week", Page.date(monday), @week, @week.size, start_hour: 8, end_hour: 19, height: 420)
-    return if clicked < 0
+    result = ui.week_calendar("week", monday, @week, hours: 8..19, height: 420)
+    @week = result.events
+    return unless clicked = result.clicked
     event = @week[clicked]
-    ui.toast(String.new(event.title), description: (String.new(event.detail) if event.detail))
+    ui.toast(event.title, description: event.detail)
   end
 
-  private def gantt(ui, origin, today)
+  private def gantt(ui, start)
     section(ui, "Gantt", "Drag bars to reschedule, pull either end to change the length. Curves follow dependencies.")
-    clicked = native ui.gantt("plan", @tasks, @tasks.size, Page.date(origin), 42, today: today)
-    return if clicked < 0
+    result = ui.gantt("plan", @tasks, start, 42, today: Time.local)
+    @tasks = result.tasks
+    return unless clicked = result.clicked
     task = @tasks[clicked]
-    ui.toast(String.new(task.name), description: task.milestone ? "Milestone" : "#{task.end_ - task.start} days")
+    finish = task.finish
+    ui.toast(task.name, description: finish ? "#{(finish - task.start).total_days.round.to_i} days" : "Milestone")
   end
 
-  private def month_calendar(ui, first)
+  private def month_calendar(ui)
     section(ui, "Month calendar", "Bars for days off and trips, timed events in time order, +N more when a day is full. Drag events to another day.")
-    events = EVENTS.map_with_index do |title, index|
-      start = first.shift(days: index * 5 % 27 + @shifts[index])
-      event = native MonthEvent.new(title: title, start: Page.date(start), time: 9 + index % 8,
-        all_day: title.in?(TRIPS) || title == "Release", tone: CUI::Tone.new(1 + index % 8))
-      event.end_ = Page.date(start.shift(days: 2)) if title.in?(TRIPS)
-      event
-    end
-    result = native ui.month_calendar("month", pointerof(@month), events, events.size, selected: pointerof(@picked), movable: true)
-    @shifts[result.moved] += result.moved_days if result.moved >= 0
-    ui.toast(EVENTS[result.event], description: "Opened from the month calendar") if result.event >= 0
+    result = ui.month_calendar("month", @month, @events, @picked, movable: true)
+    @month, @picked, @events = result.month, result.selected, result.events
+    result.clicked.try { |index| ui.toast(@events[index].title, description: "Opened from the month calendar") }
   end
 end

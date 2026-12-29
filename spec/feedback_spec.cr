@@ -87,4 +87,16 @@ describe CUI::Frame do
     (20..290).step(10) { |y| stage.click(200, y) if hits == 0 }
     hits.should eq(1)
   end
+
+  it "shares the shine of placeholders" do
+    inside = false
+    Stage.open do |ui|
+      ui.skeleton_group(gap: 8, width: 200, dither: true) do
+        inside = true
+        ui.skeleton
+        ui.skeleton(120)
+      end
+    end
+    inside.should be_true
+  end
 end

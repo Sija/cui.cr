@@ -33,6 +33,23 @@ module CUI
       end
     end
 
+    # Tab only visits the widgets in the block while *active* is true, and skips
+    # them otherwise. Give each pane of a window its own to keep Tab in one.
+    def focus_scope(id : String, active : Bool, &)
+      LibCUI.push_focus_scope(self, self.id(id), active)
+      begin
+        yield self
+      ensure
+        LibCUI.pop_focus_scope(self)
+      end
+    end
+
+    # Shows another pointer for this frame, such as over a `#canvas`.
+    def cursor=(cursor : Cursor) : Cursor
+      LibCUI.set_cursor(self, cursor)
+      cursor
+    end
+
     # Is the current position inside a disabled scope?
     def disabled? : Bool
       LibCUI.is_disabled(self)
@@ -52,6 +69,11 @@ module CUI
     # The identity of a widget or container called *name* in the current scope.
     def id(name : String) : Id
       LibCUI.make_id(self, name)
+    end
+
+    # The identity of the most recent widget, such as for a `TourStep`.
+    def last_id : Id
+      LibCUI.last_id(self)
     end
 
     # The area of the most recent widget, from the latest finished layout.

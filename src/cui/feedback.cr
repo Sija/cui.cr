@@ -117,7 +117,7 @@ class CUI::Frame
     opts.unit = cstr(unit)
     opts.free_label = cstr(free_label)
     index = LibCUI.pattern_meter_ex(self, id, entries, entries.size, pointerof(opts))
-    index if index >= 0
+    found index
   end
 
   # An animated wait indicator, *size* points tall.
@@ -130,6 +130,17 @@ class CUI::Frame
   # A shimmering placeholder for content that is loading.
   def skeleton(width : Size | Number = CUI.grow, height : Number = 14) : Nil
     LibCUI.skeleton(self, extent(width), height.to_f32)
+  end
+
+  # Placeholders in the block share one shine. *dither* draws them in dots.
+  def skeleton_group(*, gap : Number? = nil, width : Size | Number? = nil, dither : Bool = false, &) : Nil
+    opts = LibCUI::SkeletonGroupOpts.new(gap: explicit(gap), width: extent(width), dither: dither)
+    LibCUI.skeleton_group_begin_ex(self, pointerof(opts))
+    begin
+      yield self
+    ensure
+      LibCUI.skeleton_group_end(self)
+    end
   end
 
   # A small label for a status or a count. *dot* adds a status dot.

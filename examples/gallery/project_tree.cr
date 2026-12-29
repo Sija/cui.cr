@@ -23,14 +23,13 @@ class Gallery < CUI::View
     OPEN = %w[src docs]
 
     COLUMNS = [
-      native(GridColumn.new(title: "Name", width: 240)),
-      native(GridColumn.new(title: "Size", width: 90, align: :right, priority: 1)),
-      native(GridColumn.new(title: "Kind", width: 120, priority: 2)),
+      CUI::GridColumn.new("Name", 240),
+      CUI::GridColumn.new("Size", 90, align: :right, priority: 1),
+      CUI::GridColumn.new("Kind", 120, priority: 2),
     ]
 
-    @nodes = [] of LibCUI::TreeNode
-    @root = 0
-    @cursor = -1
+    @tree = CUI::Tree.new
+    @cursor : Int32?
     @status = "Drag files and folders to move them. Hold over a closed folder to open it."
 
     def initialize
@@ -38,22 +37,18 @@ class Gallery < CUI::View
     end
 
     def render(ui : CUI::Frame)
-      native ui.tree_table_begin("project", COLUMNS, COLUMNS.size, @nodes, @nodes.size, height: 400, root: @root,
-        cursor: pointerof(@cursor), guides: true, draggable: true,
-        label: ->(_user : Void*, node : Int32) { ENTRIES[node].name.to_unsafe })
-      while (node = native ui.tree_table_row) >= 0
-        native ui.tree_table_name(ENTRIES[node].name, icon(node))
-        native ui.data_grid_cell_text(ENTRIES[node].size)
-        native ui.data_grid_cell_text(ENTRIES[node].kind)
+      events = ui.tree_table("project", COLUMNS, @tree, height: 400, cursor: @cursor, guides: true, draggable: true) do |node|
+        ui.tree_name(@tree.name(node), icon: icon(node))
+        ui.grid_cell(ENTRIES[node].size)
+        ui.grid_cell(ENTRIES[node].kind)
       end
-      events = native ui.tree_table_end
-      # Every child is linked already: a folder that asks for more, such as one
+      @cursor = events.cursor
+      # Every child is there already: a folder that asks for more, such as one
       # emptied by a move, has none.
-      events.load.to_slice(events.load_count).each { |folder| clear(folder, LibCUI::TREE_LOADING) }
-      drop(events) if events.drop_count > 0
+      events.load.each { |folder| @tree.loaded(folder) }
+      events.drop.try { |drop| move(drop) }
 
-      chosen = -1
-      native ui.tree_table_menu("project", pointerof(chosen)) { menu(ui, chosen) }
+      ui.tree_menu("project") { |node| menu(ui, node) }
       ui.row(gap: 8, align: :center, wrap: true) do
         ui.button("Reset", icon: :rotate_ccw, variant: :outline) do
           reset
@@ -63,103 +58,59 @@ class Gallery < CUI::View
       end
     end
 
+    # The nodes of the tree have the indices of their entries.
     private def reset
-      last = {} of Int32 => Int32 # The last child linked so far, per folder.
-      @nodes = Array.new(ENTRIES.size) do |index|
-        LibCUI::TreeNode.new(parent: ENTRIES[index].folder, first_child: -1, next_sibling: -1, flags: 0)
+      @tree.clear
+      ENTRIES.each do |entry|
+        @tree.add(entry.name, (entry.folder if entry.folder >= 0), folder: entry.kind == "Folder", open: entry.name.in?(OPEN))
       end
-      ENTRIES.each_with_index do |entry, index|
-        set(index, LibCUI::TREE_HAS_CHILDREN) if entry.kind == "Folder"
-        set(index, LibCUI::TREE_OPEN) if entry.name.in?(OPEN)
-        if previous = last[entry.folder]?
-          node(previous).value.next_sibling = index
-        elsif entry.folder >= 0
-          node(entry.folder).value.first_child = index
-        end
-        last[entry.folder] = index
-      end
-      @root = 0
-      @cursor = -1
+      @cursor = nil
     end
 
-    private def node(index) : LibCUI::TreeNode*
-      @nodes.to_unsafe + index
+    private def icon(node) : CUI::Icon
+      return CUI::Icon::File unless @tree.folder?(node)
+      @tree.open?(node) ? CUI::Icon::FolderOpen : CUI::Icon::Folder
     end
 
-    private def set(index, flag)
-      node(index).value.flags = @nodes[index].flags | flag
-    end
-
-    private def clear(index, flag)
-      node(index).value.flags = @nodes[index].flags & ~flag.to_u32
-    end
-
-    private def folder?(index) : Bool
-      @nodes[index].flags.bits_set?(LibCUI::TREE_HAS_CHILDREN)
-    end
-
-    private def open?(index) : Bool
-      @nodes[index].flags.bits_set?(LibCUI::TREE_OPEN)
-    end
-
-    private def icon(index) : CUI::Icon
-      return CUI::Icon::File unless folder?(index)
-      open?(index) ? CUI::Icon::FolderOpen : CUI::Icon::Folder
-    end
-
-    private def siblings_from(index) : Array(Int32)
-      siblings = [] of Int32
-      while index >= 0
-        siblings << index
-        index = @nodes[index].next_sibling
-      end
-      siblings
-    end
-
-    private def drop(events)
-      target = events.drop_target
-      move(events.dropped, events.drop_count, target, events.drop_where)
-      folder = events.drop_where == LibCUI::TREE_DROP_INSIDE ? target : @nodes[target].parent
-      what = events.drop_count == 1 ? ENTRIES[events.dropped.value].name : "#{events.drop_count} items"
-      if folder >= 0
-        set(folder, LibCUI::TREE_OPEN) # Keeps the moved entries in view.
-        @status = "Moved #{what} into #{ENTRIES[folder].name}."
+    private def move(drop)
+      @tree.move(drop)
+      folder = drop.place.inside? ? drop.target : @tree.parent(drop.target)
+      what = drop.nodes.size == 1 ? @tree.name(drop.nodes.first) : "#{drop.nodes.size} items"
+      if folder
+        @tree.open(folder) # Keeps the moved entries in view.
+        @status = "Moved #{what} into #{@tree.name(folder)}."
       else
         @status = "Moved #{what} to the top level."
       end
     end
 
-    private def move(moved : Int32*, count, target, place)
-      @root = LibCUI.tree_move(@nodes, @nodes.size, @root, moved, count, target, place)
-    end
-
     # What a file manager offers on a right click.
-    private def menu(ui, index)
-      entry = ENTRIES[index]
-      if folder?(index)
-        open = open?(index)
+    private def menu(ui, node)
+      name = @tree.name(node)
+      if @tree.folder?(node)
+        open = @tree.open?(node)
         ui.menu_item(open ? "Collapse" : "Expand", icon: open ? CUI::Icon::Folder : CUI::Icon::FolderOpen) do
-          open ? clear(index, LibCUI::TREE_OPEN) : set(index, LibCUI::TREE_OPEN)
+          @tree.open(node, !open)
         end
       else
-        ui.menu_item("Open", icon: :external_link) { @status = "Opened #{entry.name}." }
+        ui.menu_item("Open", icon: :external_link) { @status = "Opened #{name}." }
       end
       ui.menu_item("Copy name", icon: :copy) do
-        ui.clipboard = entry.name
-        @status = "Copied “#{entry.name}”."
+        ui.clipboard = name
+        @status = "Copied “#{name}”."
       end
-      ui.menu_item("Info", icon: :info) { @status = info(index) }
+      ui.menu_item("Info", icon: :info) { @status = info(node) }
       ui.menu_separator
-      ui.menu_item("Move to top level", icon: :arrow_up, disabled: @nodes[index].parent < 0) do
-        move(pointerof(index), 1, siblings_from(@root).last, LibCUI::TREE_DROP_AFTER)
-        @status = "Moved #{entry.name} to the top level."
+      ui.menu_item("Move to top level", icon: :arrow_up, disabled: @tree.parent(node).nil?) do
+        @tree.move([node], @tree.children.last, :after)
+        @status = "Moved #{name} to the top level."
       end
     end
 
-    private def info(index) : String
-      entry = ENTRIES[index]
-      return "#{entry.name}: #{entry.kind}, #{entry.size}." unless folder?(index)
-      items = siblings_from(@nodes[index].first_child).size
+    private def info(node) : String
+      entry = ENTRIES[node]
+      return "#{entry.name}: #{entry.kind}, #{entry.size}." unless @tree.folder?(node)
+      items = @tree.children(node).size
       "#{entry.name}: folder, #{items} item#{"s" unless items == 1}."
     end
   end

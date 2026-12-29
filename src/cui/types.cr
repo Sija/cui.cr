@@ -6,6 +6,7 @@ module CUI
   alias Align = LibCUI::Align
   alias ButtonVariant = LibCUI::ButtonVariant
   alias ControlSize = LibCUI::ControlSize
+  alias Cursor = LibCUI::Cursor
   alias Direction = LibCUI::Direction
   alias Elevation = LibCUI::Elevation
   alias Id = LibCUI::Id
@@ -20,6 +21,7 @@ module CUI
   alias Size = LibCUI::Size
   alias SpinnerStyle = LibCUI::SpinnerStyle
   alias TabsVariant = LibCUI::TabsVariant
+  alias TextMetrics = LibCUI::TextMetrics
   alias TextAlign = LibCUI::TextAlign
   alias ThemeMode = LibCUI::ThemeMode
   alias Token = LibCUI::Token

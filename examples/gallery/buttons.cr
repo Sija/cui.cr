@@ -124,11 +124,11 @@ class Gallery::Buttons < Gallery::Page
         ui.button("Preview##spacing", icon: :eye)
         ui.button("Small##spacing", variant: :outline, size: :sm, icon: :plus)
       end
-      native ui.inspector("layer") do
-        if native ui.inspector_group("Layer", pointerof(@layer))
-          native ui.prop_float("Opacity", pointerof(@opacity), min: 0, max: 100, step: 1, suffix: "%")
-          native ui.prop_enum("Blend mode", BLENDS, BLENDS.size, pointerof(@blend))
-          native ui.prop_bool("Visible", pointerof(@visible))
+      ui.inspector("layer") do
+        @layer = ui.inspector_group("Layer", @layer) do
+          @opacity = ui.prop("Opacity", @opacity, 0..100, step: 1, suffix: "%")
+          @blend = ui.prop_select("Blend mode", BLENDS, @blend)
+          @visible = ui.prop("Visible", @visible)
         end
       end
     end

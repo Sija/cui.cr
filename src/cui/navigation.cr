@@ -39,7 +39,7 @@ class CUI::Frame
   # a clicked item.
   def breadcrumb(items : Array(String)) : Int32?
     index = LibCUI.breadcrumb(self, items.map(&.to_unsafe), items.size)
-    index if index >= 0
+    found index
   end
 
   # Buttons for the pages of a list. *page* counts from zero, while the buttons

@@ -1,10 +1,8 @@
-require "../support/native"
-
 class Gallery < CUI::View
   # A page keeps its own state, and shares some with the *gallery*.
   abstract class Page < CUI::View
     # The modifier of the usual shortcuts: Command on macOS, Ctrl elsewhere.
-    PRIMARY      = {% if flag?(:darwin) %} LibCUI::Mod::Super.value {% else %} LibCUI::Mod::Ctrl.value {% end %}
+    PRIMARY      = CUI.modifiers(primary: true)
     PRIMARY_NAME = {{ flag?(:darwin) ? "Cmd" : "Ctrl" }}
 
     # Names the page in the list, with its icon.
@@ -20,30 +18,6 @@ class Gallery < CUI::View
 
     abstract def name : String
     abstract def icon : CUI::Icon
-
-    # Names the parts of a chart.
-    def self.parts(values : Hash(String, _)) : Array(LibCUI::VizItem)
-      values.map { |label, value| native VizItem.new(label: label, value: value) }
-    end
-
-    def self.date(year, month, day) : LibCUI::Date
-      LibCUI::Date.new(year: year, month: month, day: day)
-    end
-
-    def self.date(time : Time) : LibCUI::Date
-      date(time.year, time.month, time.day)
-    end
-
-    def self.pair(key : String, value : String, *, enabled : Bool = true, secret : Bool = false) : LibCUI::KvPair
-      LibCUI::KvPair.new(key: chars(key, StaticArray(UInt8, 64)), value: chars(value, StaticArray(UInt8, 256)), enabled: enabled, secret: secret)
-    end
-
-    # Copies text to a character array of the given type.
-    def self.chars(text : String, type : T.class) : T forall T
-      chars = T.new(0_u8)
-      text.to_slice.copy_to(chars.to_slice)
-      chars
-    end
 
     # A component for the command palette, and the *section* that shows it. It is
     # at the top of the page without one.

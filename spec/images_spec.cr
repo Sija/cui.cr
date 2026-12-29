@@ -56,4 +56,26 @@ describe CUI::Frame do
       File.delete?(path)
     end
   end
+
+  it "crops and zooms an image" do
+    CUI::Context.open(400, 400) do |ctx|
+      photo = ctx.frame(&.create_image(CUI::Bitmap.new(200, 100)))
+      view = CUI::ImageView.new
+      area = CUI::Rect.new
+      rect = CUI::Rect.new
+      stage = Stage.new(ctx) do |ui|
+        view = ui.image_viewer("view", photo, view, width: 300, height: 150, checkerboard: true)
+        rect = ui.last_rect
+        area = ui.cropper("crop", photo, area, aspect: 1, round: true, width: 300, height: 150)
+      end
+      area.w.should be > 0
+      area.w.should be_close(area.h, 0.5)
+      (area.x + area.w).should be <= 200
+      before = view.zoom
+      ctx.mouse_move(rect.x + rect.w / 2, rect.y + rect.h / 2)
+      ctx.scroll(3)
+      stage.draw
+      view.zoom.should_not eq(before)
+    end
+  end
 end

@@ -7,7 +7,6 @@
 # --system-frame keeps the system's title bar, --fixed-size makes the window not
 # resizable and --software draws with the software renderer.
 require "../src/cui"
-require "./support/native"
 
 class TitleBar < CUI::View
   enum Page
@@ -53,7 +52,7 @@ class TitleBar < CUI::View
 
   private def sidebar(ui)
     ui.column(width: 240, height: CUI.grow, background: :surface_muted) do
-      native ui.title_bar("side", icon: :square_terminal, title: "Workspace", no_window_buttons: true, no_border: true) do
+      ui.title_bar("side", icon: :square_terminal, title: "Workspace", window_buttons: false, border: false) do
         ui.spacer
         sidebar_button(ui)
       end
@@ -69,7 +68,7 @@ class TitleBar < CUI::View
   private def main_bar(ui)
     # The icon and the title move into the sidebar's segment while it is open.
     icon, title = @sidebar ? {nil, nil} : {CUI::Icon::SquareTerminal, "Workspace"}
-    native ui.title_bar("title", icon: icon, title: title) do
+    ui.title_bar("title", icon: icon, title: title) do
       sidebar_button(ui) unless @sidebar
       ui.icon_button(:arrow_left, "Back", size: :sm, disabled: @page.home?) { @page -= 1 }
       ui.icon_button(:arrow_right, "Forward", size: :sm, disabled: @page.starred?) { @page += 1 }

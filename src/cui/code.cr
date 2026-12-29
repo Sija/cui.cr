@@ -1,0 +1,230 @@
+module CUI
+  alias DiffMode = LibCUI::DiffMode
+  alias DiffHunk = LibCUI::DiffHunk
+
+  # A checkbox that was clicked in `Frame#markdown`. *line* counts from one, and
+  # *offset* is the byte between the brackets.
+  record MarkdownTask, line : Int32, offset : Int32, checked : Bool do
+    # Returns *text* with the box updated.
+    def apply(text : String) : String
+      bytes = text.to_slice
+      return text unless box?(bytes)
+      copy = bytes.dup
+      copy[offset] = mark
+      String.new(copy)
+    end
+
+    # Updates the box in place.
+    def apply(buffer : TextBuffer) : Nil
+      bytes = Slice.new(buffer.to_unsafe, buffer.value.bytesize)
+      bytes[offset] = mark if box?(bytes)
+    end
+
+    private def mark : UInt8
+      (checked ? 'x' : ' ').ord.to_u8
+    end
+
+    private def box?(bytes) : Bool
+      0 < offset < bytes.size - 1 && bytes[offset - 1] === '[' && bytes[offset + 1] === ']'
+    end
+  end
+
+  # What happened in `Frame#markdown` during a frame. *link* is the URL of a
+  # followed link, which is not opened for you.
+  record MarkdownResult, link : String?, hovered_link : String?,
+    task : MarkdownTask?, height : Float32 do
+    # :nodoc:
+    def self.new(result : LibCUI::MarkdownResult)
+      task = if result.task_offset >= 0 && result.task_line > 0
+               MarkdownTask.new(result.task_line, result.task_offset, result.task_checked)
+             end
+      new(result.link ? String.new(result.link) : nil,
+        result.hovered_link ? String.new(result.hovered_link) : nil, task, result.height)
+    end
+  end
+
+  # A highlighted range of bytes in `Frame#code_editor`. *color* 0 is the accent,
+  # and 1 to 6 are the colors of a chart's series.
+  record TextMark, start : Int32, end : Int32, color : Int32 = 0
+
+  # The state of `Frame#code_editor`. Offsets count bytes, lines and columns count
+  # from one. An edit that did not fit the buffer is `refused?`.
+  struct CodeEdit
+    # :nodoc:
+    def initialize(@result : LibCUI::CodeEditorResult)
+    end
+
+    {% for flag in %w[changed refused focused] %}
+      def {{ flag.id }}? : Bool
+        @result.{{ flag.id }}
+      end
+    {% end %}
+
+    {% for field in %w[cursor anchor line column line_count length find_matches] %}
+      def {{ field.id }} : Int32
+        @result.{{ field.id }}
+      end
+    {% end %}
+
+    # The selected match of the find bar, counted from one.
+    def find_index : Int32?
+      @result.find_index if @result.find_index > 0
+    end
+  end
+
+  # The state of `Frame#diff_view`. *current* is the selected change, to pass
+  # back on the next frame, and *mode* what fits the width.
+  record DiffResult, added : Int32, removed : Int32, changes : Int32,
+    current : Int32?, mode : DiffMode, approximate : Bool
+
+  # Compares two texts line by line. The hunks count lines from zero.
+  #
+  # ```
+  # CUI.diff("a\nb\n", "a\nc\n").first.old_start # => 1
+  # ```
+  def self.diff(old : String, new : String, *, ignore_eol : Bool = false) : Array(DiffHunk)
+    flags = LibC::UInt.new(ignore_eol ? LibCUI::DIFF_IGNORE_EOL : 0)
+    stats = LibCUI::DiffStats.new
+    count = 0
+    hunks = Array(DiffHunk).new
+    2.times do
+      hunks = Array.new(count) { DiffHunk.new }
+      count = LibCUI.diff_compute(old, LibC::SizeT.new(old.bytesize), new, LibC::SizeT.new(new.bytesize),
+        flags, hunks, hunks.size, pointerof(stats))
+      raise Error.new("Cannot compare the texts") if count < 0
+    end
+    hunks
+  end
+end
+
+class CUI::Frame
+  # Shows markdown as native content: headings, lists, tasks, tables, quotes,
+  # links and highlighted code. HTML shows as plain text.
+  #
+  # *streaming* is for text that is still arriving: unfinished marks at its end do
+  # not flicker. *compact* suits chat bubbles.
+  #
+  # ```
+  # result = ui.markdown("notes", notes)
+  # result.link.try { |url| CUI.open_url(url) }
+  # result.task.try { |task| notes = task.apply(notes) }
+  # ```
+  def markdown(id : String, content : String | TextBuffer, *, size : Number = 0,
+               color : Color | Token? = nil, width : Size | Number? = nil,
+               fit_content : Bool = false, streaming : Bool = false,
+               compact : Bool = false) : MarkdownResult
+    opts = LibCUI::MarkdownOpts.new(width: extent(width), fit_content: fit_content,
+      size: size.to_f32, color: paint(color), streaming: streaming, compact: compact)
+    # CUI paints from the text itself when the frame ends.
+    MarkdownResult.new(LibCUI.markdown_ex(self, id, LibCUI.frame_strdup(self, content), pointerof(opts)))
+  end
+
+  # Highlighted code with a copy button. *language* is `"c"`, `"cpp"`, `"js"`,
+  # `"ts"`, `"python"`, `"rust"`, `"go"`, `"json"`, `"shell"`, `"sql"` or `"text"`.
+  #
+  # *highlight* emphasizes a range of lines, counted from one. Past *max_height*
+  # the code scrolls.
+  def code_block(id : String, code : String, *, language : String? = nil,
+                 title : String? = nil, line_numbers : Bool = false,
+                 highlight : (Range(Int32, Int32) | Int32)? = nil,
+                 max_height : Number = 0, size : Number = 0, header : Bool = true) : Nil
+    opts = LibCUI::CodeOpts.new(line_numbers: line_numbers, max_height: max_height.to_f32,
+      size: size.to_f32, no_header: !header)
+    case highlight
+    in Int32 then opts.highlight_from = opts.highlight_to = highlight
+    in Range
+      opts.highlight_from = highlight.begin
+      opts.highlight_to = highlight.excludes_end? ? highlight.end - 1 : highlight.end
+    in Nil
+    end
+    opts.lang = cstr(language)
+    opts.title = cstr(title)
+    LibCUI.code_block_ex(self, id, code, pointerof(opts))
+  end
+
+  # A collapsible tree of JSON. Returns false for invalid text, and shows the
+  # error. The first *depth* levels start open, at least one. *plain* leaves out
+  # the surface.
+  def json_view(id : String, json : String, *, depth : Int32 = 2, max_height : Number = 0,
+                max_nodes : Int32 = 4096, plain : Bool = false) : Bool
+    raise ArgumentError.new("Expected a positive depth") unless depth > 0
+    opts = LibCUI::JsonOpts.new(expand_depth: depth, max_height: max_height.to_f32,
+      max_nodes: positive(max_nodes), plain: plain)
+    LibCUI.json_view_ex(self, id, json, pointerof(opts))
+  end
+
+  # The path and the value of the node selected in a `#json_view`, such as
+  # `{"items[2].name", "Ada"}`. The path of the root is empty.
+  def json_selection(id : String) : {String, String}?
+    path = LibCUI.json_view_selected_path(self, id)
+    value = LibCUI.json_view_selected_value(self, id)
+    {String.new(path), String.new(value)} if path && value
+  end
+
+  # Editable code, highlighted as by `#code_block`. Edits *buffer* in place.
+  #
+  # It has undo, a find bar and a "go to line" bar. *marks* highlight ranges, in
+  # order of their start. *fill* takes the remaining height instead of *height*.
+  #
+  # ```
+  # edit = ui.code_editor("script", script, language: "js")
+  # ui.muted("Ln #{edit.line}, Col #{edit.column}")
+  # ```
+  def code_editor(id : String, buffer : TextBuffer, *, language : String = "text",
+                  width : Size | Number? = nil, height : Number = 320, fill : Bool = false,
+                  size : Number = 0, tab_size : Int32 = 4, use_tabs : Bool = false,
+                  read_only : Bool = false, line_numbers : Bool = true, autofocus : Bool = false,
+                  placeholder : String? = nil, marks : Array(TextMark)? = nil) : CodeEdit
+    raise ArgumentError.new("Expected a positive height") unless height > 0
+    opts = LibCUI::CodeEditorOpts.new(width: extent(width), height: fill ? -1_f32 : height.to_f32,
+      size: size.to_f32, tab_size: positive(tab_size), use_tabs: use_tabs, read_only: read_only,
+      no_line_numbers: !line_numbers, autofocus: autofocus)
+    opts.lang = cstr(language)
+    opts.placeholder = cstr(placeholder)
+    if marks && !marks.empty?
+      opts.marks = kept(marks.map { |mark| LibCUI::TextMark.new(start: mark.start, end_: mark.end, color: mark.color) })
+      opts.mark_count = marks.size
+    end
+    CodeEdit.new(LibCUI.code_editor_ex(self, id, buffer, LibC::SizeT.new(buffer.capacity + 1), pointerof(opts)))
+  end
+
+  # Moves the caret of a `#code_editor`, focuses it and scrolls there. Lines and
+  # columns count from one.
+  def code_editor_goto(id : String, line : Int32, column : Int32 = 1) : Nil
+    LibCUI.code_editor_goto(self, id, line, column)
+  end
+
+  # Selects a range of bytes in a `#code_editor` and scrolls there.
+  def code_editor_select(id : String, anchor : Int32, cursor : Int32) : Nil
+    LibCUI.code_editor_select(self, id, anchor, cursor)
+  end
+
+  # Opens the find bar of a `#code_editor`. `nil` closes it.
+  def code_editor_find(id : String, query : String?) : Nil
+    LibCUI.code_editor_find(self, id, cstr(query))
+  end
+
+  # Compares two texts, side by side or inline. A narrow view is always inline.
+  #
+  # *current* is the selected change, counted from zero: keep `result.current`,
+  # and set another to scroll to it. *context* unchanged lines, at least
+  # one, show around each change, unless *fold* is off.
+  def diff_view(id : String, old : String, new : String, *, current : Int32? = nil,
+                mode : DiffMode = :split, language : String? = nil,
+                old_title : String? = nil, new_title : String? = nil,
+                context : Int32 = 3, fold : Bool = true, ignore_eol : Bool = false,
+                width : Size | Number? = nil, height : Number = 0, fill : Bool = false,
+                size : Number = 0) : DiffResult
+    raise ArgumentError.new("Expected a positive context") unless context > 0
+    selected = current || -1
+    opts = LibCUI::DiffOpts.new(mode: mode, current: pointerof(selected), context: context,
+      no_fold: !fold, ignore_eol: ignore_eol, width: extent(width),
+      height: fill ? -1_f32 : height.to_f32, size: size.to_f32)
+    opts.language = cstr(language)
+    opts.old_title = cstr(old_title)
+    opts.new_title = cstr(new_title)
+    result = LibCUI.diff_view_ex(self, id, old, new, pointerof(opts))
+    DiffResult.new(result.added, result.removed, result.changes,
+      found(selected), result.mode, result.approximate)
+  end
+end
