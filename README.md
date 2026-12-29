@@ -51,7 +51,9 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 
 | Topic | Methods of `CUI::Frame` |
 | --- | --- |
+| Layout | `row`, `column`, `box`, `stack`, `grid`, `scroll`, `split`, `virtual_list`, `spacer`, `gap`, `separator` |
 | Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link` |
+| Buttons | `button`, `icon_button`, `button_group`, `copy_button`, `hold_button` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
 Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
