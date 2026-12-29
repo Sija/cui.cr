@@ -71,4 +71,26 @@ describe CUI::Frame do
     stage.type("c")
     buffer.value.should eq("b")
   end
+
+  it "names a shortcut" do
+    shortcut = CUI::Shortcut.new(:p, ctrl: true, shift: true)
+    shortcut.modifiers.should eq(CUI.modifiers(ctrl: true, shift: true))
+    shortcut.to_s.should eq(CUI.shortcut_label(:p, ctrl: true, shift: true))
+    CUI::Shortcut.new(:p).modifiers.should eq(CUI::Modifiers::None)
+  end
+
+  it "keeps tab inside the active scope" do
+    first, second = CUI::TextBuffer.new, CUI::TextBuffer.new
+    stage = Stage.open do |ui|
+      ui.focus_scope("back", false) { ui.input("first", first) }
+      ui.focus_scope("front", true) { ui.input("second", second) }
+      ui.cursor = :move
+    end
+    stage.press(:tab)
+    stage.type("a")
+    stage.press(:tab)
+    stage.type("b")
+    first.value.should eq("")
+    second.value.should_not eq("")
+  end
 end
