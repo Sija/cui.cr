@@ -29,7 +29,7 @@ CUI.run("Counter", width: 360, height: 200) do |frame, window|
 end
 ```
 
-Run the window loop on the main thread. CUI redraws by calling your block again. Keep mutable state outside it, or subclass `CUI::View` and implement `render(ui : CUI::Frame)`. Use `frame.render(view, key: item.id)` for repeated views with the same labels. Keys are strings or Int32s. See `examples/counter.cr`.
+Run the window loop on the main thread. CUI redraws by calling your block again. Keep mutable state outside it, or subclass `CUI::View` and implement `render(ui : CUI::Frame)`. Use `frame.render(view, key: item.id)` for repeated views with the same labels. Keys are strings or Int32s. See `examples/counter.cr`, and [the other examples](#examples).
 
 Buttons return activation. Controls such as `checkbox`, `slider`, `select` and `tabs` take a value and return the updated one: assign it back to your model. `input` edits a reusable `CUI::TextBuffer` and returns flags such as `changed?` and `submitted?`. Buffer capacity counts UTF-8 bytes.
 
@@ -113,7 +113,7 @@ end
 
 `CUI.run` takes the size, theme, accent and more. The block's second argument is the `CUI::Window`, with the title, size, state, file dialogs and screenshots. Save `window.placement` and pass it back as `placement:` to reopen a window where it was.
 
-`backdrop:` asks for a system material behind the window, and `backdrop_opacity:` sets how much of the theme's background covers it. With `custom_title_bar: true` the app draws its own title bar, on Windows and macOS. Not every system has them, so check `window.backdrop` and `window.custom_title_bar?` for what the window got.
+`backdrop:` asks for a system material behind the window, and `backdrop_opacity:` sets how much of the theme's background covers it. With `custom_title_bar: true` the app draws its own title bar, on Windows and macOS. Not every system has them, so check `window.backdrop` and `window.custom_title_bar?` for what the window got. `examples/backdrop.cr` and `examples/titlebar.cr` show both.
 
 Call `window.quit` to close the window from the block, where Crystal does not allow `break`: CUI also calls the block while the user drags an edge of the window, to redraw it at the new size.
 
@@ -146,6 +146,19 @@ end
 `button` runs its block on activation and still returns a Boolean. Call `tooltip` or `last_hovered?` immediately after the target widget. `gap(12)` inserts fixed space; `spacer` takes up flexible space. `label`, `secondary` and `muted` use the current theme.
 
 Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, ctrl: true)` for an exact modifier match. Extra modifiers prevent a match. `primary: true` means Command on macOS and Ctrl elsewhere, while `super_key: true` is always Command or the Windows key. `CUI.shortcut_label(:s, primary: true)` takes the same arguments and returns the text to show in a tooltip, menu or command palette: "Ctrl S", or "Cmd S" on macOS. These are raw input queries, not focus-aware command handlers.
+
+## Examples
+
+`examples/` has ports of the CUI examples. Run one with `crystal run examples/todo.cr`.
+
+| Example | Shows |
+| --- | --- |
+| `hello`, `counter`, `todo` | The basics: state, input, lists, dialogs |
+| `notes`, `settings` | Layouts that adapt to the window |
+| `caffeine` | Custom drawing and direct manipulation |
+| `backdrop`, `titlebar` | Window materials and custom title bars |
+
+Some of them use widgets that `CUI::Frame` has no methods for yet. They call the C functions through the `native` macro in `examples/support/native.cr`.
 
 ## Development
 

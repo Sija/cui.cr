@@ -60,3 +60,10 @@ jobs:
 
       - name: Run specs
         run: crystal spec --order random
+
+      - name: Check the examples
+        shell: bash
+        run: |
+          for example in examples/*.cr; do
+            crystal build --no-codegen "$example" || exit 1
+          done
