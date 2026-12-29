@@ -45,23 +45,37 @@ CUI::Context.open(320, 180) do |ctx|
 end
 ```
 
-Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. To use the specialist widgets that have no method here, such as the JSON viewer, pass the current frame to `LibCUI` functions. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
+Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. For the few functions that have no method here, pass the current frame to `LibCUI`. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
 
 ## Widgets
 
 | Topic | Methods of `CUI::Frame` |
 | --- | --- |
 | Layout | `row`, `column`, `box`, `stack`, `grid`, `scroll`, `split`, `virtual_list`, `spacer`, `gap`, `separator` |
-| Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link` |
-| Buttons | `button`, `icon_button`, `button_group`, `copy_button`, `hold_button` |
-| Choices | `checkbox`, `switch`, `radio`, `radio_group`, `radio_cards`, `select`, `segmented`, `chip`, `slider`, `range_slider`, `rating` |
-| Fields | `input`, `search`, `textarea`, `number`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `one_time_code`, `password_strength` |
-| Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
-| Overlays | `dialog`, `sheet`, `menu`, `context_menu`, `popover`, `tooltip`, `command_palette` |
-| Data | `card`, `list_item`, `table`, `tree`, `accordion`, `reorderable` |
-| Charts | `line_chart`, `bar_chart`, `donut_chart`, `sparkline` |
-| Feedback | `toast`, `alert`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `skeleton`, `badge`, `avatar`, `avatar_group`, `metric`, `empty_state`, `timeline_item` |
-| Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
+| Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link`, `expandable_text`, `measure_text` |
+| Buttons | `button`, `icon_button`, `button_group`, `copy_button`, `hold_button`, `confirm_button`, `status_button`, `split_button`, `toggle_group`, `speed_dial`, `swipe_item`, `theme_switcher`, `theme_toggle` |
+| Choices | `checkbox`, `switch`, `radio`, `radio_group`, `radio_cards`, `select`, `multi_select`, `segmented`, `chip`, `slider`, `range_slider`, `rating` |
+| Fields | `input`, `search`, `textarea`, `number`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `one_time_code`, `password_strength`, `inline_edit`, `money_input`, `shortcut_recorder`, `signature_pad` |
+| Dates and dials | `date_range_picker`, `range_calendar`, `time_picker`, `time_dial`, `wheel_picker`, `ruler_slider`, `histogram_slider`, `scrub`, `knob`, `fader`, `level_meter` |
+| Files | `dropzone`, `avatar_upload`, `path_bar`, `file_browser`, `file_picker` |
+| Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper`, `toc`, `tour`, `checklist` |
+| Overlays | `dialog`, `sheet`, `menu`, `context_menu`, `popover`, `confirm_popover`, `hover_card`, `tooltip`, `command_palette`, `user_menu` |
+| App shell | `title_bar`, `menu_bar`, `toolbar`, `status_bar`, `doc_tabs`, `dockspace`, `inspector`, `prop`, `tab_bar`, `dock` |
+| Data | `card`, `expandable_card`, `list_item`, `table`, `data_grid`, `tree`, `tree_table`, `filter_bar`, `accordion`, `reorderable` |
+| Charts | `line_chart`, `bar_chart`, `donut_chart`, `sparkline`, `scatter_chart`, `radar_chart`, `candlestick`, `heatmap`, `calendar_heatmap`, `treemap`, `sankey`, `funnel`, `waffle`, `split_bar`, `bar_list`, `activity_rings`, `radial_gauge` |
+| Instruments | `dot_chart`, `event_track`, `readout`, `dot_display` |
+| Feedback | `toast`, `alert`, `banner`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `status_spinner`, `loader`, `skeleton`, `skeleton_group`, `badge`, `avatar`, `avatar_group`, `metric`, `countdown`, `empty_state`, `timeline_item` |
+| Motion | `shimmer_text`, `typewriter`, `text_reveal`, `word_rotate`, `number_roll`, `gradient_text`, `spotlight`, `counter`, `ticker`, `veil` |
+| Documents | `markdown`, `code_block`, `code_editor`, `diff_view`, `json_view`, `hex_view` |
+| Images and media | `load_image`, `create_image`, `update_image`, `destroy_image`, `image`, `image_viewer`, `image_compare`, `cropper`, `carousel`, `card_stack`, `waveform`, `now_playing`, `control_tile` |
+| Conversation | `chat_message`, `chat_composer`, `typing_indicator`, `comment`, `reactions`, `emoji_picker`, `voice_note`, `voice_wave`, `voice_session` |
+| Assistant | `reasoning`, `tool_call`, `agent_plan`, `agent_status`, `source_list`, `citation`, `context_meter`, `response_actions`, `prompt_suggestions`, `model_picker` |
+| Collaboration | `presence`, `presence_pill`, `live_cursors`, `selection_ring`, `selection_bar`, `format_bar`, `canvas_controls`, `result_card` |
+| Planning | `kanban`, `week_calendar`, `month_calendar`, `gantt`, `schedule_picker` |
+| Canvases | `canvas`, `node_editor`, `board`, `graph_view` |
+| Creative | `curve_editor`, `gradient_editor`, `timeline_editor`, `gradient_slider`, `step_slider`, `ratio_slider`, `palette_strip`, `aspect_picker`, `option_action`, `seed_field`, `status_tag` |
+| Development | `terminal`, `log_view`, `problems`, `pipeline`, `commit_graph`, `blame`, `coverage`, `test_explorer`, `stack_trace`, `regex_tester`, `flame_graph`, `trace_view`, `keymap` |
+| Services | `request_bar`, `response_status`, `api_explorer`, `key_value_editor`, `query_builder`, `waterfall`, `uptime`, `time_histogram`, `feature_flags` |
 
 Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
 
@@ -107,6 +121,30 @@ ui.table("orders", columns, sort: sort) do
     end
   end
 end
+```
+
+### Widgets with more state
+
+The larger widgets work the same way: they take values and return the updated ones, often in a small struct with what else happened. Views and buffers that change on their own, such as `CUI::NodeView`, `CUI::Tree` and `CUI::TerminalBuffer`, are objects to keep.
+
+```crystal
+result = ui.markdown("notes", source)
+result.link.try { |url| CUI.open_url(url) }
+result.task.try { |task| source = task.apply(source) }
+
+calendar = ui.week_calendar("week", monday, events)
+events = calendar.events
+```
+
+### Custom drawing
+
+`canvas` reserves an area and paints it with the block, which runs when the frame ends. The result tells how the pointer interacts with it.
+
+```crystal
+area = ui.canvas("dot", 20, 20) do |canvas, area|
+  canvas.circle({area.x + 10, area.y + 10}, 8, :accent)
+end
+picked = true if area.clicked
 ```
 
 ## Window
@@ -159,8 +197,6 @@ Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, c
 | `mail`, `notes`, `assistant`, `settings` | Layouts that adapt to the window |
 | `music`, `caffeine`, `mindmap` | Custom drawing and direct manipulation |
 | `backdrop`, `titlebar` | Window materials and custom title bars |
-
-Some of them use widgets that `CUI::Frame` has no methods for yet. They call the C functions through the `native` macro in `examples/support/native.cr`.
 
 ## Development
 
