@@ -1,17 +1,4 @@
 module CUI
-  def self.grow(weight : Number = 1)
-    LibCUI::Size.new(kind: LibCUI::SizeKind::Grow, value: weight.to_f32)
-  end
-
-  def self.px(points : Number)
-    LibCUI::Size.new(kind: LibCUI::SizeKind::Fixed, value: points.to_f32)
-  end
-
-  def self.percent(value : Number)
-    raise ArgumentError.new("Percentage out of range") unless (0..100).includes?(value)
-    LibCUI::Size.new(kind: LibCUI::SizeKind::Percent, value: value.to_f32)
-  end
-
   class Frame
     {% for kind in [:row, :column, :box] %}
       def {{ kind.id }}(*, gap : Number = 0, pad : Number = 0,
