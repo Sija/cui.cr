@@ -55,6 +55,7 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link` |
 | Buttons | `button`, `icon_button`, `button_group`, `copy_button`, `hold_button` |
 | Choices | `checkbox`, `switch`, `radio`, `radio_group`, `radio_cards`, `select`, `segmented`, `chip`, `slider`, `range_slider`, `rating` |
+| Fields | `input`, `search`, `textarea`, `number`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `one_time_code`, `password_strength` |
 | Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
