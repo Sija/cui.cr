@@ -16,6 +16,7 @@ end
 require "./cui/lib_cui"
 require "./cui/types"
 require "./cui/icon"
+require "./cui/color"
 require "./cui/context"
 require "./cui/view"
 require "./cui/layout"
