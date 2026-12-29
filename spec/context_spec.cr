@@ -61,4 +61,15 @@ describe CUI::Context do
       expect_raises(ArgumentError) { ctx.frame(Float64::NAN) { } }
     end
   end
+
+  it "resizes an offscreen context" do
+    CUI::Context.open(10, 10) do |ctx|
+      ctx.frame { }
+      ctx.resize(20, 30)
+      expect_raises(CUI::Error) { ctx.pixels }
+      ctx.frame { |ui| {ui.viewport.x, ui.viewport.y}.should eq({20, 30}) }
+      ctx.pixels.size.should eq(20 * 30 * 4)
+      expect_raises(ArgumentError) { ctx.resize(0, 1) }
+    end
+  end
 end
