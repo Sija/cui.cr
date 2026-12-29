@@ -1,6 +1,20 @@
 require "./spec_helper"
 
 describe CUI::Frame do
+  it "colors text by token and by value" do
+    CUI::Context.open(200, 60) do |ctx|
+      draw = ->(color : CUI::Color | CUI::Token?) do
+        ctx.frame(&.text("Text", size: 30, color: color))
+        ctx.pixels
+      end
+      plain = draw.call(nil)
+      danger = draw.call(CUI::Token::Danger)
+      danger.should_not eq(plain)
+      token = ctx.frame { |ui| ui.style[:danger] }
+      draw.call(token).should eq(danger)
+    end
+  end
+
   it "hides transparent text instead of using the default color" do
     CUI::Context.open(200, 60) do |ctx|
       # The second one has the bytes of a theme token.
