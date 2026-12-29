@@ -6,11 +6,10 @@ class Gallery::Voice < Gallery::Page
   RATE       =  20 # Levels a second.
   MAX_LEVELS = 600 # Thirty seconds.
   MAX_NOTES  =   8
-
-  SILENT = -1_f32
+  SAMPLES    =  64 # Levels in the waveform of a message.
 
   # A turn in a spoken conversation. While the assistant thinks there is no sound.
-  record Turn, speaker : LibCUI::VoiceOwner, seconds : Float32, words : String? = nil do
+  record Turn, speaker : CUI::VoiceOwner, seconds : Float32, words : String? = nil do
     def thinking? : Bool
       words.nil?
     end
@@ -26,36 +25,7 @@ class Gallery::Voice < Gallery::Page
     Turn.new(:reply, 3_f32, "A light one, yes. It's breezy until around ten."),
   ]
 
-  # A voice message, with a short waveform.
-  class Note
-    SAMPLES = 64
-
-    getter? mine : Bool
-    @levels : Array(Float32)
-    @note : LibCUI::VoiceNote
-
-    def initialize(@levels, duration : Float32, @mine = false)
-      @note = LibCUI::VoiceNote.new(levels: @levels, count: SAMPLES, duration: duration, speed: 1)
-    end
-
-    # Nothing sounds: only the position moves.
-    def play(seconds : Float32) : Nil
-      @note.position += seconds * (@note.speed > 0 ? @note.speed : 1)
-      return if @note.position < @note.duration
-      @note.position = 0
-      @note.playing = false
-    end
-
-    def playing? : Bool
-      @note.playing
-    end
-
-    def to_unsafe
-      pointerof(@note)
-    end
-  end
-
-  RECEIVED = Array.new(Note::SAMPLES) do |index|
+  RECEIVED = Array.new(SAMPLES) do |index|
     (0.2_f32 + noise(index * 0.3_f32, 0.4_f32) * 0.8_f32) * (Math.sin(index * 0.45_f32 + 0.4_f32) > -0.7_f32 ? 1_f32 : 0.15_f32)
   end
 
@@ -64,15 +34,15 @@ class Gallery::Voice < Gallery::Page
   end
 
   @draft = CUI::TextBuffer.new(capacity: 255)
-  @notes : Array(Note) = [Note.new(RECEIVED, 9_f32)]
+  @notes = [CUI::VoiceNote.new(RECEIVED, 9.seconds)]
   @recording = false
   @take = [] of Float32
   @muted = false
   @call = Deque(Float32).new
-  @speakers = Deque(UInt8).new
+  @speakers = Deque(CUI::VoiceOwner).new
   @call_started = 0.0
   @clip_progress = 0.3_f32
-  @last : Float64?
+  @last : Time::Span?
   @next_level = 0.0
 
   # A stand-in for a microphone: words with pauses between them.
@@ -97,17 +67,17 @@ class Gallery::Voice < Gallery::Page
   end
 
   def render(ui : CUI::Frame)
+    passed = @last.try { |last| ui.time - last } || Time::Span.zero
+    @last = ui.time
     now = ui.time.total_seconds
-    passed = @last.try { |last| (now - last).to_f32 } || 0_f32
-    @last = now
     measure(now)
     messages(ui, passed)
     session(ui, now)
     ui.redraw_in(1.second / RATE)
     section(ui, "Voice waveform", "The strip on its own: the newest levels scroll in from the right, a finished clip fits the width and seeks.")
     ui.column(gap: 12, width: CUI.grow, max_width: 620) do
-      native ui.voice_wave("live", @call.to_a, @call.size, owners: @speakers.to_a)
-      native ui.voice_wave("clip", CLIP, CLIP.size, progress: pointerof(@clip_progress))
+      ui.voice_wave("live", @call, owners: @speakers.to_a)
+      @clip_progress = ui.voice_wave("clip", CLIP, @clip_progress)
     end
   end
 
@@ -122,7 +92,7 @@ class Gallery::Voice < Gallery::Page
         @call.shift
         @speakers.shift
       end
-      @speakers << turn.speaker.value.to_u8
+      @speakers << turn.speaker
       @call << call_level(turn, time)
       @next_level += 1 / RATE
     end
@@ -131,7 +101,7 @@ class Gallery::Voice < Gallery::Page
 
   private def call_level(turn, time) : Float32
     case
-    when turn.thinking?      then SILENT
+    when turn.thinking?      then CUI::VOICE_SILENT
     when turn.speaker.reply? then Voice.level(time * 1.4_f32, 5_f32)
     when @muted              then 0_f32
     else                          0.8_f32 * Voice.level(time * 1.3_f32, 2_f32)
@@ -141,36 +111,46 @@ class Gallery::Voice < Gallery::Page
   private def messages(ui, passed)
     section(ui, "Voice messages", "Press the microphone to record: the strip scrolls with the level. Cancel throws the take away, send adds it below.")
     ui.column(gap: 10, width: CUI.grow, max_width: 620) do
-      @notes.each_with_index do |note, index|
-        if note.playing?
-          note.play(passed)
+      @notes = @notes.map_with_index do |note, index|
+        if note.playing
+          note = play(note, passed)
           ui.redraw_in(1.second / 30)
         end
-        ui.scope(index) { native ui.voice_note("note", note, mine: note.mine?) }
+        # The first one was received.
+        ui.scope(index) { ui.voice_note("note", note, mine: index > 0) }
       end
       composer(ui)
       ui.redraw_in(1.second / RATE) if @recording
     end
   end
 
+  # Nothing sounds: only the position moves.
+  private def play(note, passed) : CUI::VoiceNote
+    position = note.position + passed * note.speed
+    return note.copy_with(position: position) if position < note.duration
+    note.copy_with(position: Time::Span.zero, playing: false)
+  end
+
+  private def seconds(levels : Int32) : Time::Span
+    levels.seconds / RATE
+  end
+
   private def composer(ui)
-    events = native ui.chat_composer("composer", @draft, @draft.capacity + 1, placeholder: "Message", mic: true,
-      recording: @recording, levels: @take, level_count: @take.size, record_seconds: @take.size / RATE)
-    if events.bits_set?(LibCUI::COMPOSER_RECORD)
+    result = ui.chat_composer("composer", @draft, placeholder: "Message", microphone: true,
+      recording: (seconds(@take.size) if @recording), levels: @take)
+    if result.record?
       @recording = true
       @take.clear
     end
-    @recording = false if events.bits_set?(LibCUI::COMPOSER_CANCEL)
-    send_take if events.bits_set?(LibCUI::COMPOSER_VOICE)
-    @draft.clear if events.bits_set?(LibCUI::COMPOSER_SEND)
+    @recording = false if result.cancel?
+    send_take if result.voice?
+    @draft.clear if result.send?
   end
 
   private def send_take
     @recording = false
     @notes.delete_at(1) if @notes.size == MAX_NOTES # The first one stays.
-    levels = Array.new(Note::SAMPLES, 0_f32)
-    LibCUI.voice_resample(@take, @take.size, levels, levels.size)
-    @notes << Note.new(levels, @take.size.to_f32 / RATE, mine: true)
+    @notes << CUI::VoiceNote.new(CUI.resample_voice(@take, SAMPLES), seconds(@take.size))
   end
 
   private def session(ui, now)
@@ -183,9 +163,10 @@ class Gallery::Voice < Gallery::Page
     shown = (words.size * spoken).to_i
 
     ui.card(pad: 20, width: CUI.grow, max_width: 620) do
-      events = native ui.voice_session("call", state(turn), @call.to_a, @call.size, owners: @speakers.to_a,
-        transcript: words[0, shown], upcoming: words[shown..], speaker: said.speaker, muted: pointerof(@muted))
-      if events.bits_set?(LibCUI::VOICE_SESSION_END)
+      session = ui.voice_session("call", state(turn), @call, @muted, owners: @speakers.to_a,
+        transcript: words[0, shown], upcoming: words[shown..], speaker: said.speaker)
+      @muted = session.muted
+      if session.ended
         @call_started = now
         @call.clear
         @speakers.clear
@@ -194,12 +175,12 @@ class Gallery::Voice < Gallery::Page
     end
   end
 
-  private def state(turn) : LibCUI::VoiceState
+  private def state(turn) : CUI::VoiceState
     case
-    when turn.thinking?      then LibCUI::VoiceState::Thinking
-    when turn.speaker.reply? then LibCUI::VoiceState::Speaking
-    when @muted              then LibCUI::VoiceState::Muted
-    else                          LibCUI::VoiceState::Listening
+    when turn.thinking?      then CUI::VoiceState::Thinking
+    when turn.speaker.reply? then CUI::VoiceState::Speaking
+    when @muted              then CUI::VoiceState::Muted
+    else                          CUI::VoiceState::Listening
     end
   end
 end

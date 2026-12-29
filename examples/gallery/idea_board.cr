@@ -10,17 +10,13 @@ class Gallery < CUI::View
       getter title : CUI::TextBuffer
       getter note : String?
       getter tone : CUI::Tone
-      @area : CUI::Rect
+      # The board returns another one when the idea is moved or resized.
+      property area : CUI::Rect
 
       # A height of zero follows the content.
       def initialize(@id, title : String, x : Float32, y : Float32, width : Float32 = 160_f32, *, @note = nil, @tone = :neutral)
         @title = CUI::TextBuffer.new(title, capacity: 47)
         @area = CUI::Rect.new(x: x, y: y, w: width)
-      end
-
-      # The board writes to it when the idea is moved or resized.
-      def area : CUI::Rect*
-        pointerof(@area)
       end
     end
 
@@ -47,23 +43,21 @@ class Gallery < CUI::View
     @idea_count = 0 # Includes the deleted ones, whose ids are not used again.
     @links = [] of Link
     @next_link = 1
-    @view = LibCUI::NodeView.new
+    @view = CUI::NodeView.new(10, 10)
     @boots = true
     @jacket = false
     @camera = false
 
     def initialize
       reset
-      @view = LibCUI::NodeView.new(x: 10, y: 10, zoom: 1)
     end
 
     def render(ui : CUI::Frame)
       ui.button("Start over", variant: :outline, icon: :rotate_ccw) { reset }
       ui.stack(width: CUI.grow, height: HEIGHT) do
-        native ui.board("board-trip", pointerof(@view), height: HEIGHT) { board(ui) }
-        target = LibCUI::BoardTarget.new
-        native ui.board_menu("board-trip", pointerof(target)) { menu(ui, target) }
-        native ui.canvas_controls("board-trip-zoom", pointerof(@view), content: bounds)
+        ui.board("board-trip", @view, height: HEIGHT) { |changes| board(ui, changes) }
+        ui.board_menu("board-trip") { |target| menu(ui, target) }
+        ui.canvas_controls("board-trip-zoom", @view, content: bounds)
       end
     end
 
@@ -95,44 +89,23 @@ class Gallery < CUI::View
       @next_link += 1
     end
 
-    private def board(ui)
+    private def board(ui, changes)
       # Deletions first, so a deleted idea is not built in this frame.
-      delete_requested(ui)
+      changes.deleted.each { |id| @ideas.delete(id) }
+      changes.unlinked.each { |id| @links.reject! { |link| link.id == id } }
       @ideas.each_value { |idea| item(ui, idea) }
       @links.each { |link| line(ui, link) }
-      from = to = 0
-      while native ui.board_link_created(pointerof(from), pointerof(to))
-        link(from, to)
+      changes.linked.each { |ends| link(*ends) }
+      # A line dropped on empty space: a new idea, joined to where it came from.
+      changes.dropped.each do |place|
+        from = place.item
+        next if full? || from.nil?
+        idea = add("New idea", place.x - 80, place.y - 20, tone: @ideas[from]?.try(&.tone) || CUI::Tone::Neutral)
+        link(from, idea.id)
       end
-      add_requested(ui)
-    end
-
-    private def delete_requested(ui)
-      id = 0
-      while native ui.board_item_deleted(pointerof(id))
-        @ideas.delete(id)
-      end
-      while native ui.board_link_removed(pointerof(id))
-        @links.reject! { |link| link.id == id }
-      end
-    end
-
-    # A line dropped on empty space, or a double click there: a new idea, joined
-    # to where the line came from.
-    private def add_requested(ui)
-      from = item = 0
-      x = y = 0_f32
-      loop do
-        if native ui.board_link_dropped(pointerof(from), pointerof(x), pointerof(y))
-          next if full?
-          idea = add("New idea", x - 80, y - 20, tone: @ideas[from]?.try(&.tone) || CUI::Tone::Neutral)
-          link(from, idea.id)
-        elsif native ui.board_activated(pointerof(item), pointerof(x), pointerof(y))
-          # A double click on an idea opens nothing here.
-          add("New idea", x - 80, y - 20) if item < 0 && !full?
-        else
-          break
-        end
+      # A double click on an idea opens nothing here.
+      changes.activated.each do |place|
+        add("New idea", place.x - 80, place.y - 20) if place.item.nil? && !full?
       end
     end
 
@@ -141,8 +114,8 @@ class Gallery < CUI::View
     end
 
     private def item(ui, idea)
-      native ui.board_item(idea.id, idea.area, tone: idea.tone, radius: idea.id == CABIN ? -1 : 0) do
-        native ui.inline_edit("##title", idea.title, idea.title.capacity + 1, width: CUI.grow)
+      idea.area = ui.board_item(idea.id, idea.area, tone: idea.tone, radius: idea.id == CABIN ? -1 : 0) do
+        ui.inline_edit("##title", idea.title, width: CUI.grow)
         idea.note.try { |note| ui.text(note, size: 12, color: :text_secondary) }
         if idea.id == PACKING
           @boots = ui.checkbox("Hiking boots", @boots)
@@ -153,22 +126,19 @@ class Gallery < CUI::View
     end
 
     private def line(ui, link)
-      native ui.board_link(link.id, link.from, link.to, tone: @ideas[link.to]?.try(&.tone) || CUI::Tone::Neutral,
-        end_cap: :arrow, dash: link.id == 4 ? LibCUI::BoardDash::Dashed : LibCUI::BoardDash::Solid,
-        label_edit: link.label, label_cap: link.label.capacity + 1)
+      ui.board_link(link.id, link.from, link.to, tone: @ideas[link.to]?.try(&.tone) || CUI::Tone::Neutral,
+        end_cap: :arrow, dash: link.id == 4 ? CUI::BoardDash::Dashed : CUI::BoardDash::Solid, label: link.label)
     end
 
     private def menu(ui, target)
-      if target.item >= 0
+      if item = target.item
         ui.menu_item("Delete idea", icon: :trash2) do
-          @ideas.delete(target.item)
-          @links.reject!(&.joins?(target.item))
+          @ideas.delete(item)
+          @links.reject!(&.joins?(item))
         end
-      end
-      if target.link >= 0
+      elsif target.link
         ui.menu_item("Delete line", icon: :trash2) { @links.reject! { |link| link.id == target.link } }
-      end
-      if target.item < 0 && target.link < 0
+      else
         ui.menu_item("New idea here", icon: :plus) { add("New idea", target.x - 80, target.y - 20) unless full? }
       end
     end
@@ -176,7 +146,7 @@ class Gallery < CUI::View
     # Around the ideas where they are now. One whose height follows its content
     # counts as 90 tall.
     private def bounds : CUI::Rect
-      areas = @ideas.values.map(&.area.value)
+      areas = @ideas.values.map(&.area)
       return CUI::Rect.new if areas.empty?
       left, top = areas.min_of(&.x), areas.min_of(&.y)
       right = areas.max_of { |area| area.x + area.w }

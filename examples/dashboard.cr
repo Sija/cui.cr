@@ -1,7 +1,6 @@
 # Metrics dashboard: sidebar, top bar, KPIs, charts and a table. Below 760 points
 # the sidebar becomes a drawer and the panels stack.
 require "../src/cui"
-require "./support/native"
 
 class Dashboard < CUI::View
   record Order, id : String, customer : String, email : String, date : String,
@@ -212,7 +211,7 @@ class Dashboard < CUI::View
     ui.column(width: CUI.grow, pad_x: 22, gap: 6) do
       ui.text(label, size: 13, color: :text_secondary)
       # The figures roll when the range changes.
-      native ui.number_roll(label, value, font: :display, size: 26)
+      ui.number_roll(label, value, font: :display, size: 26)
       ui.text(change, size: 12, color: :success)
     end
   end

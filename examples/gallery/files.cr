@@ -6,7 +6,7 @@ class Gallery::Files < Gallery::Page
   title "Files", :folder
 
   @folder = CUI::TextBuffer.new(".", capacity: 1023)
-  @chosen = CUI::TextBuffer.new(capacity: 1023)
+  @chosen : Path?
   @open = CUI::Disclosure.new
   @save = CUI::Disclosure.new
   @project = ProjectTree.new
@@ -24,14 +24,14 @@ class Gallery::Files < Gallery::Page
 
   private def browser(ui)
     section(ui, "File browser", "Double-click to open; type to jump; Backspace goes up.", components: ["File browser", "File picker"])
-    result = native ui.file_browser("files", @folder, @folder.capacity + 1, height: 380)
-    @chosen.value = String.new(result.picked) if result.picked
+    result = ui.file_browser("files", @folder, height: 380)
+    @chosen = result.picked || @chosen
     ui.row(gap: 8, align: :center, wrap: true) do
       ui.button("Open…", icon: :folder_open) { @open.open }
       ui.button("Save as…", icon: :download) { @save.open }
-      ui.muted(@chosen.value) unless @chosen.empty?
+      @chosen.try { |path| ui.muted(path.to_s) }
     end
-    native ui.file_picker("open", @open, @chosen, @chosen.capacity + 1)
-    native ui.file_picker("save", @save, @chosen, @chosen.capacity + 1, save: true, name: "untitled.txt")
+    @chosen = ui.file_picker("open", @open) || @chosen
+    @chosen = ui.file_picker("save", @save, save: true, name: "untitled.txt") || @chosen
   end
 end

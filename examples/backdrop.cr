@@ -6,7 +6,6 @@
 # Press D to switch themes, or T to switch title bars on Windows and
 # macOS. Set CUI_CUSTOM_TITLE_BAR=1 to start with the app-drawn title bar.
 require "../src/cui"
-require "./support/native"
 
 class BackdropDemo < CUI::View
   KEYS = {
@@ -36,7 +35,7 @@ class BackdropDemo < CUI::View
   def render(ui : CUI::Frame)
     current = window.backdrop # It can change once the window shows.
     custom = window.custom_title_bar?
-    native ui.title_bar("title", title: "CUI backdrop") { } if custom
+    ui.title_bar("title", title: "CUI backdrop") { } if custom
 
     shortcuts(ui)
 

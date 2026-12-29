@@ -79,7 +79,7 @@ class Gallery::Feedback < Gallery::Page
       ui.skeleton(height: 88)
       ui.skeleton(CUI.percent(90), 12)
       ui.skeleton(CUI.percent(60), 12)
-      native ui.skeleton_group(dither: true, gap: 10) do
+      ui.skeleton_group(dither: true, gap: 10) do
         ui.row(gap: 12, align: :center, width: CUI.grow) do
           ui.skeleton(32, 32)
           ui.column(gap: 8, width: CUI.grow) do
@@ -118,18 +118,18 @@ class Gallery::Feedback < Gallery::Page
         @upload_started = ui.time
         @uploads += 1
       end
-      native ui.status_spinner("upload", status, size: 18)
+      ui.status_spinner("upload", status, size: 18)
       ui.text(label, color: :text_secondary)
     end
   end
 
-  private def upload_status(now) : {LibCUI::Status, String}
+  private def upload_status(now) : {CUI::Status, String}
     started = @upload_started
     case
-    when started.nil?              then {LibCUI::Status::Idle, ""}
-    when now - started < 2.seconds then {LibCUI::Status::Busy, "Uploading"}
-    when @uploads.odd?             then {LibCUI::Status::Success, "Uploaded"}
-    else                                {LibCUI::Status::Error, "Upload failed"}
+    when started.nil?              then {CUI::Status::Idle, ""}
+    when now - started < 2.seconds then {CUI::Status::Busy, "Uploading"}
+    when @uploads.odd?             then {CUI::Status::Success, "Uploaded"}
+    else                                {CUI::Status::Error, "Upload failed"}
     end
   end
 

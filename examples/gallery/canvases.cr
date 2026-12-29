@@ -6,23 +6,7 @@ class Gallery::Canvases < Gallery::Page
   title "Canvas and bars", :layers
 
   # A node of the shared canvas, which moves it.
-  class Node
-    getter title : String
-    getter content : String
-    @x : Float32
-    @y : Float32
-
-    def initialize(@title, @content, @x, @y)
-    end
-
-    def x : Float32*
-      pointerof(@x)
-    end
-
-    def y : Float32*
-      pointerof(@y)
-    end
-  end
+  record Node, title : String, content : String, position : CUI::Vec2
 
   NODE_WIDTH    = 184
   CANVAS_HEIGHT = 360
@@ -36,23 +20,23 @@ class Gallery::Canvases < Gallery::Page
     "icon-512.png" => "96 KB", "thumb@2x.png" => "140 KB",
   }
   FILE_ACTIONS = [
-    native(SelectionAction.new(icon: :move, label: "Move")),
-    native(SelectionAction.new(icon: :copy, label: "Copy")),
-    native(SelectionAction.new(icon: :trash2, label: "Delete", tone: :danger)),
+    CUI::SelectionAction.new("Move", :move),
+    CUI::SelectionAction.new("Copy", :copy),
+    CUI::SelectionAction.new("Delete", :trash2, :danger),
   ]
 
   @numbers = true
   @bold = false
   @italic = false
   @mode = 0
-  @format = LibCUI::TextFormat.new(color: LibCUI::Tone::Rose, bold: true, size: 44)
+  @format = CUI::TextFormat.new(color: :rose, bold: true, size: 44)
   @deletions = 0
   @nodes = [
-    Node.new("Positive", "A black bear, minimalist style, soft gradients", 36, 64),
-    Node.new("Negative", "No text, no people", 36, 206),
-    Node.new("Generate", "Steps 30 · dpm++ 2M", 330, 124),
+    Node.new("Positive", "A black bear, minimalist style, soft gradients", CUI::Vec2.new(x: 36, y: 64)),
+    Node.new("Negative", "No text, no people", CUI::Vec2.new(x: 36, y: 206)),
+    Node.new("Generate", "Steps 30 · dpm++ 2M", CUI::Vec2.new(x: 330, y: 124)),
   ]
-  @view = LibCUI::NodeView.new(x: 10, y: 6, zoom: 1)
+  @view = CUI::NodeView.new(10, 6)
   @grid = true
   @layers = false
   @board = IdeaBoard.new
@@ -77,31 +61,32 @@ class Gallery::Canvases < Gallery::Page
   private def toolbar(ui)
     section(ui, "Grouped toolbar", "Raised groups in one pill, an inset set of modes and a primary action. Narrow the window and " \
                                    "the end folds into the “more” menu.")
-    native ui.toolbar("canvas-tools", style: :grouped) do
-      native ui.toolbar_group do
-        native ui.toolbar_button(:undo2, tooltip: "Undo", shortcut: CUI.shortcut_label(:z, primary: true))
-        native ui.toolbar_button(:redo2, tooltip: "Redo", shortcut: CUI.shortcut_label(:z, primary: true, shift: true))
+    ui.toolbar("canvas-tools", style: :grouped) do
+      ui.toolbar_group do
+        ui.toolbar_button(:undo2, "Undo", shortcut: CUI.shortcut_label(:z, primary: true))
+        ui.toolbar_button(:redo2, "Redo", shortcut: CUI.shortcut_label(:z, primary: true, shift: true))
       end
-      native ui.toolbar_group do
-        native ui.toolbar_button(nil, label: "123", tooltip: "Numbers", toggle: pointerof(@numbers))
-        native ui.toolbar_button(:bold, tooltip: "Bold", toggle: pointerof(@bold))
-        native ui.toolbar_button(:italic, tooltip: "Italic", toggle: pointerof(@italic))
-        native ui.toolbar_radio("mode", MODES.values, MODES.size, pointerof(@mode), labels: MODES.keys)
+      ui.toolbar_group do
+        @numbers = ui.toolbar_toggle(nil, @numbers, "Numbers", label: "123")
+        @bold = ui.toolbar_toggle(:bold, @bold, "Bold")
+        @italic = ui.toolbar_toggle(:italic, @italic, "Italic")
+        @mode = ui.toolbar_radio("mode", MODES.keys, @mode, icons: MODES.values)
       end
-      native ui.toolbar_primary(:sparkles, tooltip: "Generate")
+      ui.toolbar_primary(:sparkles, "Generate")
     end
   end
 
   private def format_bar(ui)
     section(ui, "Format bar", "Color, bold, underline, link, the text style (each previewed at its size), alignment and lists. " \
                               "Delete asks first.")
-    events = native ui.format_bar("format", pointerof(@format))
-    @deletions += 1 if events.bits_set?(LibCUI::FORMAT_DELETE)
-    @format.link = !@format.link if events.bits_set?(LibCUI::FORMAT_LINK)
+    result = ui.format_bar("format", @format)
+    @format = result.format
+    @deletions += 1 if result.delete
+    @format = @format.copy_with(link: !@format.link) if result.link
     if @deletions > 0
       ui.muted("Deleted #{@deletions} time#{"s" unless @deletions == 1}.")
     else
-      ui.muted("The bar edits one struct; the app applies it to the selection.")
+      ui.muted("The bar edits one value; the app applies it to the selection.")
     end
   end
 
@@ -112,13 +97,10 @@ class Gallery::Canvases < Gallery::Page
     people = visitors(ui.time.total_seconds)
     ui.redraw_in(0.4.seconds)
     ui.stack(width: CUI.grow, height: CANVAS_HEIGHT, radius: 14, clip: true) do
-      if native ui.node_editor_begin("canvas-graph", pointerof(@view), height: CANVAS_HEIGHT, no_grid: !@grid)
-        nodes(ui)
-        native ui.node_editor_end
-      end
+      ui.node_editor("canvas-graph", @view, height: CANVAS_HEIGHT, grid: @grid) { nodes(ui) }
       canvas_controls(ui)
-      native ui.live_cursors("canvas-people", people, people.size, view: pointerof(@view))
-      ui.box(pad: 12) { native ui.presence_pill("canvas-here", people, people.size) }
+      ui.live_cursors("canvas-people", people, view: @view)
+      ui.box(pad: 12) { ui.presence_pill("canvas-here", people) }
     end
   end
 
@@ -127,45 +109,44 @@ class Gallery::Canvases < Gallery::Page
   private def visitors(now)
     steps = {1.6, 2.0, 2.4}.map { |period| (now / period).to_u32 }
     people = [
-      native(LiveUser.new(name: "Paul", tone: :warning, speaking: true)),
-      native(LiveUser.new(name: "Kate", tone: :info, says: ("Bumping steps to 40?" unless steps[1].divisible_by?(3)))),
-      native(LiveUser.new(name: "Mario", tone: :rose)),
+      CUI::LiveUser.new("Paul", tone: :warning, speaking: true),
+      CUI::LiveUser.new("Kate", tone: :info, says: ("Bumping steps to 40?" unless steps[1].divisible_by?(3))),
+      CUI::LiveUser.new("Mario", tone: :rose),
     ]
-    people.map_with_index! do |person, index|
+    people.map_with_index do |person, index|
       hash = steps[index] &* 2654435761_u32 &+ index.to_u32 * 40503
-      person.x = 60_f32 + hash % 420
-      person.y = 60_f32 + (hash >> 12) % 220
-      person
+      person.copy_with(x: 60_f32 + hash % 420, y: 60_f32 + (hash >> 12) % 220)
     end
   end
 
   private def nodes(ui)
-    @nodes.each_with_index do |node, index|
-      native ui.node_begin(index, node.x, node.y, node.title, width: NODE_WIDTH)
-      case index
-      when 0 then native ui.node_output(1, "Prompt", type_: 1)
-      when 1 then native ui.node_output(2, "Avoid", type_: 1)
-      else
-        native ui.node_input(3, "Prompt", type_: 1)
-        native ui.node_input(4, "Avoid", type_: 1)
+    @nodes = @nodes.map_with_index do |node, index|
+      state = ui.node(index, node.title, node.position, width: NODE_WIDTH) do
+        case index
+        when 0 then ui.node_output(1, "Prompt", type: 1)
+        when 1 then ui.node_output(2, "Avoid", type: 1)
+        else
+          ui.node_input(3, "Prompt", type: 1)
+          ui.node_input(4, "Avoid", type: 1)
+        end
+        ui.node_content { ui.text(node.content, size: 12, color: :text_secondary) }
       end
-      native ui.node_content { ui.text(node.content, size: 12, color: :text_secondary) }
-      native ui.node_end
+      node.copy_with(position: state.position)
     end
     # Paul has the last node selected.
-    native ui.selection_ring(ui.style[:warning], name: "Paul")
-    native ui.node_link(1, 1, 3)
-    native ui.node_link(2, 2, 4)
+    ui.selection_ring(:warning, name: "Paul")
+    ui.node_link(1, 1, 3)
+    ui.node_link(2, 2, 4)
   end
 
   private def canvas_controls(ui)
     toggles = [
-      native(CanvasToggle.new(icon: :eye, label: "Show grid", on: pointerof(@grid))),
-      native(CanvasToggle.new(icon: :layers, label: "Layers", on: pointerof(@layers))),
+      CUI::CanvasToggle.new("Show grid", :eye, @grid),
+      CUI::CanvasToggle.new("Layers", :layers, @layers),
     ]
-    first, last = @nodes.first, @nodes.last
-    content = CUI::Rect.new(x: first.x.value, y: first.y.value, w: last.x.value + NODE_WIDTH - first.x.value, h: 290)
-    native ui.canvas_controls("canvas-zoom", pointerof(@view), content: content, toggles: toggles, toggle_count: toggles.size)
+    first, last = @nodes.first.position, @nodes.last.position
+    content = CUI::Rect.new(x: first.x, y: first.y, w: last.x + NODE_WIDTH - first.x, h: 290)
+    @grid, @layers = ui.canvas_controls("canvas-zoom", @view, content: content, toggles: toggles).toggles.map(&.on)
   end
 
   private def results(ui)
@@ -175,29 +156,27 @@ class Gallery::Canvases < Gallery::Page
     ui.row(gap: 28, wrap: true, align: :start, width: CUI.grow, pad_bottom: 60) do
       # Room for the whole action bar.
       ui.column(gap: 10, align: :center, min_width: 360) do
-        picture = Landscape.image(ui)
-        native ui.result_card("canvas-result", picture.to_unsafe, "Final result", badge: "Done in 4.2 s", width: 344,
-          caption: "Minimal illustration, soft gradients and smooth shapes against a clear sky",
-          image_w: picture.width, image_h: picture.height)
+        ui.result_card("canvas-result", Landscape.image(ui), "Final result", badge: "Done in 4.2 s", width: 344,
+          caption: "Minimal illustration, soft gradients and smooth shapes against a clear sky")
         result_actions(ui)
       end
       files(ui)
-      native ui.selection_bar("canvas-bulk", 0, FILE_ACTIONS, FILE_ACTIONS.size, selected: @picked,
-        item_count: @picked.size, anchor: ui.id("canvas-files"))
+      bar = ui.selection_bar("canvas-bulk", @picked.count(true), FILE_ACTIONS, anchor: ui.id("canvas-files"))
+      @picked.fill(false) if bar.cleared
     end
   end
 
   private def result_actions(ui)
-    native ui.toolbar("canvas-result-actions", style: :floating) do
-      native ui.toolbar_button(:maximize2, tooltip: "Expand")
-      native ui.toolbar_button(:bookmark, tooltip: "Save", toggle: pointerof(@saved), tone: :warning)
-      native ui.toolbar_button(:copy, tooltip: "Copy")
-      native ui.toolbar_button(:panel_left, tooltip: "Compare")
-      native ui.toolbar_separator
-      native ui.toolbar_cycle("scale", SCALES, SCALES.size, pointerof(@scale), tooltip: "Scale")
-      native ui.toolbar_cycle("type", TYPES, TYPES.size, pointerof(@type), tooltip: "Format")
-      native ui.toolbar_separator
-      native ui.toolbar_button(:download, tooltip: "Download")
+    ui.toolbar("canvas-result-actions", style: :floating) do
+      ui.toolbar_button(:maximize2, "Expand")
+      @saved = ui.toolbar_toggle(:bookmark, @saved, "Save", tone: :warning)
+      ui.toolbar_button(:copy, "Copy")
+      ui.toolbar_button(:panel_left, "Compare")
+      ui.toolbar_separator
+      @scale = ui.toolbar_cycle("scale", SCALES, @scale, tooltip: "Scale")
+      @type = ui.toolbar_cycle("type", TYPES, @type, tooltip: "Format")
+      ui.toolbar_separator
+      ui.toolbar_button(:download, "Download")
     end
   end
 
