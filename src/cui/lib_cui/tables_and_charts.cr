@@ -35,6 +35,7 @@ lib LibCUI
   struct TableSort
     column : LibC::Int
     descending : Bool
+    clearable : Bool
   end
 
   struct TableOpts

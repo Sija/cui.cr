@@ -19,11 +19,12 @@ lib LibCUI
     Grid   = 3
   end
   enum Align
-    Default = 0
-    Start   = 1
-    Center  = 2
-    End     = 3
-    Stretch = 4
+    Default  = 0
+    Start    = 1
+    Center   = 2
+    End      = 3
+    Stretch  = 4
+    Baseline = 5
   end
   enum Justify
     Start   = 0

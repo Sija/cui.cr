@@ -142,15 +142,4 @@ lib LibCUI
 
   fun sheet_begin = cui_sheet_begin(Ctx*, UInt8*, Bool*, SheetOpts*) : Bool
   fun sheet_end = cui_sheet_end(Ctx*) : Void
-  enum Tone
-    Neutral = 0
-    Info    = 1
-    Success = 2
-    Warning = 3
-    Danger  = 4
-    Violet  = 5
-    Teal    = 6
-    Rose    = 7
-    Accent  = 8
-  end
 end
