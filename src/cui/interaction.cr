@@ -4,11 +4,6 @@ class CUI::Frame
     LibCUI.last_hovered(self)
   end
 
-  # Attach a tooltip immediately after drawing the target widget.
-  def tooltip(message : String)
-    LibCUI.tooltip(self, message)
-  end
-
   def key_pressed?(key : LibCUI::Key) : Bool
     LibCUI.key_pressed(self, key)
   end
