@@ -1,0 +1,116 @@
+require "./spec_helper"
+
+describe CUI::Frame do
+  it "reports markdown links and tasks" do
+    notes = "- [ ] Ship it\n\n[Docs](https://example.com)\n"
+    links = [] of String
+    height = 0_f32
+    stage = Stage.open(300, 200) do |ui|
+      result = ui.markdown("notes", notes)
+      height = result.height
+      result.link.try { |url| links << url }
+      result.task.try do |task|
+        task.line.should eq(1)
+        notes = task.apply(notes)
+      end
+    end
+    height.should be > 0
+    stage.press(:tab)
+    stage.press(:space)
+    notes.should start_with("- [x] Ship it")
+    stage.press(:tab)
+    stage.press(:enter)
+    links.should eq(["https://example.com"])
+  end
+
+  it "applies a markdown task only to a box" do
+    task = CUI::MarkdownTask.new(1, 3, true)
+    task.apply("- [ ] ą").should eq("- [x] ą")
+    task.apply("plain text").should eq("plain text")
+    task.apply("").should eq("")
+    buffer = CUI::TextBuffer.new("- [ ] a")
+    task.apply(buffer)
+    buffer.value.should eq("- [x] a")
+  end
+
+  it "shows code and JSON" do
+    valid = [] of Bool
+    selection = nil
+    Stage.open do |ui|
+      valid.clear
+      ui.code_block("code", "a = 1\nb = 2\n", language: "python", title: "a.py", line_numbers: true, highlight: 1..2)
+      ui.code_block("one", "x", highlight: 1, header: false)
+      ui.column(id: "tree", width: 400) { valid << ui.json_view("json", %({"name": "Ada"})) }
+      valid << ui.json_view("bad", "{")
+      selection = ui.json_selection("json")
+    end
+    valid.should eq([true, false])
+    selection.should be_nil
+  end
+
+  it "edits code" do
+    code = CUI::TextBuffer.new("one\ntwo\n", capacity: 9)
+    edit = nil.as(CUI::CodeEdit?)
+    refused = false
+    stage = Stage.open do |ui|
+      edit = current = ui.code_editor("code", code, language: "c", autofocus: true,
+        marks: [CUI::TextMark.new(0, 3)])
+      refused ||= current.refused?
+    end
+    stage.ctx.frame { |ui| ui.code_editor_goto("code", 2, 1); ui.code_editor("code", code) }
+    stage.draw 2
+    edit.should_not(be_nil).line.should eq(2)
+    stage.type("x")
+    code.value.should eq("one\nxtwo\n")
+    stage.type("yz")
+    refused.should be_true
+    code.value.should eq("one\nxtwo\n")
+  end
+
+  it "compares texts" do
+    current = nil.as(Int32?)
+    result = nil.as(CUI::DiffResult?)
+    stage = Stage.open do |ui|
+      shown = ui.diff_view("diff", "a\nb\nc\n", "a\nx\nc\nd\n", current: current, old_title: "Old", new_title: "New")
+      current = shown.current
+      result = shown
+    end
+    shown = result.should_not be_nil
+    {shown.added, shown.removed, shown.changes, shown.current}.should eq({2, 1, 2, nil})
+    current = 1
+    stage.draw
+    current.should eq(1)
+  end
+end
+
+describe CUI do
+  it "lists the hunks of a diff" do
+    hunks = CUI.diff("a\nb\nc\n", "a\nx\nc\nd\n")
+    hunks.map { |hunk| {hunk.old_start, hunk.old_count, hunk.new_start, hunk.new_count} }
+      .should eq([{1, 1, 1, 1}, {3, 0, 3, 1}])
+    CUI.diff("a\r\n", "a\n", ignore_eol: true).should be_empty
+    CUI.diff("", "").should be_empty
+  end
+
+  it "rejects what the widgets cannot show" do
+    CUI::Context.new.frame do |ui|
+      expect_raises(ArgumentError) { ui.json_view("json", "{}", depth: 0) }
+      expect_raises(ArgumentError) { ui.diff_view("diff", "a", "b", context: 0) }
+    end
+  end
+
+  it "copies markdown before the frame ends" do
+    before, after = {false, true}.map do |change|
+      ctx = CUI::Context.new(400, 200)
+      4.times do
+        ctx.frame do |ui|
+          text = CUI::TextBuffer.new("Hello **there**")
+          ui.markdown("notes", text)
+          text.value = "x" * 14 if change
+        end
+      end
+      ctx.pixels
+    end
+    (before == after).should be_true
+  end
+end
