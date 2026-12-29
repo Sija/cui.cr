@@ -31,11 +31,14 @@ module CUI
       @handle
     end
 
-    # Make frame methods available without a receiver inside this block.
+    # Makes frame methods available without a receiver inside this block.
     # The block executes immediately and returns its last expression.
+    #
+    # `select` is a Crystal keyword, so call it on the frame, which is also
+    # yielded.
     def build(&)
       check_active!
-      with self yield
+      with self yield self
     end
   end
 
