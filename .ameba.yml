@@ -10,4 +10,5 @@ Lint/AssignmentInCallArgument:
     - src/cui/feedback.cr
     - src/cui/navigation.cr
     - src/cui/overlays.cr
+    - src/cui/shell.cr
     - src/cui/text.cr
