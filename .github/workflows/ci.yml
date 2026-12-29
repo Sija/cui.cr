@@ -47,7 +47,7 @@ jobs:
         run: |
           crystal run tools/generate.cr
           git add --intent-to-add src
-          git diff --exit-code src
+          git diff --exit-code HEAD -- src
 
       - name: Check macOS deployment target compatibility
         if: runner.os == 'macOS'
