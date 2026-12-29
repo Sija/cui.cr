@@ -45,11 +45,19 @@ CUI::Context.open(320, 180) do |ctx|
 end
 ```
 
-Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. To use lower-level widgets, pass the current frame to `LibCUI` functions. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
+Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. To use the specialist widgets that have no method here, such as the JSON viewer, pass the current frame to `LibCUI` functions. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
+
+## Widgets
+
+| Topic | Methods of `CUI::Frame` |
+| --- | --- |
+| Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link` |
+
+Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
 
 ## Optional block syntax
 
-Use `frame.build` for nested layouts. It runs immediately and returns the last expression. No widgets are retained. The methods are the same ones you call on `frame`, so both styles work together. Prefer explicit receivers when a view defines a helper with the same name as a widget.
+Use `frame.build` for nested layouts. It runs immediately and returns the last expression. No widgets are retained. The methods are the same ones you call on `frame`, so both styles work together. Prefer explicit receivers when a view defines a helper with the same name as a widget. `select` is a Crystal keyword, so it always needs one: `build` also yields the frame.
 
 ```crystal
 require "cui"

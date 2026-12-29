@@ -46,4 +46,12 @@ describe "CUI::Frame#build" do
       expect_raises(CUI::Error) { saved.build { fail "expired block ran" } }
     end
   end
+
+  it "yields the frame for methods named like keywords" do
+    CUI::Context.open do |ctx|
+      ctx.frame do |ui|
+        ui.build { |frame| frame.select("fruit", %w[Apple Pear], 1) }.should eq(1)
+      end
+    end
+  end
 end

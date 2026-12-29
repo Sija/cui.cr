@@ -31,32 +31,14 @@ module CUI
       @handle
     end
 
-    # Make frame methods available without a receiver inside this block.
+    # Makes frame methods available without a receiver inside this block.
     # The block executes immediately and returns its last expression.
+    #
+    # `select` is a Crystal keyword, so call it on the frame, which is also
+    # yielded.
     def build(&)
       check_active!
-      with self yield
-    end
-
-    def viewport
-      LibCUI.viewport_size(self)
-    end
-
-    def theme
-      LibCUI.get_theme_mode(self)
-    end
-
-    def theme=(mode : LibCUI::ThemeMode)
-      LibCUI.set_theme(self, mode)
-    end
-
-    def accent
-      LibCUI.get_accent(self)
-    end
-
-    def accent=(value : LibCUI::Accent)
-      raise ArgumentError.new("Invalid accent") if value.count?
-      LibCUI.set_accent(self, value)
+      with self yield self
     end
   end
 
