@@ -57,6 +57,8 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Choices | `checkbox`, `switch`, `radio`, `radio_group`, `radio_cards`, `select`, `segmented`, `chip`, `slider`, `range_slider`, `rating` |
 | Fields | `input`, `search`, `textarea`, `number`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `one_time_code`, `password_strength` |
 | Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
+| Overlays | `dialog`, `sheet`, `menu`, `context_menu`, `popover`, `tooltip`, `command_palette` |
+| Feedback | `toast`, `alert`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `skeleton`, `badge`, `avatar`, `avatar_group`, `metric`, `empty_state`, `timeline_item` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
 Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
@@ -69,6 +71,23 @@ Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :d
 priority = ui.segmented("priority", priority) # an enum: UpNext shows as "Up next"
 country = ui.select("country", countries, country, placeholder: "Pick one", &.name)
 index = ui.tabs("pages", ["General", "Billing"], index)
+```
+
+### Dialogs and other things that open
+
+Keep a `CUI::Disclosure` for the open state, and call the widget on every frame. Its block runs only while it is on screen.
+
+```crystal
+confirm = CUI::Disclosure.new
+CUI.run("Projects") do |ui|
+  ui.button("Delete") { confirm.open }
+  ui.dialog("Delete project?", confirm, description: "This cannot be undone.") do
+    ui.dialog_footer do
+      ui.button("Cancel") { confirm.close }
+      ui.button("Delete", variant: :danger) { confirm.close }
+    end
+  end
+end
 ```
 
 ## Optional block syntax
