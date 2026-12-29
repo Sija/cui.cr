@@ -116,6 +116,11 @@ module CUI
       bytes
     end
 
+    # A copy of the last frame's pixels, which can be saved as a PNG file.
+    def bitmap : Bitmap
+      Bitmap.new(@width, @height, pixels)
+    end
+
     # Changes the size of the following frames.
     def resize(width : Int32, height : Int32) : Nil
       handle = idle
