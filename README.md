@@ -59,6 +59,7 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
 | Overlays | `dialog`, `sheet`, `menu`, `context_menu`, `popover`, `tooltip`, `command_palette` |
 | Data | `card`, `list_item`, `table`, `tree`, `accordion`, `reorderable` |
+| Charts | `line_chart`, `bar_chart`, `donut_chart`, `sparkline` |
 | Feedback | `toast`, `alert`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `skeleton`, `badge`, `avatar`, `avatar_group`, `metric`, `empty_state`, `timeline_item` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
