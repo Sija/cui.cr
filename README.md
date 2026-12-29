@@ -58,6 +58,7 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Fields | `input`, `search`, `textarea`, `number`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `one_time_code`, `password_strength` |
 | Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
 | Overlays | `dialog`, `sheet`, `menu`, `context_menu`, `popover`, `tooltip`, `command_palette` |
+| Feedback | `toast`, `alert`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `skeleton`, `badge`, `avatar`, `avatar_group`, `metric`, `empty_state`, `timeline_item` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
 Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
