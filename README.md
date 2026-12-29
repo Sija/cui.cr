@@ -154,8 +154,9 @@ Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, c
 | Example | Shows |
 | --- | --- |
 | `hello`, `counter`, `todo` | The basics: state, input, lists, dialogs |
-| `notes`, `settings` | Layouts that adapt to the window |
-| `caffeine` | Custom drawing and direct manipulation |
+| `dashboard`, `finance`, `tracker` | Charts, tables and figures |
+| `mail`, `notes`, `assistant`, `settings` | Layouts that adapt to the window |
+| `music`, `caffeine`, `mindmap` | Custom drawing and direct manipulation |
 | `backdrop`, `titlebar` | Window materials and custom title bars |
 
 Some of them use widgets that `CUI::Frame` has no methods for yet. They call the C functions through the `native` macro in `examples/support/native.cr`.
