@@ -31,7 +31,7 @@ end
 
 Run the window loop on the main thread. CUI redraws by calling your block again. Keep mutable state outside it, or subclass `CUI::View` and implement `render(ui : CUI::Frame)`. Use `frame.render(view, key: item.id)` for repeated views with the same labels. Keys are strings or Int32s. See `examples/counter.cr`.
 
-Buttons return activation. Assign the return values of `checkbox`, `switch`, `slider`, `radio` and `select` back to your model. `input` edits a reusable `CUI::TextBuffer` and returns flags such as `changed?` and `submitted?`. Buffer capacity counts UTF-8 bytes.
+Buttons return activation. Controls such as `checkbox`, `slider`, `select` and `tabs` take a value and return the updated one: assign it back to your model. `input` edits a reusable `CUI::TextBuffer` and returns flags such as `changed?` and `submitted?`. Buffer capacity counts UTF-8 bytes.
 
 ```crystal
 name = CUI::TextBuffer.new(capacity: 80)
@@ -54,9 +54,21 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Layout | `row`, `column`, `box`, `stack`, `grid`, `scroll`, `split`, `virtual_list`, `spacer`, `gap`, `separator` |
 | Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link` |
 | Buttons | `button`, `icon_button`, `button_group`, `copy_button`, `hold_button` |
+| Choices | `checkbox`, `switch`, `radio`, `radio_group`, `radio_cards`, `select`, `segmented`, `chip`, `slider`, `range_slider`, `rating` |
+| Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
 Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
+
+### Choices
+
+`select`, `tabs`, `segmented` and `radio_group` choose an index, an item of a list, or an enum member. `select` and `radio_group` also accept `nil` for "nothing chosen yet".
+
+```crystal
+priority = ui.segmented("priority", priority) # an enum: UpNext shows as "Up next"
+country = ui.select("country", countries, country, placeholder: "Pick one", &.name)
+index = ui.tabs("pages", ["General", "Billing"], index)
+```
 
 ## Optional block syntax
 
