@@ -8,6 +8,7 @@ Lint/AssignmentInCallArgument:
     - src/cui/buttons.cr
     - src/cui/controls.cr
     - src/cui/data.cr
+    - src/cui/disclosures.cr
     - src/cui/feedback.cr
     - src/cui/navigation.cr
     - src/cui/overlays.cr
