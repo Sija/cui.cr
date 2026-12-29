@@ -59,4 +59,4 @@ jobs:
           fi
 
       - name: Run specs
-        run: crystal spec
+        run: crystal spec --order random
