@@ -1,25 +1,151 @@
+module CUI
+  # The label of a shortcut, for the `shortcut` of a button, menu item or
+  # `Command`, or for `Frame#kbd`. It takes the arguments of `Frame#shortcut?`
+  # and names the keys as the platform does.
+  #
+  # ```
+  # CUI.shortcut_label(:k, primary: true)              # => "Ctrl K", on macOS "Cmd K"
+  # CUI.shortcut_label(:z, primary: true, shift: true) # => "Ctrl Shift Z", on macOS "Shift Cmd Z"
+  # ```
+  def self.shortcut_label(key : Key, *, primary : Bool = false, ctrl : Bool = false,
+                          shift : Bool = false, alt : Bool = false, super_key : Bool = false) : String
+    names = {% if flag?(:darwin) %}
+              {"Ctrl": ctrl, "Opt": alt, "Shift": shift, "Cmd": super_key || primary}
+            {% else %}
+              {"Ctrl": ctrl || primary, "Win": super_key, "Alt": alt, "Shift": shift}
+            {% end %}
+    String.build do |io|
+      names.each { |name, held| io << name << ' ' if held }
+      io << String.new(LibCUI.key_name(key))
+    end
+  end
+end
+
 class CUI::Frame
   # Was the most recent widget under the pointer?
   def last_hovered? : Bool
     LibCUI.last_hovered(self)
   end
 
-  def key_pressed?(key : LibCUI::Key) : Bool
+  # Was the key pressed since the last frame? Includes repeats of a held key.
+  def key_pressed?(key : Key) : Bool
     LibCUI.key_pressed(self, key)
   end
 
-  def key_down?(key : LibCUI::Key) : Bool
+  # Is the key held?
+  def key_down?(key : Key) : Bool
     LibCUI.key_down(self, key)
   end
 
-  # Matches the exact set of modifiers. Super is Command on macOS.
-  def shortcut?(key : LibCUI::Key, *, ctrl : Bool = false, shift : Bool = false,
-                alt : Bool = false, super_key : Bool = false) : Bool
+  # Was the key pressed with exactly these modifiers?
+  #
+  # *primary* is Command on macOS and Ctrl elsewhere. *super_key* is always
+  # Command or the Windows key. `CUI.shortcut_label` takes the same arguments
+  # and returns the text to show.
+  #
+  # Also matches while the user types: check `#wants_keyboard?` first for a
+  # shortcut that a text field could use.
+  def shortcut?(key : Key, *, primary : Bool = false, ctrl : Bool = false,
+                shift : Bool = false, alt : Bool = false, super_key : Bool = false) : Bool
+    {% if flag?(:darwin) %} super_key ||= primary {% else %} ctrl ||= primary {% end %}
     mods = 0
     mods |= LibCUI::Mod::Ctrl.value if ctrl
     mods |= LibCUI::Mod::Shift.value if shift
     mods |= LibCUI::Mod::Alt.value if alt
     mods |= LibCUI::Mod::Super.value if super_key
     LibCUI.shortcut(self, mods, key)
+  end
+
+  # Is a text field using the keyboard?
+  def wants_keyboard? : Bool
+    LibCUI.wants_keyboard(self)
+  end
+
+  # Is the pointer over a widget or held by one?
+  def wants_mouse? : Bool
+    LibCUI.wants_mouse(self)
+  end
+
+  # The pointer's position in points.
+  def mouse_position : Vec2
+    LibCUI.mouse_pos(self)
+  end
+
+  def mouse_down?(button : MouseButton = :left) : Bool
+    LibCUI.mouse_down(self, button)
+  end
+
+  # Was the button pressed since the last frame?
+  def mouse_clicked?(button : MouseButton = :left) : Bool
+    LibCUI.mouse_clicked(self, button)
+  end
+
+  # Moves the keyboard focus to the control called *id* in the current scope.
+  # Suits text fields, whose id is their name.
+  #
+  # ```
+  # ui.focus("search") if !ui.wants_keyboard? && ui.key_pressed?(:slash)
+  # ui.search("search", query)
+  # ```
+  def focus(id : String) : Nil
+    LibCUI.focus_id(self, self.id(id))
+  end
+
+  # Clears the keyboard focus.
+  def blur : Nil
+    LibCUI.focus_id(self, 0)
+  end
+
+  # Is the window the active one?
+  def window_focused? : Bool
+    LibCUI.window_focused(self)
+  end
+
+  # The text on the clipboard, or an empty string. Offscreen contexts have none.
+  def clipboard : String
+    String.new(LibCUI.get_clipboard_text(self))
+  end
+
+  def clipboard=(text : String)
+    LibCUI.set_clipboard_text(self, text)
+  end
+
+  # Files dropped on the window since the last frame.
+  def dropped_files : Array(Path)
+    Array.new(LibCUI.dropped_file_count(self)) do |index|
+      Path[String.new(LibCUI.dropped_file(self, index))]
+    end
+  end
+
+  # Are files being dragged over the window?
+  def file_drag_active? : Bool
+    LibCUI.file_drag_active(self)
+  end
+
+  # Draws another frame right after this one.
+  def request_redraw : Nil
+    LibCUI.request_redraw(self)
+  end
+
+  # Draws a frame within *delay*, even without input. Frames otherwise come
+  # only with input and animations, so call it on every frame for a clock or
+  # for data you poll.
+  def redraw_in(delay : Time::Span) : Nil
+    raise ArgumentError.new("Expected a nonnegative delay") if delay.negative?
+    LibCUI.request_wakeup(self, delay.total_seconds.to_f32)
+  end
+
+  # Time since the UI started.
+  def time : Time::Span
+    LibCUI.time(self).seconds
+  end
+
+  # Time since the last frame.
+  def delta_time : Time::Span
+    LibCUI.delta_time(self).seconds
+  end
+
+  def frame_count : UInt64
+    LibCUI.frame_count(self)
   end
 end

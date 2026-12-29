@@ -1,0 +1,66 @@
+require "./spec_helper"
+
+describe CUI::Style do
+  it "changes theme sizes and colors" do
+    violet = CUI::Color.rgb(0x7747ff)
+    CUI::Context.open(100, 100) do |ctx|
+      ctx.frame do |ui|
+        ui.dpi_scale.should eq(1)
+        ui.reduced_motion = true
+        ui.style.radius_control = 18
+        ui.style.motion = 0
+        ui.style[:accent] = violet
+        expect_raises(ArgumentError) { ui.style.text_body = -1 }
+        expect_raises(ArgumentError) { ui.style[:none] = violet }
+      end
+      ctx.frame do |ui|
+        ui.style.radius_control.should eq(18)
+        ui.style[:accent].should eq(violet)
+      end
+    end
+  end
+
+  it "scales the space inside buttons" do
+    width = 0_f32
+    spacing = 1
+    stage = Stage.open do |ui|
+      ui.style.spacing = spacing
+      ui.row do
+        ui.button("Save")
+        width = ui.last_rect.w
+      end
+    end
+    before = width
+    spacing = 0.5
+    stage.draw
+    width.should be < before
+  end
+
+  it "keeps a color it was given and drops it with the mode" do
+    CUI::Context.open do |ctx|
+      ctx.frame { |ui| ui.style[:accent] = CUI::Color.rgb(0x7747ff) }
+      ctx.frame(&.theme=(:dark))
+      60.times { ctx.frame { } }
+      ctx.frame { |ui| ui.style[:accent].should_not eq(CUI::Color.rgb(0x7747ff)) }
+    end
+  end
+end
+
+describe CUI::Frame do
+  it "loads fonts" do
+    CUI::Context.open do |ctx|
+      ctx.frame do |ui|
+        expect_raises(CUI::Error) { ui.load_font("missing.ttf") }
+        expect_raises(CUI::Error) { ui.load_font(Bytes[1, 2, 3]) }
+        font_path = Dir.glob("lib/cui-native/**/*.ttf").first?
+        if font_path
+          font = ui.load_font(font_path)
+          ui.set_font(:display, font)
+          ui.add_font_fallback(:body, font)
+          ui.load_font(File.read(font_path).to_slice)
+        end
+        ui.text("Text")
+      end
+    end
+  end
+end

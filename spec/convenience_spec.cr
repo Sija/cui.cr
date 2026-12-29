@@ -1,5 +1,24 @@
 require "./spec_helper"
 
+describe CUI do
+  it "names the keys of a shortcut as the platform does" do
+    label = CUI.shortcut_label(:k, primary: true)
+    all = CUI.shortcut_label(:left_bracket, ctrl: true, shift: true, alt: true, super_key: true)
+    {% if flag?(:darwin) %}
+      label.should eq "Cmd K"
+      all.should eq "Ctrl Opt Shift Cmd ["
+    {% else %}
+      label.should eq "Ctrl K"
+      all.should eq "Ctrl Win Alt Shift ["
+    {% end %}
+    CUI.shortcut_label(:escape).should eq "Esc"
+    CUI::Context.open do |ctx|
+      combo = LibCUI::KeyCombo.new(mods: 15, key: CUI::Key::LeftBracket)
+      ctx.frame { |ui| String.new(LibCUI.shortcut_label(ui, combo)).should eq all }
+    end
+  end
+end
+
 describe CUI::Frame do
   it "distinguishes pressed keys, held keys and exact shortcuts" do
     CUI::Context.open do |ctx|

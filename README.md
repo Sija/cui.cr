@@ -52,6 +52,7 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Topic | Methods of `CUI::Frame` |
 | --- | --- |
 | Text | `text`, `heading`, `label`, `secondary`, `muted`, `code`, `kbd`, `icon`, `link` |
+| Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
 Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
 
@@ -79,7 +80,7 @@ end
 
 `button` runs its block on activation and still returns a Boolean. Call `tooltip` or `last_hovered?` immediately after the target widget. `gap(12)` inserts fixed space; `spacer` takes up flexible space. `label`, `secondary` and `muted` use the current theme.
 
-Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, ctrl: true)` for an exact modifier match. Extra modifiers prevent a match. `super_key: true` means Command on macOS. These are raw input queries, not focus-aware command handlers.
+Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, ctrl: true)` for an exact modifier match. Extra modifiers prevent a match. `primary: true` means Command on macOS and Ctrl elsewhere, while `super_key: true` is always Command or the Windows key. `CUI.shortcut_label(:s, primary: true)` takes the same arguments and returns the text to show in a tooltip, menu or command palette: "Ctrl S", or "Cmd S" on macOS. These are raw input queries, not focus-aware command handlers.
 
 ## Development
 

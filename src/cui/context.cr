@@ -59,9 +59,7 @@ module CUI
     end
 
     def initialize(@width : Int32 = 800, @height : Int32 = 600)
-      unless @width > 0 && @height > 0 && @width.to_i64 * @height <= Int32::MAX // 4
-        raise ArgumentError.new("Invalid RGBA dimensions")
-      end
+      check_dimensions(@width, @height)
       @renderer = LibCUI.sw_create
       raise Error.new("Cannot create software renderer") if @renderer.null?
       desc = LibCUI::CtxDesc.new(renderer: LibCUI.sw_iface(@renderer))
@@ -118,15 +116,52 @@ module CUI
       bytes
     end
 
+    # A copy of the last frame's pixels, which can be saved as a PNG file.
+    def bitmap : Bitmap
+      Bitmap.new(@width, @height, pixels)
+    end
+
+    # Changes the size of the following frames.
+    def resize(width : Int32, height : Int32) : Nil
+      handle = idle
+      check_dimensions(width, height)
+      @width, @height = width, height
+      @rendered = false
+      LibCUI.set_viewport(handle, width.to_f32, height.to_f32, 1_f32)
+    end
+
+    private def check_dimensions(width, height)
+      return if width > 0 && height > 0 && width.to_i64 * height <= Int32::MAX // 4
+      raise ArgumentError.new("Invalid RGBA dimensions")
+    end
+
     def mouse_move(x : Number, y : Number)
       LibCUI.input_mouse_move(idle, x.to_f32, y.to_f32)
     end
 
-    def mouse_button(down : Bool, button : LibCUI::MouseButton = :left)
+    def mouse_button(down : Bool, button : MouseButton = :left)
       LibCUI.input_mouse_button(idle, button, down)
     end
 
-    def key(key : LibCUI::Key, down : Bool, modifiers = 0)
+    # Moves the pointer out of the window.
+    def mouse_leave
+      LibCUI.input_mouse_leave(idle)
+    end
+
+    # Scrolls by wheel steps. A positive *y* scrolls up.
+    def scroll(y : Number, x : Number = 0)
+      LibCUI.input_scroll(idle, x.to_f32, y.to_f32)
+    end
+
+    # Drops files at a position, for `Frame#dropped_files`.
+    def drop_files(paths : Enumerable(Path | String), x : Number = 0, y : Number = 0)
+      names = paths.map(&.to_s).to_a
+      LibCUI.input_file_drop(idle, names.map(&.to_unsafe), names.size, x.to_f32, y.to_f32)
+    end
+
+    # Presses or releases a key. *modifiers* combines values of `LibCUI::Mod`,
+    # which stay held until the next press.
+    def key(key : Key, down : Bool, modifiers = 0)
       LibCUI.input_key(idle, key, down, modifiers)
     end
 
