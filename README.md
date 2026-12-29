@@ -58,6 +58,8 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Fields | `input`, `search`, `textarea`, `number`, `date_picker`, `calendar`, `color_picker`, `tag_input`, `one_time_code`, `password_strength` |
 | Navigation | `tabs`, `nav_item`, `nav_section`, `breadcrumb`, `pagination`, `stepper` |
 | Overlays | `dialog`, `sheet`, `menu`, `context_menu`, `popover`, `tooltip`, `command_palette` |
+| Data | `card`, `list_item`, `table`, `tree`, `accordion`, `reorderable` |
+| Charts | `line_chart`, `bar_chart`, `donut_chart`, `sparkline` |
 | Feedback | `toast`, `alert`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `skeleton`, `badge`, `avatar`, `avatar_group`, `metric`, `empty_state`, `timeline_item` |
 | Images | `load_image`, `create_image`, `update_image`, `destroy_image`, `image` |
 
@@ -85,6 +87,23 @@ CUI.run("Projects") do |ui|
     ui.dialog_footer do
       ui.button("Cancel") { confirm.close }
       ui.button("Delete", variant: :danger) { confirm.close }
+    end
+  end
+end
+```
+
+### Tables
+
+Clicks on the headers update the `CUI::TableSort`, and you sort the rows. The third click on a header clears the sorting (`sort.column` is `nil`), unless you pass `clearable: false`.
+
+```crystal
+columns = [CUI::Column.new("Name", sortable: true), CUI::Column.new("Total", width: 100, align: :end)]
+sort = CUI::TableSort.new(0)
+ui.table("orders", columns, sort: sort) do
+  orders.each do |order|
+    ui.table_row do
+      ui.table_cell(order.name)
+      ui.table_cell { ui.badge(order.total.to_s, tone: :success) }
     end
   end
 end
