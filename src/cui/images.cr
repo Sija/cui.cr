@@ -1,4 +1,8 @@
 module CUI
+  # The zoom of `Frame#image_viewer`, in points per pixel, and the pixel in its
+  # middle. Zero zoom fits the image.
+  alias ImageView = LibCUI::ImageView
+
   # RGBA pixels, four bytes each, in rows from the top.
   class Bitmap
     getter width : Int32
@@ -121,5 +125,32 @@ class CUI::Frame
     opts = LibCUI::ImageOpts.new(width: extent(width), height: extent(height),
       radius: radius.to_f32, tint: paint(tint))
     LibCUI.image_ex(self, image, pointerof(opts))
+  end
+
+  # An image to zoom and drag. Returns the view to keep for the next frame, and an
+  # empty view fits the image.
+  #
+  # ```
+  # view = ui.image_viewer("photo", photo, view) # starts as CUI::ImageView.new
+  # ```
+  def image_viewer(id : String, image : Image, view : ImageView, *, width : Size | Number? = nil,
+                   height : Size | Number? = nil, max_zoom : Number = 16, toolbar : Bool = true,
+                   checkerboard : Bool = false) : ImageView
+    opts = LibCUI::ImageViewerOpts.new(width: extent(width), height: extent(height),
+      max_zoom: positive(max_zoom).to_f32, no_toolbar: !toolbar, checkerboard: checkerboard)
+    LibCUI.image_viewer_ex(self, id, image, image.width, image.height, pointerof(view), pointerof(opts))
+    view
+  end
+
+  # Picks a part of an image, in its pixels. Returns the area to keep for the next
+  # frame, and an empty one starts in the middle.
+  #
+  # *aspect* is a fixed width divided by height, and *round* a mask for avatars.
+  def cropper(id : String, image : Image, area : Rect, *, aspect : Number = 0, round : Bool = false,
+              min_size : Number = 16, width : Size | Number? = nil, height : Size | Number? = nil) : Rect
+    opts = LibCUI::CropperOpts.new(width: extent(width), height: extent(height),
+      aspect: aspect.to_f32, round: round, min_size: positive(min_size).to_f32)
+    LibCUI.cropper_ex(self, id, image, image.width, image.height, pointerof(area), pointerof(opts))
+    area
   end
 end

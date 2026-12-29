@@ -14,6 +14,11 @@ class CUI::Frame
     LibCUI.text_ex(self, content, pointerof(opts))
   end
 
+  # The size of one line of text, without showing it.
+  def measure_text(content : String, *, size : Number = 14, font : Font = :body) : TextMetrics
+    LibCUI.measure_text(self, font.value, size.to_f32, content, content.bytesize)
+  end
+
   # A heading, from level 1, the largest, to 4.
   def heading(content : String, level : Int32 = 1) : Nil
     LibCUI.heading(self, content, level)

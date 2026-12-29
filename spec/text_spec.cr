@@ -47,4 +47,14 @@ describe CUI::Frame do
     stage.click(rect)
     followed.should eq(1)
   end
+
+  it "measures text" do
+    Stage.open do |ui|
+      short = ui.measure_text("Hi")
+      long = ui.measure_text("Hi there", size: 28, font: :medium)
+      short.width.should be > 0
+      long.width.should be > short.width
+      long.height.should be > short.height
+    end
+  end
 end
