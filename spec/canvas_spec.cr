@@ -96,6 +96,9 @@ describe CUI::Canvas do
     end
     ctx.frame(&.text("fine"))
     expect_raises(Exception, "painter") { ctx.frame { |ui| ui.canvas("dot", 20, 20) { raise "painter" }; nil } }
+    # Leaving the block early still ends the frame.
+    expect_raises(Exception, "painter") { ctx.frame { |ui| ui.canvas("dot", 20, 20) { raise "painter" }; break } }
+    ctx.frame(&.text("next"))
     ctx.frame(&.text("fine"))
   end
 
