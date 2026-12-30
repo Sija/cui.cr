@@ -120,15 +120,15 @@ module CUI
   def self.diff(old : String, new : String, *, ignore_eol : Bool = false) : Array(DiffHunk)
     flags = LibC::UInt.new(ignore_eol ? LibCUI::DIFF_IGNORE_EOL : 0)
     stats = LibCUI::DiffStats.new
-    count = 0
-    hunks = Array(DiffHunk).new
-    2.times do
-      hunks = Array.new(count) { DiffHunk.new }
+    hunks = [] of DiffHunk
+    # The first pass counts the hunks, and the second one fills them in.
+    loop do
       count = LibCUI.diff_compute(old, LibC::SizeT.new(old.bytesize), new, LibC::SizeT.new(new.bytesize),
         flags, hunks, hunks.size, pointerof(stats))
       raise Error.new("Cannot compare the texts") if count < 0
+      return hunks if count == hunks.size
+      hunks = Array.new(count) { DiffHunk.new }
     end
-    hunks
   end
 end
 

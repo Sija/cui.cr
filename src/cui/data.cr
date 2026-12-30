@@ -181,15 +181,11 @@ class CUI::Frame
             height : Size | Number? = nil, striped : Bool = false,
             compact : Bool = false, selectable : Bool = false, plain : Bool = false, &) : Nil
     raise ArgumentError.new("Expected at least one column") if columns.empty?
-    # CUI reads the columns until the table ends, from memory the garbage
-    # collector does not scan. The frame's own memory outlives the table.
-    size = LibC::SizeT.new(sizeof(LibCUI::TableColumn) * columns.size)
-    entries = LibCUI.frame_alloc(self, size).as(LibCUI::TableColumn*)
-    columns.each_with_index do |column, index|
-      entries[index] = LibCUI::TableColumn.new(title: cstr(column.title),
-        width: column.width, align: column.align,
+    # CUI reads the columns until the table ends.
+    entries = kept(columns.map do |column|
+      LibCUI::TableColumn.new(title: cstr(column.title), width: column.width, align: column.align,
         sortable: column.sortable?, descending_first: column.descending_first?)
-    end
+    end)
     opts = LibCUI::TableOpts.new(height: extent(height), striped: striped,
       compact: compact, selectable: selectable, plain: plain)
     opts.sort = sort.to_unsafe if sort
