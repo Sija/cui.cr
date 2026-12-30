@@ -136,7 +136,8 @@ module CUI
     end
   end
 
-  # The state after `Frame#schedule_picker`. *next* is the time of the next run.
+  # The state after `Frame#schedule_picker`. *next_run* is the time of the next
+  # run.
   record ScheduleResult, changed : Bool, valid : Bool, next_run : Time?
 
   # An action of `Frame#keymap`. *category* is the index of its category.
