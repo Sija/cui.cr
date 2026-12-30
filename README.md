@@ -66,7 +66,7 @@ Feed input between `ctx.frame` calls. Keep the context on one thread. Frames exp
 | Instruments | `dot_chart`, `event_track`, `readout`, `dot_display` |
 | Feedback | `toast`, `alert`, `banner`, `progress`, `progress_ring`, `gauge`, `meter`, `pattern_meter`, `spinner`, `status_spinner`, `loader`, `skeleton`, `skeleton_group`, `badge`, `avatar`, `avatar_group`, `metric`, `countdown`, `empty_state`, `timeline_item` |
 | Motion | `shimmer_text`, `typewriter`, `text_reveal`, `word_rotate`, `number_roll`, `gradient_text`, `spotlight`, `counter`, `ticker`, `veil` |
-| Documents | `markdown`, `code_block`, `code_editor`, `diff_view`, `json_view`, `hex_view` |
+| Documents | `markdown`, `code_block`, `code_editor`, `rich_editor`, `diff_view`, `json_view`, `hex_view` |
 | Images and media | `load_image`, `create_image`, `update_image`, `destroy_image`, `image`, `image_viewer`, `image_compare`, `cropper`, `carousel`, `card_stack`, `waveform`, `now_playing`, `control_tile` |
 | Conversation | `chat_message`, `chat_composer`, `typing_indicator`, `comment`, `reactions`, `emoji_picker`, `voice_note`, `voice_wave`, `voice_session` |
 | Assistant | `reasoning`, `tool_call`, `agent_plan`, `agent_status`, `source_list`, `citation`, `context_meter`, `response_actions`, `prompt_suggestions`, `model_picker` |
@@ -194,6 +194,7 @@ Use `key_pressed?` for a press, `key_down?` for a held key, and `shortcut?(:s, c
 | `hello`, `counter`, `todo` | The basics: state, input, lists, dialogs |
 | `gallery` | Every widget, a page for each group. The command palette finds each page and component |
 | `dashboard`, `finance`, `tracker` | Charts, tables and figures |
+| `wysiwyg` | The rich text editor beside its HTML |
 | `mail`, `notes`, `assistant`, `settings` | Layouts that adapt to the window |
 | `music`, `caffeine`, `mindmap` | Custom drawing and direct manipulation |
 | `backdrop`, `titlebar` | Window materials and custom title bars |
