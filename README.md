@@ -45,7 +45,7 @@ CUI::Context.open(320, 180) do |ctx|
 end
 ```
 
-Feed input between `ctx.frame` calls. Keep the context on one thread. Frames expire when the block exits. For the few functions that have no method here, pass the current frame to `LibCUI`. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
+Feed input between `ctx.frame` calls. After `ctx.semantics = true`, `ctx.semantics` lists the buttons, checkboxes and text fields of the last frame with their names, states and values. Keep the context on one thread. Frames expire when the block exits. For the few functions that have no method here, pass the current frame to `LibCUI`. Browse the bindings by topic in `src/cui/lib_cui/` or see the ordered index in `src/cui/lib_cui.cr`. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C `va_list` entry point.
 
 ## Widgets
 

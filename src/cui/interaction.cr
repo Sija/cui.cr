@@ -107,6 +107,12 @@ class CUI::Frame
     LibCUI.focus_id(self, self.id(id))
   end
 
+  # Moves the keyboard focus to the control with an id, such as `#last_id` or
+  # `SemanticsNode#id`.
+  def focus(id : Id) : Nil
+    LibCUI.focus_id(self, id)
+  end
+
   # Clears the keyboard focus.
   def blur : Nil
     LibCUI.focus_id(self, 0)
