@@ -43,6 +43,7 @@ describe CUI::Frame do
     events[1].finish.should eq(MONDAY + 1.day + 11.hours)
     events[0].start.should eq(MONDAY + 30.days)
     expect_raises(ArgumentError) { stage.ctx.frame(&.week_calendar("bad", MONDAY, events, hours: 9..9)) }
+    expect_raises(ArgumentError) { stage.ctx.frame(&.week_calendar("bad", MONDAY, events, hours: 8...18)) }
   end
 
   it "browses months" do

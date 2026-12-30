@@ -98,6 +98,7 @@ class CUI::Frame
   def week_calendar(id : String, start : Time, events : Array(CalendarEvent), *,
                     hours : Range = 7..21, hour_height : Number = 0, read_only : Bool = false,
                     plain : Bool = false, height : Size | Number? = nil) : WeekResult
+    raise ArgumentError.new("Use an inclusive range of hours") if hours.excludes_end?
     unless 0 <= hours.begin < hours.end <= 24
       raise ArgumentError.new("Expected an increasing range of hours")
     end
