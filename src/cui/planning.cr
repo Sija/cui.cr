@@ -127,15 +127,10 @@ class CUI::Frame
       event = events[shown[slot]]
       days = after.day - before.day
       updated[shown[slot]] = event.copy_with(
-        start: moved(event.start, zone, days, minutes_between(before.start, after.start)),
-        finish: moved(finish_of(event), zone, days, minutes_between(before.end_, after.end_)))
+        start: shift_time(event.start, zone, days, minutes_between(before.start, after.start)),
+        finish: shift_time(finish_of(event), zone, days, minutes_between(before.end_, after.end_)))
     end
     WeekResult.new(updated || events, clicked >= 0 ? shown[clicked] : nil)
-  end
-
-  # Moves by the clock of *zone*, and keeps the zone of *time*.
-  private def moved(time : Time, zone : Time::Location, days : Int32, minutes : Int32 = 0) : Time
-    time.in(zone).shift(days: days, minutes: minutes).in(time.location)
   end
 
   private def finish_of(event : CalendarEvent) : Time
@@ -143,7 +138,7 @@ class CUI::Frame
   end
 
   private def finish_of(task : GanttTask) : Time
-    task.finish || (task.milestone ? task.start : task.start.shift(days: 1))
+    task.finish || (task.milestone ? task.start : shift_time(task.start, task.start.location, 1))
   end
 
   private def hour_of(time : Time) : Float32
@@ -184,8 +179,8 @@ class CUI::Frame
       events = events.dup
       event = events[result.moved]
       start_zone = event.all_day ? event.start.location : zone
-      events[result.moved] = event.copy_with(start: moved(event.start, start_zone, result.moved_days),
-        finish: event.finish.try { |finish| moved(finish, event.all_day ? finish.location : zone, result.moved_days) })
+      events[result.moved] = event.copy_with(start: shift_time(event.start, start_zone, result.moved_days),
+        finish: event.finish.try { |finish| shift_time(finish, event.all_day ? finish.location : zone, result.moved_days) })
     end
     month = crystal_date(shown, zone) if result.month_changed
     if day.year.zero?
@@ -203,10 +198,6 @@ class CUI::Frame
     # One that ends at midnight is not on the next day.
     finish -= 1.nanosecond if finish > event.start
     {event.start.in(zone), finish.in(zone)}
-  end
-
-  private def crystal_date(date : LibCUI::Date, zone : Time::Location) : Time
-    Time.local(date.year, date.month, date.day, location: zone)
   end
 
   # Tasks on a timeline of *days* from *start*, with bars to move and resize.
@@ -241,8 +232,10 @@ class CUI::Frame
       task = tasks[index]
       before, after = entries[index], slots[index]
       resized = after.end_ - after.start != before.end_ - before.start
-      finish = finish_of(task).shift(days: after.end_ - before.end_) if task.finish || resized
-      tasks[index] = task.copy_with(start: task.start.shift(days: after.start - before.start), finish: finish)
+      finish = finish_of(task)
+      finish = task.finish || resized ? shift_time(finish, finish.location, after.end_ - before.end_) : nil
+      begins = shift_time(task.start, task.start.location, after.start - before.start)
+      tasks[index] = task.copy_with(start: begins, finish: finish)
     end
     GanttResult.new(tasks, found(clicked))
   end

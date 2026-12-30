@@ -154,4 +154,32 @@ describe CUI::Frame do
     results.should contain({start, start + 3.days})
     results.all? { |(from, _)| from >= start }.should be_true
   end
+
+  it "moves to a day whose midnight the clock skips" do
+    zone = Time::Location.load("America/Santiago")
+    friday = Time.local(2026, 9, 4, location: zone)
+    first = Time.local(2026, 9, 6, 1, location: zone)
+
+    tasks = [] of CUI::GanttTask
+    starts = (190..320).step(6).map do |x|
+      tasks = [CUI::GanttTask.new("Ship", friday)]
+      stage = Stage.open(900, 500) { |ui| tasks = ui.gantt("plan", tasks, friday, 14, day_width: 40).tasks }
+      stage.drag({x, 76}, {x + 80, 76})
+      tasks[0].start
+    end
+    starts.to_a.should contain(first)
+
+    events = [] of CUI::CalendarEvent
+    selected = nil.as(Time?)
+    picked = [] of Time?
+    stage = Stage.open(900, 800) do |ui|
+      result = ui.month_calendar("month", friday, events, selected, today: friday)
+      selected = result.selected
+    end
+    (100..700).step(40) do |y|
+      stage.click(850, y)
+      picked << selected
+    end
+    picked.should contain(first)
+  end
 end

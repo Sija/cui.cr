@@ -96,14 +96,10 @@ class CUI::Frame
     return range unless yield pointerof(value)
     return if value.start.year.zero?
     zone = range.try(&.begin.location) || Time::Location.local
-    first = Time.local(value.start.year, value.start.month, value.start.day, location: zone)
+    first = crystal_date(value.start, zone)
     # Only the first day is chosen until the second click.
     return first..first if value.end_.year.zero?
-    first..Time.local(value.end_.year, value.end_.month, value.end_.day, location: zone)
-  end
-
-  private def native_date(time : Time)
-    LibCUI::Date.new(year: time.year, month: time.month, day: time.day)
+    first..crystal_date(value.end_, zone)
   end
 
   # A field that picks a time of day, given as the time since midnight. Returns

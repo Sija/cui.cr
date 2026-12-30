@@ -197,7 +197,7 @@ class CUI::Frame
     LibCUI.password_strength(self, password)
   end
 
-  # A field that opens a calendar. Returns midnight of the picked day, or the
+  # A field that opens a calendar. Returns the start of the picked day, or the
   # given time when none is picked. `nil` shows *placeholder*.
   def date_picker(id : String, date : Time?, *, label : String? = nil,
                   placeholder : String? = nil, width : Size | Number? = nil)
@@ -207,18 +207,15 @@ class CUI::Frame
     pick_date(date) { |value| LibCUI.date_picker_ex(self, id, value, pointerof(opts)) }
   end
 
-  # An inline calendar. Returns midnight of the picked day, or the given time
+  # An inline calendar. Returns the start of the picked day, or the given time
   # when none is picked.
   def calendar(id : String, date : Time?)
     pick_date(date) { |value| LibCUI.calendar(self, id, value) }
   end
 
   private def pick_date(date : Time?, &)
-    value = LibCUI::Date.new
-    if date
-      value = LibCUI::Date.new(year: date.year, month: date.month, day: date.day)
-    end
+    value = date ? native_date(date) : LibCUI::Date.new
     return date unless yield pointerof(value)
-    Time.local(value.year, value.month, value.day, location: date.try(&.location) || Time::Location.local)
+    crystal_date(value, date.try(&.location) || Time::Location.local)
   end
 end

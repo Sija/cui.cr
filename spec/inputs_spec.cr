@@ -209,4 +209,18 @@ describe CUI::Frame do
       ui.date_picker("set", original).should eq(original)
     end
   end
+
+  it "picks a day whose midnight the clock skips" do
+    zone = Time::Location.load("America/Santiago")
+    first = Time.local(2026, 9, 6, 1, location: zone)
+    date = Time.local(2026, 9, 15, location: zone).as(Time?)
+    range = (Time.local(2026, 9, 15, location: zone)..Time.local(2026, 9, 16, location: zone)).as(Range(Time, Time)?)
+    # The last cell of the first week, which starts on a Monday.
+    stage = Stage.open(400, 400) { |ui| date = ui.calendar("day", date) }
+    stage.click(233, 82)
+    date.should eq(first)
+    stage = Stage.open(400, 400) { |ui| range = ui.range_calendar("days", range) }
+    stage.click(233, 82)
+    range.should eq(first..first)
+  end
 end
