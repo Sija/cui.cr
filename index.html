@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="master">
+<meta name="crystal_docs.project_name" content="cui">
+
+
+
+<link href="css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="js/doc.js"></script>
+
+  <meta name="repository-name" content="cui">
+  <title>cui master</title>
+  <script type="text/javascript">
+  CrystalDocs.base_path = "";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="index.html">
+          cui
+        </a>
+      </h1>
+
+      <span class="project-version">
+        master
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent " data-id="cui/CUI" data-name="cui">
+      <a href="CUI.html">CUI</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cui/CUI/Accent" data-name="cui::accent">
+      <a href="CUI/Accent.html">Accent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Align" data-name="cui::align">
+      <a href="CUI/Align.html">Align</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Annotation" data-name="cui::annotation">
+      <a href="CUI/Annotation.html">Annotation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ApiEndpoint" data-name="cui::apiendpoint">
+      <a href="CUI/ApiEndpoint.html">ApiEndpoint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ApiExplorerResult" data-name="cui::apiexplorerresult">
+      <a href="CUI/ApiExplorerResult.html">ApiExplorerResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ApiParam" data-name="cui::apiparam">
+      <a href="CUI/ApiParam.html">ApiParam</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Aspect" data-name="cui::aspect">
+      <a href="CUI/Aspect.html">Aspect</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/AssistantModel" data-name="cui::assistantmodel">
+      <a href="CUI/AssistantModel.html">AssistantModel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/AvatarUpload" data-name="cui::avatarupload">
+      <a href="CUI/AvatarUpload.html">AvatarUpload</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/AxisUnits" data-name="cui::axisunits">
+      <a href="CUI/AxisUnits.html">AxisUnits</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Backdrop" data-name="cui::backdrop">
+      <a href="CUI/Backdrop.html">Backdrop</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Bitmap" data-name="cui::bitmap">
+      <a href="CUI/Bitmap.html">Bitmap</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Blame" data-name="cui::blame">
+      <a href="CUI/Blame.html">Blame</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BlameCommit" data-name="cui::blamecommit">
+      <a href="CUI/BlameCommit.html">BlameCommit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BlameResult" data-name="cui::blameresult">
+      <a href="CUI/BlameResult.html">BlameResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardCap" data-name="cui::boardcap">
+      <a href="CUI/BoardCap.html">BoardCap</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardChanges" data-name="cui::boardchanges">
+      <a href="CUI/BoardChanges.html">BoardChanges</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardDash" data-name="cui::boarddash">
+      <a href="CUI/BoardDash.html">BoardDash</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardPath" data-name="cui::boardpath">
+      <a href="CUI/BoardPath.html">BoardPath</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardPlace" data-name="cui::boardplace">
+      <a href="CUI/BoardPlace.html">BoardPlace</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardTarget" data-name="cui::boardtarget">
+      <a href="CUI/BoardTarget.html">BoardTarget</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ButtonVariant" data-name="cui::buttonvariant">
+      <a href="CUI/ButtonVariant.html">ButtonVariant</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CalendarEvent" data-name="cui::calendarevent">
+      <a href="CUI/CalendarEvent.html">CalendarEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Candle" data-name="cui::candle">
+      <a href="CUI/Candle.html">Candle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Canvas" data-name="cui::canvas">
+      <a href="CUI/Canvas.html">Canvas</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CanvasControlsResult" data-name="cui::canvascontrolsresult">
+      <a href="CUI/CanvasControlsResult.html">CanvasControlsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CanvasResult" data-name="cui::canvasresult">
+      <a href="CUI/CanvasResult.html">CanvasResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CanvasToggle" data-name="cui::canvastoggle">
+      <a href="CUI/CanvasToggle.html">CanvasToggle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ChecklistResult" data-name="cui::checklistresult">
+      <a href="CUI/ChecklistResult.html">ChecklistResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ChecklistStep" data-name="cui::checkliststep">
+      <a href="CUI/ChecklistStep.html">ChecklistStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Choice" data-name="cui::choice">
+      <a href="CUI/Choice.html">Choice</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CodeEdit" data-name="cui::codeedit">
+      <a href="CUI/CodeEdit.html">CodeEdit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Color" data-name="cui::color">
+      <a href="CUI/Color.html">Color</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Column" data-name="cui::column">
+      <a href="CUI/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Command" data-name="cui::command">
+      <a href="CUI/Command.html">Command</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CommentResult" data-name="cui::commentresult">
+      <a href="CUI/CommentResult.html">CommentResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Commit" data-name="cui::commit">
+      <a href="CUI/Commit.html">Commit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ComposerEvent" data-name="cui::composerevent">
+      <a href="CUI/ComposerEvent.html">ComposerEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ComposerResult" data-name="cui::composerresult">
+      <a href="CUI/ComposerResult.html">ComposerResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Context" data-name="cui::context">
+      <a href="CUI/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ControlSize" data-name="cui::controlsize">
+      <a href="CUI/ControlSize.html">ControlSize</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CoverageFile" data-name="cui::coveragefile">
+      <a href="CUI/CoverageFile.html">CoverageFile</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CoverageResult" data-name="cui::coverageresult">
+      <a href="CUI/CoverageResult.html">CoverageResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Cursor" data-name="cui::cursor">
+      <a href="CUI/Cursor.html">Cursor</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CurveKey" data-name="cui::curvekey">
+      <a href="CUI/CurveKey.html">CurveKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CurveMode" data-name="cui::curvemode">
+      <a href="CUI/CurveMode.html">CurveMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CurveResult" data-name="cui::curveresult">
+      <a href="CUI/CurveResult.html">CurveResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Diagnostic" data-name="cui::diagnostic">
+      <a href="CUI/Diagnostic.html">Diagnostic</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DiffHunk" data-name="cui::diffhunk">
+      <a href="CUI/DiffHunk.html">DiffHunk</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DiffMode" data-name="cui::diffmode">
+      <a href="CUI/DiffMode.html">DiffMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DiffResult" data-name="cui::diffresult">
+      <a href="CUI/DiffResult.html">DiffResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Direction" data-name="cui::direction">
+      <a href="CUI/Direction.html">Direction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Disclosure" data-name="cui::disclosure">
+      <a href="CUI/Disclosure.html">Disclosure</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DocTab" data-name="cui::doctab">
+      <a href="CUI/DocTab.html">DocTab</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DocTabsResult" data-name="cui::doctabsresult">
+      <a href="CUI/DocTabsResult.html">DocTabsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DotChartResult" data-name="cui::dotchartresult">
+      <a href="CUI/DotChartResult.html">DotChartResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DotSeries" data-name="cui::dotseries">
+      <a href="CUI/DotSeries.html">DotSeries</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DropzoneResult" data-name="cui::dropzoneresult">
+      <a href="CUI/DropzoneResult.html">DropzoneResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Edit" data-name="cui::edit">
+      <a href="CUI/Edit.html">Edit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Elevation" data-name="cui::elevation">
+      <a href="CUI/Elevation.html">Elevation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/EmojiMemory" data-name="cui::emojimemory">
+      <a href="CUI/EmojiMemory.html">EmojiMemory</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Error" data-name="cui::error">
+      <a href="CUI/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/EventTrackResult" data-name="cui::eventtrackresult">
+      <a href="CUI/EventTrackResult.html">EventTrackResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FeatureFlag" data-name="cui::featureflag">
+      <a href="CUI/FeatureFlag.html">FeatureFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FeatureFlagsResult" data-name="cui::featureflagsresult">
+      <a href="CUI/FeatureFlagsResult.html">FeatureFlagsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FileBrowserResult" data-name="cui::filebrowserresult">
+      <a href="CUI/FileBrowserResult.html">FileBrowserResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FilterField" data-name="cui::filterfield">
+      <a href="CUI/FilterField.html">FilterField</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Filters" data-name="cui::filters">
+      <a href="CUI/Filters.html">Filters</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FlagState" data-name="cui::flagstate">
+      <a href="CUI/FlagState.html">FlagState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FlameResult" data-name="cui::flameresult">
+      <a href="CUI/FlameResult.html">FlameResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FlameView" data-name="cui::flameview">
+      <a href="CUI/FlameView.html">FlameView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Font" data-name="cui::font">
+      <a href="CUI/Font.html">Font</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FormatAlign" data-name="cui::formatalign">
+      <a href="CUI/FormatAlign.html">FormatAlign</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FormatList" data-name="cui::formatlist">
+      <a href="CUI/FormatList.html">FormatList</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FormatResult" data-name="cui::formatresult">
+      <a href="CUI/FormatResult.html">FormatResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Frame" data-name="cui::frame">
+      <a href="CUI/Frame.html">Frame</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GanttResult" data-name="cui::ganttresult">
+      <a href="CUI/GanttResult.html">GanttResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GanttState" data-name="cui::ganttstate">
+      <a href="CUI/GanttState.html">GanttState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GanttTask" data-name="cui::gantttask">
+      <a href="CUI/GanttTask.html">GanttTask</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GaugeBand" data-name="cui::gaugeband">
+      <a href="CUI/GaugeBand.html">GaugeBand</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GaugeStyle" data-name="cui::gaugestyle">
+      <a href="CUI/GaugeStyle.html">GaugeStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GradientResult" data-name="cui::gradientresult">
+      <a href="CUI/GradientResult.html">GradientResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GradientStop" data-name="cui::gradientstop">
+      <a href="CUI/GradientStop.html">GradientStop</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GradientTrack" data-name="cui::gradienttrack">
+      <a href="CUI/GradientTrack.html">GradientTrack</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GraphEdge" data-name="cui::graphedge">
+      <a href="CUI/GraphEdge.html">GraphEdge</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GraphEdgeStyle" data-name="cui::graphedgestyle">
+      <a href="CUI/GraphEdgeStyle.html">GraphEdgeStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GraphNode" data-name="cui::graphnode">
+      <a href="CUI/GraphNode.html">GraphNode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GridColumn" data-name="cui::gridcolumn">
+      <a href="CUI/GridColumn.html">GridColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GridResult" data-name="cui::gridresult">
+      <a href="CUI/GridResult.html">GridResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HexMark" data-name="cui::hexmark">
+      <a href="CUI/HexMark.html">HexMark</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HexResult" data-name="cui::hexresult">
+      <a href="CUI/HexResult.html">HexResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HistogramSeries" data-name="cui::histogramseries">
+      <a href="CUI/HistogramSeries.html">HistogramSeries</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HttpMethod" data-name="cui::httpmethod">
+      <a href="CUI/HttpMethod.html">HttpMethod</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Icon" data-name="cui::icon">
+      <a href="CUI/Icon.html">Icon</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Id" data-name="cui::id">
+      <a href="CUI/Id.html">Id</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Image" data-name="cui::image">
+      <a href="CUI/Image.html">Image</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ImageView" data-name="cui::imageview">
+      <a href="CUI/ImageView.html">ImageView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/JobStatus" data-name="cui::jobstatus">
+      <a href="CUI/JobStatus.html">JobStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Justify" data-name="cui::justify">
+      <a href="CUI/Justify.html">Justify</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KanbanMove" data-name="cui::kanbanmove">
+      <a href="CUI/KanbanMove.html">KanbanMove</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Key" data-name="cui::key">
+      <a href="CUI/Key.html">Key</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KeyBinding" data-name="cui::keybinding">
+      <a href="CUI/KeyBinding.html">KeyBinding</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KeymapResult" data-name="cui::keymapresult">
+      <a href="CUI/KeymapResult.html">KeymapResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KeyValue" data-name="cui::keyvalue">
+      <a href="CUI/KeyValue.html">KeyValue</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ListResult" data-name="cui::listresult">
+      <a href="CUI/ListResult.html">ListResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LiveUser" data-name="cui::liveuser">
+      <a href="CUI/LiveUser.html">LiveUser</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LoaderStyle" data-name="cui::loaderstyle">
+      <a href="CUI/LoaderStyle.html">LoaderStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LogBuffer" data-name="cui::logbuffer">
+      <a href="CUI/LogBuffer.html">LogBuffer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LogEntry" data-name="cui::logentry">
+      <a href="CUI/LogEntry.html">LogEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LogLevel" data-name="cui::loglevel">
+      <a href="CUI/LogLevel.html">LogLevel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MarkdownResult" data-name="cui::markdownresult">
+      <a href="CUI/MarkdownResult.html">MarkdownResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MarkdownTask" data-name="cui::markdowntask">
+      <a href="CUI/MarkdownTask.html">MarkdownTask</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MeterPart" data-name="cui::meterpart">
+      <a href="CUI/MeterPart.html">MeterPart</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Modifiers" data-name="cui::modifiers">
+      <a href="CUI/Modifiers.html">Modifiers</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MonthResult" data-name="cui::monthresult">
+      <a href="CUI/MonthResult.html">MonthResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MouseButton" data-name="cui::mousebutton">
+      <a href="CUI/MouseButton.html">MouseButton</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NetRequest" data-name="cui::netrequest">
+      <a href="CUI/NetRequest.html">NetRequest</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NetTiming" data-name="cui::nettiming">
+      <a href="CUI/NetTiming.html">NetTiming</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NodeChanges" data-name="cui::nodechanges">
+      <a href="CUI/NodeChanges.html">NodeChanges</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NodeState" data-name="cui::nodestate">
+      <a href="CUI/NodeState.html">NodeState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NodeView" data-name="cui::nodeview">
+      <a href="CUI/NodeView.html">NodeView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PaletteResult" data-name="cui::paletteresult">
+      <a href="CUI/PaletteResult.html">PaletteResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PathBarResult" data-name="cui::pathbarresult">
+      <a href="CUI/PathBarResult.html">PathBarResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PipelineJob" data-name="cui::pipelinejob">
+      <a href="CUI/PipelineJob.html">PipelineJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Placement" data-name="cui::placement">
+      <a href="CUI/Placement.html">Placement</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PlanStep" data-name="cui::planstep">
+      <a href="CUI/PlanStep.html">PlanStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Playback" data-name="cui::playback">
+      <a href="CUI/Playback.html">Playback</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Presence" data-name="cui::presence">
+      <a href="CUI/Presence.html">Presence</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PresenceUser" data-name="cui::presenceuser">
+      <a href="CUI/PresenceUser.html">PresenceUser</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ProblemsResult" data-name="cui::problemsresult">
+      <a href="CUI/ProblemsResult.html">ProblemsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Profile" data-name="cui::profile">
+      <a href="CUI/Profile.html">Profile</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PromptSuggestion" data-name="cui::promptsuggestion">
+      <a href="CUI/PromptSuggestion.html">PromptSuggestion</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Query" data-name="cui::query">
+      <a href="CUI/Query.html">Query</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/QueryField" data-name="cui::queryfield">
+      <a href="CUI/QueryField.html">QueryField</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/QueryType" data-name="cui::querytype">
+      <a href="CUI/QueryType.html">QueryType</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Reaction" data-name="cui::reaction">
+      <a href="CUI/Reaction.html">Reaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Rect" data-name="cui::rect">
+      <a href="CUI/Rect.html">Rect</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/RegexTesterResult" data-name="cui::regextesterresult">
+      <a href="CUI/RegexTesterResult.html">RegexTesterResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Renderer" data-name="cui::renderer">
+      <a href="CUI/Renderer.html">Renderer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/RequestBarResult" data-name="cui::requestbarresult">
+      <a href="CUI/RequestBarResult.html">RequestBarResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ResponseResult" data-name="cui::responseresult">
+      <a href="CUI/ResponseResult.html">ResponseResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/RichEdit" data-name="cui::richedit">
+      <a href="CUI/RichEdit.html">RichEdit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Role" data-name="cui::role">
+      <a href="CUI/Role.html">Role</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SankeyClick" data-name="cui::sankeyclick">
+      <a href="CUI/SankeyClick.html">SankeyClick</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SankeyLink" data-name="cui::sankeylink">
+      <a href="CUI/SankeyLink.html">SankeyLink</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ScatterSeries" data-name="cui::scatterseries">
+      <a href="CUI/ScatterSeries.html">ScatterSeries</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ScheduleResult" data-name="cui::scheduleresult">
+      <a href="CUI/ScheduleResult.html">ScheduleResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ScrollPhase" data-name="cui::scrollphase">
+      <a href="CUI/ScrollPhase.html">ScrollPhase</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SeedResult" data-name="cui::seedresult">
+      <a href="CUI/SeedResult.html">SeedResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SelectionAction" data-name="cui::selectionaction">
+      <a href="CUI/SelectionAction.html">SelectionAction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SelectionBarResult" data-name="cui::selectionbarresult">
+      <a href="CUI/SelectionBarResult.html">SelectionBarResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SemanticsNode" data-name="cui::semanticsnode">
+      <a href="CUI/SemanticsNode.html">SemanticsNode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SemanticsState" data-name="cui::semanticsstate">
+      <a href="CUI/SemanticsState.html">SemanticsState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Series" data-name="cui::series">
+      <a href="CUI/Series.html">Series</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Severity" data-name="cui::severity">
+      <a href="CUI/Severity.html">Severity</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Shortcut" data-name="cui::shortcut">
+      <a href="CUI/Shortcut.html">Shortcut</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Side" data-name="cui::side">
+      <a href="CUI/Side.html">Side</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Size" data-name="cui::size">
+      <a href="CUI/Size.html">Size</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Source" data-name="cui::source">
+      <a href="CUI/Source.html">Source</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Span" data-name="cui::span">
+      <a href="CUI/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SpeedAction" data-name="cui::speedaction">
+      <a href="CUI/SpeedAction.html">SpeedAction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SpinnerStyle" data-name="cui::spinnerstyle">
+      <a href="CUI/SpinnerStyle.html">SpinnerStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/StackFrame" data-name="cui::stackframe">
+      <a href="CUI/StackFrame.html">StackFrame</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Status" data-name="cui::status">
+      <a href="CUI/Status.html">Status</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Style" data-name="cui::style">
+      <a href="CUI/Style.html">Style</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SwipeAction" data-name="cui::swipeaction">
+      <a href="CUI/SwipeAction.html">SwipeAction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TabBarItem" data-name="cui::tabbaritem">
+      <a href="CUI/TabBarItem.html">TabBarItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TableSort" data-name="cui::tablesort">
+      <a href="CUI/TableSort.html">TableSort</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TabsVariant" data-name="cui::tabsvariant">
+      <a href="CUI/TabsVariant.html">TabsVariant</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TagStatus" data-name="cui::tagstatus">
+      <a href="CUI/TagStatus.html">TagStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TaskStatus" data-name="cui::taskstatus">
+      <a href="CUI/TaskStatus.html">TaskStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TerminalBuffer" data-name="cui::terminalbuffer">
+      <a href="CUI/TerminalBuffer.html">TerminalBuffer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TerminalResult" data-name="cui::terminalresult">
+      <a href="CUI/TerminalResult.html">TerminalResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TestExplorerResult" data-name="cui::testexplorerresult">
+      <a href="CUI/TestExplorerResult.html">TestExplorerResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TestItem" data-name="cui::testitem">
+      <a href="CUI/TestItem.html">TestItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextAlign" data-name="cui::textalign">
+      <a href="CUI/TextAlign.html">TextAlign</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextBuffer" data-name="cui::textbuffer">
+      <a href="CUI/TextBuffer.html">TextBuffer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextFormat" data-name="cui::textformat">
+      <a href="CUI/TextFormat.html">TextFormat</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextMark" data-name="cui::textmark">
+      <a href="CUI/TextMark.html">TextMark</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextMetrics" data-name="cui::textmetrics">
+      <a href="CUI/TextMetrics.html">TextMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextStyle" data-name="cui::textstyle">
+      <a href="CUI/TextStyle.html">TextStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ThemeChoice" data-name="cui::themechoice">
+      <a href="CUI/ThemeChoice.html">ThemeChoice</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ThemeMode" data-name="cui::thememode">
+      <a href="CUI/ThemeMode.html">ThemeMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TickerItem" data-name="cui::tickeritem">
+      <a href="CUI/TickerItem.html">TickerItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimeHistogramResult" data-name="cui::timehistogramresult">
+      <a href="CUI/TimeHistogramResult.html">TimeHistogramResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineClip" data-name="cui::timelineclip">
+      <a href="CUI/TimelineClip.html">TimelineClip</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineKey" data-name="cui::timelinekey">
+      <a href="CUI/TimelineKey.html">TimelineKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineResult" data-name="cui::timelineresult">
+      <a href="CUI/TimelineResult.html">TimelineResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineRuler" data-name="cui::timelineruler">
+      <a href="CUI/TimelineRuler.html">TimelineRuler</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineTrack" data-name="cui::timelinetrack">
+      <a href="CUI/TimelineTrack.html">TimelineTrack</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimeView" data-name="cui::timeview">
+      <a href="CUI/TimeView.html">TimeView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Toast" data-name="cui::toast">
+      <a href="CUI/Toast.html">Toast</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TocItem" data-name="cui::tocitem">
+      <a href="CUI/TocItem.html">TocItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Token" data-name="cui::token">
+      <a href="CUI/Token.html">Token</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Tone" data-name="cui::tone">
+      <a href="CUI/Tone.html">Tone</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ToolbarStyle" data-name="cui::toolbarstyle">
+      <a href="CUI/ToolbarStyle.html">ToolbarStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TourStep" data-name="cui::tourstep">
+      <a href="CUI/TourStep.html">TourStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Trace" data-name="cui::trace">
+      <a href="CUI/Trace.html">Trace</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceLink" data-name="cui::tracelink">
+      <a href="CUI/TraceLink.html">TraceLink</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceMarker" data-name="cui::tracemarker">
+      <a href="CUI/TraceMarker.html">TraceMarker</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceResult" data-name="cui::traceresult">
+      <a href="CUI/TraceResult.html">TraceResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceSpan" data-name="cui::tracespan">
+      <a href="CUI/TraceSpan.html">TraceSpan</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceTrack" data-name="cui::tracetrack">
+      <a href="CUI/TraceTrack.html">TraceTrack</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceView" data-name="cui::traceview">
+      <a href="CUI/TraceView.html">TraceView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Track" data-name="cui::track">
+      <a href="CUI/Track.html">Track</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Tree" data-name="cui::tree">
+      <a href="CUI/Tree.html">Tree</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TreeDrop" data-name="cui::treedrop">
+      <a href="CUI/TreeDrop.html">TreeDrop</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TreeEvents" data-name="cui::treeevents">
+      <a href="CUI/TreeEvents.html">TreeEvents</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TreePlace" data-name="cui::treeplace">
+      <a href="CUI/TreePlace.html">TreePlace</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/UptimeHover" data-name="cui::uptimehover">
+      <a href="CUI/UptimeHover.html">UptimeHover</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/UptimeService" data-name="cui::uptimeservice">
+      <a href="CUI/UptimeService.html">UptimeService</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Vec2" data-name="cui::vec2">
+      <a href="CUI/Vec2.html">Vec2</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/View" data-name="cui::view">
+      <a href="CUI/View.html">View</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceNote" data-name="cui::voicenote">
+      <a href="CUI/VoiceNote.html">VoiceNote</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceOwner" data-name="cui::voiceowner">
+      <a href="CUI/VoiceOwner.html">VoiceOwner</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceSession" data-name="cui::voicesession">
+      <a href="CUI/VoiceSession.html">VoiceSession</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceState" data-name="cui::voicestate">
+      <a href="CUI/VoiceState.html">VoiceState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Vote" data-name="cui::vote">
+      <a href="CUI/Vote.html">Vote</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/WeekResult" data-name="cui::weekresult">
+      <a href="CUI/WeekResult.html">WeekResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/WellResult" data-name="cui::wellresult(t)">
+      <a href="CUI/WellResult.html">WellResult</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cui/CUI/Window" data-name="cui::window">
+      <a href="CUI/Window.html">Window</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cui/CUI/Window/Placement" data-name="cui::window::placement">
+      <a href="CUI/Window/Placement.html">Placement</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Window/State" data-name="cui::window::state">
+      <a href="CUI/Window/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1><a id="cui" class="anchor" href="#cui">  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>CUI</h1>
+<p>Crystal views and bindings for <a href="https://github.com/yappologistic/CUI">CUI</a>, an immediate-mode GUI library. Use the same view in a window and in offscreen tests.</p>
+<h2><a id="installation" class="anchor" href="#installation">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Installation</h2>
+<ol>
+<li>
+<p>Add the dependency to your <code>shard.yml</code>:</p>
+<pre><code class="language-yaml">dependencies:
+  cui:
+    github: Sija/cui.cr</code></pre>
+</li>
+<li>
+<p>Install Git, CMake, a C compiler and platform development headers (X11 and OpenGL on Linux; Xcode command line tools on macOS). Run <code>shards install</code>. The postinstall script fetches the source of CUI, at a pinned commit after 1.6.0, and builds a static library. No system CUI installation is required.</p>
+</li>
+</ol>
+<h2><a id="usage" class="anchor" href="#usage">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Usage</h2>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;cui&quot;</span>
+
+count <span class="o">=</span> <span class="n">0</span>
+<span class="t">CUI</span>.run(<span class="s">&quot;Counter&quot;</span>, width: <span class="n">360</span>, height: <span class="n">200</span>) <span class="k">do</span> <span class="o">|</span>frame, window<span class="o">|</span>
+  frame.column(pad: <span class="n">16</span>, gap: <span class="n">8</span>) <span class="k">do</span>
+    frame.heading(<span class="s">&quot;Count: </span><span class="i">#{</span>count<span class="i">}</span><span class="s">&quot;</span>)
+    count <span class="o">+=</span> <span class="n">1</span> <span class="k">if</span> frame.button(<span class="s">&quot;Add&quot;</span>, variant: <span class="n">:primary</span>)
+    window.quit <span class="k">if</span> frame.button(<span class="s">&quot;Close&quot;</span>)
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p>Run the window loop on the main thread. CUI redraws by calling your block again. Keep mutable state outside it, or subclass <code><a href="CUI/View.html">CUI::View</a></code> and implement <code>render(ui : <a href="CUI/Frame.html">CUI::Frame</a>)</code>. Use <code>frame.render(view, key: item.id)</code> for repeated views with the same labels. Keys are strings or Int32s. See <code>examples/counter.cr</code>, and <a href="#examples">the other examples</a>.</p>
+<p>Buttons return activation. Controls such as <code>checkbox</code>, <code>slider</code>, <code>select</code> and <code>tabs</code> take a value and return the updated one: assign it back to your model. <code>input</code> edits a reusable <code><a href="CUI/TextBuffer.html">CUI::TextBuffer</a></code> and returns flags such as <code>changed?</code> and <code>submitted?</code>. Buffer capacity counts UTF-8 bytes.</p>
+<pre><code class="language-crystal">name <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TextBuffer</span>.new(capacity: <span class="n">80</span>)
+enabled <span class="o">=</span> <span class="n">true</span>
+<span class="t">CUI</span><span class="t">::</span><span class="t">Context</span>.open(<span class="n">320</span>, <span class="n">180</span>) <span class="k">do</span> <span class="o">|</span>ctx<span class="o">|</span>
+  ctx.frame <span class="k">do</span> <span class="o">|</span>frame<span class="o">|</span>
+    frame.input(<span class="s">&quot;name&quot;</span>, name, placeholder: <span class="s">&quot;Name&quot;</span>)
+    enabled <span class="o">=</span> frame.checkbox(<span class="s">&quot;Enabled&quot;</span>, enabled)
+  <span class="k">end</span>
+  pixels <span class="o">=</span> ctx.pixels <span class="c"># independent RGBA bytes</span>
+<span class="k">end</span></code></pre>
+<p>Feed input between <code>ctx.frame</code> calls. After <code>ctx.semantics = true</code>, <code>ctx.semantics</code> lists the buttons, checkboxes and text fields of the last frame with their names, states and values. Keep the context on one thread. Frames expire when the block exits. For the few functions that have no method here, pass the current frame to <code>LibCUI</code>. Browse the bindings by topic in <code>src/cui/lib_cui/</code> or see the ordered index in <code>src/cui/lib_cui.cr</code>. Native pointers, callbacks and lifetime management are your responsibility there. The bindings exclude the optional GPU backend and the C <code>va_list</code> entry point.</p>
+<h2><a id="widgets" class="anchor" href="#widgets">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Widgets</h2>
+<p>| Topic | Methods of <code><a href="CUI/Frame.html">CUI::Frame</a></code> |
+| --- | --- |
+| Layout | <code>row</code>, <code>column</code>, <code>box</code>, <code>stack</code>, <code>grid</code>, <code>scroll</code>, <code>split</code>, <code>virtual_list</code>, <code>spacer</code>, <code>gap</code>, <code>separator</code> |
+| Text | <code>text</code>, <code>heading</code>, <code>label</code>, <code>secondary</code>, <code>muted</code>, <code>code</code>, <code>kbd</code>, <code>icon</code>, <code>link</code>, <code>expandable_text</code>, <code>measure_text</code> |
+| Buttons | <code>button</code>, <code>icon_button</code>, <code>button_group</code>, <code>copy_button</code>, <code>hold_button</code>, <code>confirm_button</code>, <code>status_button</code>, <code>split_button</code>, <code>toggle_group</code>, <code>speed_dial</code>, <code>swipe_item</code>, <code>theme_switcher</code>, <code>theme_toggle</code> |
+| Choices | <code>checkbox</code>, <code>switch</code>, <code>radio</code>, <code>radio_group</code>, <code>radio_cards</code>, <code>select</code>, <code>multi_select</code>, <code>segmented</code>, <code>chip</code>, <code>slider</code>, <code>range_slider</code>, <code>rating</code> |
+| Fields | <code>input</code>, <code>search</code>, <code>textarea</code>, <code>number</code>, <code>date_picker</code>, <code>calendar</code>, <code>color_picker</code>, <code>tag_input</code>, <code>one_time_code</code>, <code>password_strength</code>, <code>inline_edit</code>, <code>money_input</code>, <code>shortcut_recorder</code>, <code>signature_pad</code> |
+| Dates and dials | <code>date_range_picker</code>, <code>range_calendar</code>, <code>time_picker</code>, <code>time_dial</code>, <code>wheel_picker</code>, <code>ruler_slider</code>, <code>histogram_slider</code>, <code>scrub</code>, <code>knob</code>, <code>fader</code>, <code>level_meter</code> |
+| Files | <code>dropzone</code>, <code>avatar_upload</code>, <code>path_bar</code>, <code>file_browser</code>, <code>file_picker</code> |
+| Navigation | <code>tabs</code>, <code>nav_item</code>, <code>nav_section</code>, <code>breadcrumb</code>, <code>pagination</code>, <code>stepper</code>, <code>toc</code>, <code>tour</code>, <code>checklist</code> |
+| Overlays | <code>dialog</code>, <code>sheet</code>, <code>menu</code>, <code>context_menu</code>, <code>popover</code>, <code>confirm_popover</code>, <code>hover_card</code>, <code>tooltip</code>, <code>command_palette</code>, <code>user_menu</code> |
+| App shell | <code>title_bar</code>, <code>menu_bar</code>, <code>toolbar</code>, <code>status_bar</code>, <code>doc_tabs</code>, <code>dockspace</code>, <code>inspector</code>, <code>prop</code>, <code>tab_bar</code>, <code>dock</code> |
+| Data | <code>card</code>, <code>expandable_card</code>, <code>list_item</code>, <code>table</code>, <code>data_grid</code>, <code>tree</code>, <code>tree_table</code>, <code>filter_bar</code>, <code>accordion</code>, <code>reorderable</code> |
+| Charts | <code>line_chart</code>, <code>bar_chart</code>, <code>donut_chart</code>, <code>sparkline</code>, <code>scatter_chart</code>, <code>radar_chart</code>, <code>candlestick</code>, <code>heatmap</code>, <code>calendar_heatmap</code>, <code>treemap</code>, <code>sankey</code>, <code>funnel</code>, <code>waffle</code>, <code>split_bar</code>, <code>bar_list</code>, <code>activity_rings</code>, <code>radial_gauge</code> |
+| Instruments | <code>dot_chart</code>, <code>event_track</code>, <code>readout</code>, <code>dot_display</code> |
+| Feedback | <code>toast</code>, <code>alert</code>, <code>banner</code>, <code>progress</code>, <code>progress_ring</code>, <code>gauge</code>, <code>meter</code>, <code>pattern_meter</code>, <code>spinner</code>, <code>status_spinner</code>, <code>loader</code>, <code>skeleton</code>, <code>skeleton_group</code>, <code>badge</code>, <code>avatar</code>, <code>avatar_group</code>, <code>metric</code>, <code>countdown</code>, <code>empty_state</code>, <code>timeline_item</code> |
+| Motion | <code>shimmer_text</code>, <code>typewriter</code>, <code>text_reveal</code>, <code>word_rotate</code>, <code>number_roll</code>, <code>gradient_text</code>, <code>spotlight</code>, <code>counter</code>, <code>ticker</code>, <code>veil</code> |
+| Documents | <code>markdown</code>, <code>code_block</code>, <code>code_editor</code>, <code>rich_editor</code>, <code>diff_view</code>, <code>json_view</code>, <code>hex_view</code> |
+| Images and media | <code>load_image</code>, <code>create_image</code>, <code>update_image</code>, <code>destroy_image</code>, <code>image</code>, <code>image_viewer</code>, <code>image_compare</code>, <code>cropper</code>, <code>carousel</code>, <code>card_stack</code>, <code>waveform</code>, <code>now_playing</code>, <code>control_tile</code> |
+| Conversation | <code>chat_message</code>, <code>chat_composer</code>, <code>typing_indicator</code>, <code>comment</code>, <code>reactions</code>, <code>emoji_picker</code>, <code>voice_note</code>, <code>voice_wave</code>, <code>voice_session</code> |
+| Assistant | <code>reasoning</code>, <code>tool_call</code>, <code>agent_plan</code>, <code>agent_status</code>, <code>source_list</code>, <code>citation</code>, <code>context_meter</code>, <code>response_actions</code>, <code>prompt_suggestions</code>, <code>model_picker</code> |
+| Collaboration | <code>presence</code>, <code>presence_pill</code>, <code>live_cursors</code>, <code>selection_ring</code>, <code>selection_bar</code>, <code>format_bar</code>, <code>canvas_controls</code>, <code>result_card</code> |
+| Planning | <code>kanban</code>, <code>week_calendar</code>, <code>month_calendar</code>, <code>gantt</code>, <code>schedule_picker</code> |
+| Canvases | <code>canvas</code>, <code>node_editor</code>, <code>board</code>, <code>graph_view</code> |
+| Creative | <code>curve_editor</code>, <code>gradient_editor</code>, <code>timeline_editor</code>, <code>gradient_slider</code>, <code>step_slider</code>, <code>ratio_slider</code>, <code>palette_strip</code>, <code>aspect_picker</code>, <code>option_action</code>, <code>seed_field</code>, <code>status_tag</code> |
+| Development | <code>terminal</code>, <code>log_view</code>, <code>problems</code>, <code>pipeline</code>, <code>commit_graph</code>, <code>blame</code>, <code>coverage</code>, <code>test_explorer</code>, <code>stack_trace</code>, <code>regex_tester</code>, <code>flame_graph</code>, <code>trace_view</code>, <code>keymap</code> |
+| Services | <code>request_bar</code>, <code>response_status</code>, <code>api_explorer</code>, <code>key_value_editor</code>, <code>query_builder</code>, <code>waterfall</code>, <code>uptime</code>, <code>time_histogram</code>, <code>feature_flags</code> |</p>
+<p>Options take symbols, such as <code>variant: :primary</code>, <code>icon: :trash2</code> or <code>color: :danger</code>. Sizes are points, <code>CUI.grow</code> or <code>CUI.percent(50)</code>. Colors are theme tokens or a <code><a href="CUI/Color.html">CUI::Color</a></code>, such as <code>CUI::Color.parse(&quot;#7747ff&quot;)</code>. Run <code>crystal docs</code> for every option.</p>
+<h3><a id="choices" class="anchor" href="#choices">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Choices</h3>
+<p><code>select</code>, <code>tabs</code>, <code>segmented</code> and <code>radio_group</code> choose an index, an item of a list, or an enum member. <code>select</code> and <code>radio_group</code> also accept <code>nil</code> for &quot;nothing chosen yet&quot;.</p>
+<pre><code class="language-crystal">priority <span class="o">=</span> ui.segmented(<span class="s">&quot;priority&quot;</span>, priority) <span class="c"># an enum: UpNext shows as &quot;Up next&quot;</span>
+country <span class="o">=</span> ui.<span class="k">select</span>(<span class="s">&quot;country&quot;</span>, countries, country, placeholder: <span class="s">&quot;Pick one&quot;</span>, <span class="o">&amp;</span>.name)
+index <span class="o">=</span> ui.tabs(<span class="s">&quot;pages&quot;</span>, [<span class="s">&quot;General&quot;</span>, <span class="s">&quot;Billing&quot;</span>], index)</code></pre>
+<h3><a id="dialogs-and-other-things-that-open" class="anchor" href="#dialogs-and-other-things-that-open">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Dialogs and other things that open</h3>
+<p>Keep a <code><a href="CUI/Disclosure.html">CUI::Disclosure</a></code> for the open state, and call the widget on every frame. Its block runs only while it is on screen.</p>
+<pre><code class="language-crystal">confirm <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">Disclosure</span>.new
+<span class="t">CUI</span>.run(<span class="s">&quot;Projects&quot;</span>) <span class="k">do</span> <span class="o">|</span>ui<span class="o">|</span>
+  ui.button(<span class="s">&quot;Delete&quot;</span>) { confirm.open }
+  ui.dialog(<span class="s">&quot;Delete project?&quot;</span>, confirm, description: <span class="s">&quot;This cannot be undone.&quot;</span>) <span class="k">do</span>
+    ui.dialog_footer <span class="k">do</span>
+      ui.button(<span class="s">&quot;Cancel&quot;</span>) { confirm.close }
+      ui.button(<span class="s">&quot;Delete&quot;</span>, variant: <span class="n">:danger</span>) { confirm.close }
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<h3><a id="tables" class="anchor" href="#tables">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Tables</h3>
+<p>Clicks on the headers update the <code><a href="CUI/TableSort.html">CUI::TableSort</a></code>, and you sort the rows. The third click on a header clears the sorting (<code>sort.column</code> is <code>nil</code>), unless you pass <code>clearable: false</code>.</p>
+<pre><code class="language-crystal">columns <span class="o">=</span> [<span class="t">CUI</span><span class="t">::</span><span class="t">Column</span>.new(<span class="s">&quot;Name&quot;</span>, sortable: <span class="n">true</span>), <span class="t">CUI</span><span class="t">::</span><span class="t">Column</span>.new(<span class="s">&quot;Total&quot;</span>, width: <span class="n">100</span>, align: <span class="n">:end</span>)]
+sort <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TableSort</span>.new(<span class="n">0</span>)
+ui.table(<span class="s">&quot;orders&quot;</span>, columns, sort: sort) <span class="k">do</span>
+  orders.each <span class="k">do</span> <span class="o">|</span>order<span class="o">|</span>
+    ui.table_row <span class="k">do</span>
+      ui.table_cell(order.name)
+      ui.table_cell { ui.badge(order.total.to_s, tone: <span class="n">:success</span>) }
+    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<h3><a id="widgets-with-more-state" class="anchor" href="#widgets-with-more-state">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Widgets with more state</h3>
+<p>The larger widgets work the same way: they take values and return the updated ones, often in a small struct with what else happened. Views and buffers that change on their own, such as <code><a href="CUI/NodeView.html">CUI::NodeView</a></code>, <code><a href="CUI/Tree.html">CUI::Tree</a></code> and <code><a href="CUI/TerminalBuffer.html">CUI::TerminalBuffer</a></code>, are objects to keep.</p>
+<pre><code class="language-crystal">result <span class="o">=</span> ui.markdown(<span class="s">&quot;notes&quot;</span>, source)
+result.link.try { <span class="o">|</span>url<span class="o">|</span> <span class="t">CUI</span>.open_url(url) }
+result.task.try { <span class="o">|</span>task<span class="o">|</span> source <span class="o">=</span> task.apply(source) }
+
+calendar <span class="o">=</span> ui.week_calendar(<span class="s">&quot;week&quot;</span>, monday, events)
+events <span class="o">=</span> calendar.events</code></pre>
+<h3><a id="custom-drawing" class="anchor" href="#custom-drawing">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Custom drawing</h3>
+<p><code>canvas</code> reserves an area and paints it with the block, which runs when the frame ends. The result tells how the pointer interacts with it.</p>
+<pre><code class="language-crystal">area <span class="o">=</span> ui.canvas(<span class="s">&quot;dot&quot;</span>, <span class="n">20</span>, <span class="n">20</span>) <span class="k">do</span> <span class="o">|</span>canvas, area<span class="o">|</span>
+  canvas.circle({area.x <span class="o">+</span> <span class="n">10</span>, area.y <span class="o">+</span> <span class="n">10</span>}, <span class="n">8</span>, <span class="n">:accent</span>)
+<span class="k">end</span>
+picked <span class="o">=</span> <span class="n">true</span> <span class="k">if</span> area.clicked</code></pre>
+<h2><a id="window" class="anchor" href="#window">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Window</h2>
+<p><code>CUI.run</code> takes the size, theme, accent and more. The block's second argument is the <code><a href="CUI/Window.html">CUI::Window</a></code>, with the title, size, state, file dialogs and screenshots. Save <code>window.placement</code> and pass it back as <code>placement:</code> to reopen a window where it was.</p>
+<p><code>backdrop:</code> asks for a system material behind the window, and <code>backdrop_opacity:</code> sets how much of the theme's background covers it. With <code>custom_title_bar: true</code> the app draws its own title bar, on Windows and macOS. Not every system has them, so check <code>window.backdrop</code> and <code>window.custom_title_bar?</code> for what the window got. <code>examples/backdrop.cr</code> and <code>examples/titlebar.cr</code> show both.</p>
+<p>Call <code>window.quit</code> to close the window from the block, where Crystal does not allow <code>break</code>: CUI also calls the block while the user drags an edge of the window, to redraw it at the new size.</p>
+<p>Frames come with input and animations. For a clock, call <code>ui.redraw_in(1.second)</code> on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work on another thread, publish its result safely and call <code>window.wake</code>, the only method allowed outside the window's thread.</p>
+<p>To ask before closing, set <code>window.intercept_close = true</code>, check <code>window.close_requested?</code> and call <code>window.quit</code> when done.</p>
+<h2><a id="optional-block-syntax" class="anchor" href="#optional-block-syntax">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Optional block syntax</h2>
+<p>Use <code>frame.build</code> for nested layouts. It runs immediately and returns the last expression. No widgets are retained. The methods are the same ones you call on <code>frame</code>, so both styles work together. Prefer explicit receivers when a view defines a helper with the same name as a widget. <code>select</code> is a Crystal keyword, so it always needs one: <code>build</code> also yields the frame.</p>
+<pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;cui&quot;</span>
+
+name <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TextBuffer</span>.new
+<span class="t">CUI</span>.run(<span class="s">&quot;Profile&quot;</span>) <span class="k">do</span> <span class="o">|</span>frame, window<span class="o">|</span>
+  frame.build <span class="k">do</span>
+    column(pad: <span class="n">24</span>, gap: <span class="n">8</span>) <span class="k">do</span>
+      label(<span class="s">&quot;Name&quot;</span>)
+      input(<span class="s">&quot;name&quot;</span>, name)
+      button(<span class="s">&quot;Clear&quot;</span>, disabled: name.empty?) { name.clear }
+      tooltip(<span class="s">&quot;Clear the name field&quot;</span>)
+      muted(<span class="s">&quot;Press Escape to close&quot;</span>)
+    <span class="k">end</span>
+  <span class="k">end</span>
+  window.quit <span class="k">if</span> frame.shortcut?(<span class="n">:escape</span>)
+<span class="k">end</span></code></pre>
+<p><code>button</code> runs its block on activation and still returns a Boolean. Call <code>tooltip</code> or <code>last_hovered?</code> immediately after the target widget. <code>gap(12)</code> inserts fixed space; <code>spacer</code> takes up flexible space. <code>label</code>, <code>secondary</code> and <code>muted</code> use the current theme.</p>
+<p>Use <code>key_pressed?</code> for a press, <code>key_down?</code> for a held key, and <code>shortcut?(:s, ctrl: true)</code> for an exact modifier match. Extra modifiers prevent a match. <code>primary: true</code> means Command on macOS and Ctrl elsewhere, while <code>super_key: true</code> is always Command or the Windows key. <code>CUI.shortcut_label(:s, primary: true)</code> takes the same arguments and returns the text to show in a tooltip, menu or command palette: &quot;Ctrl S&quot;, or &quot;Cmd S&quot; on macOS. These are raw input queries, not focus-aware command handlers.</p>
+<h2><a id="examples" class="anchor" href="#examples">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Examples</h2>
+<p><code>examples/</code> has ports of all the CUI examples. Run one with <code>crystal run examples/gallery.cr</code>.</p>
+<p>| Example | Shows |
+| --- | --- |
+| <code>hello</code>, <code>counter</code>, <code>todo</code> | The basics: state, input, lists, dialogs |
+| <code>gallery</code> | Every widget, a page for each group. The command palette finds each page and component |
+| <code>dashboard</code>, <code>finance</code>, <code>tracker</code> | Charts, tables and figures |
+| <code>wysiwyg</code> | The rich text editor beside its HTML |
+| <code>mail</code>, <code>notes</code>, <code>assistant</code>, <code>settings</code> | Layouts that adapt to the window |
+| <code>music</code>, <code>caffeine</code>, <code>mindmap</code> | Custom drawing and direct manipulation |
+| <code>backdrop</code>, <code>titlebar</code> | Window materials and custom title bars |</p>
+<h2><a id="development" class="anchor" href="#development">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Development</h2>
+<p>From a checkout, run <code>shards install</code> and <code>sh tools/build.sh</code> before <code>crystal spec --order random</code>. With a desktop session, <code>-Dwindow_specs</code> also exercises hidden windows. When a run fails, repeat its order with the seed it prints: <code>--order &lt;seed&gt;</code>. Run <code>crystal run examples/counter.cr</code> for the interactive example.</p>
+<p>Regenerate the bindings and <code><a href="CUI/Icon.html">CUI::Icon</a></code> with <code>crystal run tools/generate.cr</code>, which needs Clang. On macOS or Linux, <code>crystal run tools/check_abi.cr</code> links the declared symbols and compares C sizes, field offsets and constants with Crystal. This checks layout, not the types of parameters or the behavior of every upstream widget.</p>
+<h2><a id="contributing" class="anchor" href="#contributing">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Contributing</h2>
+<ol>
+<li>Fork it (<a href="https://github.com/Sija/cui.cr/fork">https://github.com/Sija/cui.cr/fork</a>)</li>
+<li>Create your feature branch (<code>git checkout -b my-new-feature</code>)</li>
+<li>Commit your changes (<code>git commit -am 'Add some feature'</code>)</li>
+<li>Push to the branch (<code>git push origin my-new-feature</code>)</li>
+<li>Create a new Pull Request</li>
+</ol>
+<h2><a id="contributors" class="anchor" href="#contributors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Contributors</h2>
+<ul>
+<li><a href="https://github.com/Sija">Sijawusz Pur Rahnama</a> - creator and maintainer</li>
+</ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="master">
+<meta name="crystal_docs.project_name" content="cui">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="cui">
+  <title>CUI::TerminalBuffer - cui master</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          cui
+        </a>
+      </h1>
+
+      <span class="project-version">
+        master
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="cui/CUI" data-name="cui">
+      <a href="../CUI.html">CUI</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cui/CUI/Accent" data-name="cui::accent">
+      <a href="../CUI/Accent.html">Accent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Align" data-name="cui::align">
+      <a href="../CUI/Align.html">Align</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Annotation" data-name="cui::annotation">
+      <a href="../CUI/Annotation.html">Annotation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ApiEndpoint" data-name="cui::apiendpoint">
+      <a href="../CUI/ApiEndpoint.html">ApiEndpoint</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ApiExplorerResult" data-name="cui::apiexplorerresult">
+      <a href="../CUI/ApiExplorerResult.html">ApiExplorerResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ApiParam" data-name="cui::apiparam">
+      <a href="../CUI/ApiParam.html">ApiParam</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Aspect" data-name="cui::aspect">
+      <a href="../CUI/Aspect.html">Aspect</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/AssistantModel" data-name="cui::assistantmodel">
+      <a href="../CUI/AssistantModel.html">AssistantModel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/AvatarUpload" data-name="cui::avatarupload">
+      <a href="../CUI/AvatarUpload.html">AvatarUpload</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/AxisUnits" data-name="cui::axisunits">
+      <a href="../CUI/AxisUnits.html">AxisUnits</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Backdrop" data-name="cui::backdrop">
+      <a href="../CUI/Backdrop.html">Backdrop</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Bitmap" data-name="cui::bitmap">
+      <a href="../CUI/Bitmap.html">Bitmap</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Blame" data-name="cui::blame">
+      <a href="../CUI/Blame.html">Blame</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BlameCommit" data-name="cui::blamecommit">
+      <a href="../CUI/BlameCommit.html">BlameCommit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BlameResult" data-name="cui::blameresult">
+      <a href="../CUI/BlameResult.html">BlameResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardCap" data-name="cui::boardcap">
+      <a href="../CUI/BoardCap.html">BoardCap</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardChanges" data-name="cui::boardchanges">
+      <a href="../CUI/BoardChanges.html">BoardChanges</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardDash" data-name="cui::boarddash">
+      <a href="../CUI/BoardDash.html">BoardDash</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardPath" data-name="cui::boardpath">
+      <a href="../CUI/BoardPath.html">BoardPath</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardPlace" data-name="cui::boardplace">
+      <a href="../CUI/BoardPlace.html">BoardPlace</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/BoardTarget" data-name="cui::boardtarget">
+      <a href="../CUI/BoardTarget.html">BoardTarget</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ButtonVariant" data-name="cui::buttonvariant">
+      <a href="../CUI/ButtonVariant.html">ButtonVariant</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CalendarEvent" data-name="cui::calendarevent">
+      <a href="../CUI/CalendarEvent.html">CalendarEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Candle" data-name="cui::candle">
+      <a href="../CUI/Candle.html">Candle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Canvas" data-name="cui::canvas">
+      <a href="../CUI/Canvas.html">Canvas</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CanvasControlsResult" data-name="cui::canvascontrolsresult">
+      <a href="../CUI/CanvasControlsResult.html">CanvasControlsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CanvasResult" data-name="cui::canvasresult">
+      <a href="../CUI/CanvasResult.html">CanvasResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CanvasToggle" data-name="cui::canvastoggle">
+      <a href="../CUI/CanvasToggle.html">CanvasToggle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ChecklistResult" data-name="cui::checklistresult">
+      <a href="../CUI/ChecklistResult.html">ChecklistResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ChecklistStep" data-name="cui::checkliststep">
+      <a href="../CUI/ChecklistStep.html">ChecklistStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Choice" data-name="cui::choice">
+      <a href="../CUI/Choice.html">Choice</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CodeEdit" data-name="cui::codeedit">
+      <a href="../CUI/CodeEdit.html">CodeEdit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Color" data-name="cui::color">
+      <a href="../CUI/Color.html">Color</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Column" data-name="cui::column">
+      <a href="../CUI/Column.html">Column</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Command" data-name="cui::command">
+      <a href="../CUI/Command.html">Command</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CommentResult" data-name="cui::commentresult">
+      <a href="../CUI/CommentResult.html">CommentResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Commit" data-name="cui::commit">
+      <a href="../CUI/Commit.html">Commit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ComposerEvent" data-name="cui::composerevent">
+      <a href="../CUI/ComposerEvent.html">ComposerEvent</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ComposerResult" data-name="cui::composerresult">
+      <a href="../CUI/ComposerResult.html">ComposerResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Context" data-name="cui::context">
+      <a href="../CUI/Context.html">Context</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ControlSize" data-name="cui::controlsize">
+      <a href="../CUI/ControlSize.html">ControlSize</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CoverageFile" data-name="cui::coveragefile">
+      <a href="../CUI/CoverageFile.html">CoverageFile</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CoverageResult" data-name="cui::coverageresult">
+      <a href="../CUI/CoverageResult.html">CoverageResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Cursor" data-name="cui::cursor">
+      <a href="../CUI/Cursor.html">Cursor</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CurveKey" data-name="cui::curvekey">
+      <a href="../CUI/CurveKey.html">CurveKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CurveMode" data-name="cui::curvemode">
+      <a href="../CUI/CurveMode.html">CurveMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/CurveResult" data-name="cui::curveresult">
+      <a href="../CUI/CurveResult.html">CurveResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Diagnostic" data-name="cui::diagnostic">
+      <a href="../CUI/Diagnostic.html">Diagnostic</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DiffHunk" data-name="cui::diffhunk">
+      <a href="../CUI/DiffHunk.html">DiffHunk</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DiffMode" data-name="cui::diffmode">
+      <a href="../CUI/DiffMode.html">DiffMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DiffResult" data-name="cui::diffresult">
+      <a href="../CUI/DiffResult.html">DiffResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Direction" data-name="cui::direction">
+      <a href="../CUI/Direction.html">Direction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Disclosure" data-name="cui::disclosure">
+      <a href="../CUI/Disclosure.html">Disclosure</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DocTab" data-name="cui::doctab">
+      <a href="../CUI/DocTab.html">DocTab</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DocTabsResult" data-name="cui::doctabsresult">
+      <a href="../CUI/DocTabsResult.html">DocTabsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DotChartResult" data-name="cui::dotchartresult">
+      <a href="../CUI/DotChartResult.html">DotChartResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DotSeries" data-name="cui::dotseries">
+      <a href="../CUI/DotSeries.html">DotSeries</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/DropzoneResult" data-name="cui::dropzoneresult">
+      <a href="../CUI/DropzoneResult.html">DropzoneResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Edit" data-name="cui::edit">
+      <a href="../CUI/Edit.html">Edit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Elevation" data-name="cui::elevation">
+      <a href="../CUI/Elevation.html">Elevation</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/EmojiMemory" data-name="cui::emojimemory">
+      <a href="../CUI/EmojiMemory.html">EmojiMemory</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Error" data-name="cui::error">
+      <a href="../CUI/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/EventTrackResult" data-name="cui::eventtrackresult">
+      <a href="../CUI/EventTrackResult.html">EventTrackResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FeatureFlag" data-name="cui::featureflag">
+      <a href="../CUI/FeatureFlag.html">FeatureFlag</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FeatureFlagsResult" data-name="cui::featureflagsresult">
+      <a href="../CUI/FeatureFlagsResult.html">FeatureFlagsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FileBrowserResult" data-name="cui::filebrowserresult">
+      <a href="../CUI/FileBrowserResult.html">FileBrowserResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FilterField" data-name="cui::filterfield">
+      <a href="../CUI/FilterField.html">FilterField</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Filters" data-name="cui::filters">
+      <a href="../CUI/Filters.html">Filters</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FlagState" data-name="cui::flagstate">
+      <a href="../CUI/FlagState.html">FlagState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FlameResult" data-name="cui::flameresult">
+      <a href="../CUI/FlameResult.html">FlameResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FlameView" data-name="cui::flameview">
+      <a href="../CUI/FlameView.html">FlameView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Font" data-name="cui::font">
+      <a href="../CUI/Font.html">Font</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FormatAlign" data-name="cui::formatalign">
+      <a href="../CUI/FormatAlign.html">FormatAlign</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FormatList" data-name="cui::formatlist">
+      <a href="../CUI/FormatList.html">FormatList</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/FormatResult" data-name="cui::formatresult">
+      <a href="../CUI/FormatResult.html">FormatResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Frame" data-name="cui::frame">
+      <a href="../CUI/Frame.html">Frame</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GanttResult" data-name="cui::ganttresult">
+      <a href="../CUI/GanttResult.html">GanttResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GanttState" data-name="cui::ganttstate">
+      <a href="../CUI/GanttState.html">GanttState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GanttTask" data-name="cui::gantttask">
+      <a href="../CUI/GanttTask.html">GanttTask</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GaugeBand" data-name="cui::gaugeband">
+      <a href="../CUI/GaugeBand.html">GaugeBand</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GaugeStyle" data-name="cui::gaugestyle">
+      <a href="../CUI/GaugeStyle.html">GaugeStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GradientResult" data-name="cui::gradientresult">
+      <a href="../CUI/GradientResult.html">GradientResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GradientStop" data-name="cui::gradientstop">
+      <a href="../CUI/GradientStop.html">GradientStop</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GradientTrack" data-name="cui::gradienttrack">
+      <a href="../CUI/GradientTrack.html">GradientTrack</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GraphEdge" data-name="cui::graphedge">
+      <a href="../CUI/GraphEdge.html">GraphEdge</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GraphEdgeStyle" data-name="cui::graphedgestyle">
+      <a href="../CUI/GraphEdgeStyle.html">GraphEdgeStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GraphNode" data-name="cui::graphnode">
+      <a href="../CUI/GraphNode.html">GraphNode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GridColumn" data-name="cui::gridcolumn">
+      <a href="../CUI/GridColumn.html">GridColumn</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/GridResult" data-name="cui::gridresult">
+      <a href="../CUI/GridResult.html">GridResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HexMark" data-name="cui::hexmark">
+      <a href="../CUI/HexMark.html">HexMark</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HexResult" data-name="cui::hexresult">
+      <a href="../CUI/HexResult.html">HexResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HistogramSeries" data-name="cui::histogramseries">
+      <a href="../CUI/HistogramSeries.html">HistogramSeries</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/HttpMethod" data-name="cui::httpmethod">
+      <a href="../CUI/HttpMethod.html">HttpMethod</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Icon" data-name="cui::icon">
+      <a href="../CUI/Icon.html">Icon</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Id" data-name="cui::id">
+      <a href="../CUI/Id.html">Id</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Image" data-name="cui::image">
+      <a href="../CUI/Image.html">Image</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ImageView" data-name="cui::imageview">
+      <a href="../CUI/ImageView.html">ImageView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/JobStatus" data-name="cui::jobstatus">
+      <a href="../CUI/JobStatus.html">JobStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Justify" data-name="cui::justify">
+      <a href="../CUI/Justify.html">Justify</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KanbanMove" data-name="cui::kanbanmove">
+      <a href="../CUI/KanbanMove.html">KanbanMove</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Key" data-name="cui::key">
+      <a href="../CUI/Key.html">Key</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KeyBinding" data-name="cui::keybinding">
+      <a href="../CUI/KeyBinding.html">KeyBinding</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KeymapResult" data-name="cui::keymapresult">
+      <a href="../CUI/KeymapResult.html">KeymapResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/KeyValue" data-name="cui::keyvalue">
+      <a href="../CUI/KeyValue.html">KeyValue</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ListResult" data-name="cui::listresult">
+      <a href="../CUI/ListResult.html">ListResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LiveUser" data-name="cui::liveuser">
+      <a href="../CUI/LiveUser.html">LiveUser</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LoaderStyle" data-name="cui::loaderstyle">
+      <a href="../CUI/LoaderStyle.html">LoaderStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LogBuffer" data-name="cui::logbuffer">
+      <a href="../CUI/LogBuffer.html">LogBuffer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LogEntry" data-name="cui::logentry">
+      <a href="../CUI/LogEntry.html">LogEntry</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/LogLevel" data-name="cui::loglevel">
+      <a href="../CUI/LogLevel.html">LogLevel</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MarkdownResult" data-name="cui::markdownresult">
+      <a href="../CUI/MarkdownResult.html">MarkdownResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MarkdownTask" data-name="cui::markdowntask">
+      <a href="../CUI/MarkdownTask.html">MarkdownTask</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MeterPart" data-name="cui::meterpart">
+      <a href="../CUI/MeterPart.html">MeterPart</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Modifiers" data-name="cui::modifiers">
+      <a href="../CUI/Modifiers.html">Modifiers</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MonthResult" data-name="cui::monthresult">
+      <a href="../CUI/MonthResult.html">MonthResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/MouseButton" data-name="cui::mousebutton">
+      <a href="../CUI/MouseButton.html">MouseButton</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NetRequest" data-name="cui::netrequest">
+      <a href="../CUI/NetRequest.html">NetRequest</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NetTiming" data-name="cui::nettiming">
+      <a href="../CUI/NetTiming.html">NetTiming</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NodeChanges" data-name="cui::nodechanges">
+      <a href="../CUI/NodeChanges.html">NodeChanges</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NodeState" data-name="cui::nodestate">
+      <a href="../CUI/NodeState.html">NodeState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/NodeView" data-name="cui::nodeview">
+      <a href="../CUI/NodeView.html">NodeView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PaletteResult" data-name="cui::paletteresult">
+      <a href="../CUI/PaletteResult.html">PaletteResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PathBarResult" data-name="cui::pathbarresult">
+      <a href="../CUI/PathBarResult.html">PathBarResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PipelineJob" data-name="cui::pipelinejob">
+      <a href="../CUI/PipelineJob.html">PipelineJob</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Placement" data-name="cui::placement">
+      <a href="../CUI/Placement.html">Placement</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PlanStep" data-name="cui::planstep">
+      <a href="../CUI/PlanStep.html">PlanStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Playback" data-name="cui::playback">
+      <a href="../CUI/Playback.html">Playback</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Presence" data-name="cui::presence">
+      <a href="../CUI/Presence.html">Presence</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PresenceUser" data-name="cui::presenceuser">
+      <a href="../CUI/PresenceUser.html">PresenceUser</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ProblemsResult" data-name="cui::problemsresult">
+      <a href="../CUI/ProblemsResult.html">ProblemsResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Profile" data-name="cui::profile">
+      <a href="../CUI/Profile.html">Profile</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/PromptSuggestion" data-name="cui::promptsuggestion">
+      <a href="../CUI/PromptSuggestion.html">PromptSuggestion</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Query" data-name="cui::query">
+      <a href="../CUI/Query.html">Query</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/QueryField" data-name="cui::queryfield">
+      <a href="../CUI/QueryField.html">QueryField</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/QueryType" data-name="cui::querytype">
+      <a href="../CUI/QueryType.html">QueryType</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Reaction" data-name="cui::reaction">
+      <a href="../CUI/Reaction.html">Reaction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Rect" data-name="cui::rect">
+      <a href="../CUI/Rect.html">Rect</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/RegexTesterResult" data-name="cui::regextesterresult">
+      <a href="../CUI/RegexTesterResult.html">RegexTesterResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Renderer" data-name="cui::renderer">
+      <a href="../CUI/Renderer.html">Renderer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/RequestBarResult" data-name="cui::requestbarresult">
+      <a href="../CUI/RequestBarResult.html">RequestBarResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ResponseResult" data-name="cui::responseresult">
+      <a href="../CUI/ResponseResult.html">ResponseResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/RichEdit" data-name="cui::richedit">
+      <a href="../CUI/RichEdit.html">RichEdit</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Role" data-name="cui::role">
+      <a href="../CUI/Role.html">Role</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SankeyClick" data-name="cui::sankeyclick">
+      <a href="../CUI/SankeyClick.html">SankeyClick</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SankeyLink" data-name="cui::sankeylink">
+      <a href="../CUI/SankeyLink.html">SankeyLink</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ScatterSeries" data-name="cui::scatterseries">
+      <a href="../CUI/ScatterSeries.html">ScatterSeries</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ScheduleResult" data-name="cui::scheduleresult">
+      <a href="../CUI/ScheduleResult.html">ScheduleResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ScrollPhase" data-name="cui::scrollphase">
+      <a href="../CUI/ScrollPhase.html">ScrollPhase</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SeedResult" data-name="cui::seedresult">
+      <a href="../CUI/SeedResult.html">SeedResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SelectionAction" data-name="cui::selectionaction">
+      <a href="../CUI/SelectionAction.html">SelectionAction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SelectionBarResult" data-name="cui::selectionbarresult">
+      <a href="../CUI/SelectionBarResult.html">SelectionBarResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SemanticsNode" data-name="cui::semanticsnode">
+      <a href="../CUI/SemanticsNode.html">SemanticsNode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SemanticsState" data-name="cui::semanticsstate">
+      <a href="../CUI/SemanticsState.html">SemanticsState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Series" data-name="cui::series">
+      <a href="../CUI/Series.html">Series</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Severity" data-name="cui::severity">
+      <a href="../CUI/Severity.html">Severity</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Shortcut" data-name="cui::shortcut">
+      <a href="../CUI/Shortcut.html">Shortcut</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Side" data-name="cui::side">
+      <a href="../CUI/Side.html">Side</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Size" data-name="cui::size">
+      <a href="../CUI/Size.html">Size</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Source" data-name="cui::source">
+      <a href="../CUI/Source.html">Source</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Span" data-name="cui::span">
+      <a href="../CUI/Span.html">Span</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SpeedAction" data-name="cui::speedaction">
+      <a href="../CUI/SpeedAction.html">SpeedAction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SpinnerStyle" data-name="cui::spinnerstyle">
+      <a href="../CUI/SpinnerStyle.html">SpinnerStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/StackFrame" data-name="cui::stackframe">
+      <a href="../CUI/StackFrame.html">StackFrame</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Status" data-name="cui::status">
+      <a href="../CUI/Status.html">Status</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Style" data-name="cui::style">
+      <a href="../CUI/Style.html">Style</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/SwipeAction" data-name="cui::swipeaction">
+      <a href="../CUI/SwipeAction.html">SwipeAction</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TabBarItem" data-name="cui::tabbaritem">
+      <a href="../CUI/TabBarItem.html">TabBarItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TableSort" data-name="cui::tablesort">
+      <a href="../CUI/TableSort.html">TableSort</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TabsVariant" data-name="cui::tabsvariant">
+      <a href="../CUI/TabsVariant.html">TabsVariant</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TagStatus" data-name="cui::tagstatus">
+      <a href="../CUI/TagStatus.html">TagStatus</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TaskStatus" data-name="cui::taskstatus">
+      <a href="../CUI/TaskStatus.html">TaskStatus</a>
+      
+    </li>
+  
+  <li class=" current" data-id="cui/CUI/TerminalBuffer" data-name="cui::terminalbuffer">
+      <a href="../CUI/TerminalBuffer.html">TerminalBuffer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TerminalResult" data-name="cui::terminalresult">
+      <a href="../CUI/TerminalResult.html">TerminalResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TestExplorerResult" data-name="cui::testexplorerresult">
+      <a href="../CUI/TestExplorerResult.html">TestExplorerResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TestItem" data-name="cui::testitem">
+      <a href="../CUI/TestItem.html">TestItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextAlign" data-name="cui::textalign">
+      <a href="../CUI/TextAlign.html">TextAlign</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextBuffer" data-name="cui::textbuffer">
+      <a href="../CUI/TextBuffer.html">TextBuffer</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextFormat" data-name="cui::textformat">
+      <a href="../CUI/TextFormat.html">TextFormat</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextMark" data-name="cui::textmark">
+      <a href="../CUI/TextMark.html">TextMark</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextMetrics" data-name="cui::textmetrics">
+      <a href="../CUI/TextMetrics.html">TextMetrics</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TextStyle" data-name="cui::textstyle">
+      <a href="../CUI/TextStyle.html">TextStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ThemeChoice" data-name="cui::themechoice">
+      <a href="../CUI/ThemeChoice.html">ThemeChoice</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ThemeMode" data-name="cui::thememode">
+      <a href="../CUI/ThemeMode.html">ThemeMode</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TickerItem" data-name="cui::tickeritem">
+      <a href="../CUI/TickerItem.html">TickerItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimeHistogramResult" data-name="cui::timehistogramresult">
+      <a href="../CUI/TimeHistogramResult.html">TimeHistogramResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineClip" data-name="cui::timelineclip">
+      <a href="../CUI/TimelineClip.html">TimelineClip</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineKey" data-name="cui::timelinekey">
+      <a href="../CUI/TimelineKey.html">TimelineKey</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineResult" data-name="cui::timelineresult">
+      <a href="../CUI/TimelineResult.html">TimelineResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineRuler" data-name="cui::timelineruler">
+      <a href="../CUI/TimelineRuler.html">TimelineRuler</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimelineTrack" data-name="cui::timelinetrack">
+      <a href="../CUI/TimelineTrack.html">TimelineTrack</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TimeView" data-name="cui::timeview">
+      <a href="../CUI/TimeView.html">TimeView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Toast" data-name="cui::toast">
+      <a href="../CUI/Toast.html">Toast</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TocItem" data-name="cui::tocitem">
+      <a href="../CUI/TocItem.html">TocItem</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Token" data-name="cui::token">
+      <a href="../CUI/Token.html">Token</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Tone" data-name="cui::tone">
+      <a href="../CUI/Tone.html">Tone</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/ToolbarStyle" data-name="cui::toolbarstyle">
+      <a href="../CUI/ToolbarStyle.html">ToolbarStyle</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TourStep" data-name="cui::tourstep">
+      <a href="../CUI/TourStep.html">TourStep</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Trace" data-name="cui::trace">
+      <a href="../CUI/Trace.html">Trace</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceLink" data-name="cui::tracelink">
+      <a href="../CUI/TraceLink.html">TraceLink</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceMarker" data-name="cui::tracemarker">
+      <a href="../CUI/TraceMarker.html">TraceMarker</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceResult" data-name="cui::traceresult">
+      <a href="../CUI/TraceResult.html">TraceResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceSpan" data-name="cui::tracespan">
+      <a href="../CUI/TraceSpan.html">TraceSpan</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceTrack" data-name="cui::tracetrack">
+      <a href="../CUI/TraceTrack.html">TraceTrack</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TraceView" data-name="cui::traceview">
+      <a href="../CUI/TraceView.html">TraceView</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Track" data-name="cui::track">
+      <a href="../CUI/Track.html">Track</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Tree" data-name="cui::tree">
+      <a href="../CUI/Tree.html">Tree</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TreeDrop" data-name="cui::treedrop">
+      <a href="../CUI/TreeDrop.html">TreeDrop</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TreeEvents" data-name="cui::treeevents">
+      <a href="../CUI/TreeEvents.html">TreeEvents</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/TreePlace" data-name="cui::treeplace">
+      <a href="../CUI/TreePlace.html">TreePlace</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/UptimeHover" data-name="cui::uptimehover">
+      <a href="../CUI/UptimeHover.html">UptimeHover</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/UptimeService" data-name="cui::uptimeservice">
+      <a href="../CUI/UptimeService.html">UptimeService</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Vec2" data-name="cui::vec2">
+      <a href="../CUI/Vec2.html">Vec2</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/View" data-name="cui::view">
+      <a href="../CUI/View.html">View</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceNote" data-name="cui::voicenote">
+      <a href="../CUI/VoiceNote.html">VoiceNote</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceOwner" data-name="cui::voiceowner">
+      <a href="../CUI/VoiceOwner.html">VoiceOwner</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceSession" data-name="cui::voicesession">
+      <a href="../CUI/VoiceSession.html">VoiceSession</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/VoiceState" data-name="cui::voicestate">
+      <a href="../CUI/VoiceState.html">VoiceState</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Vote" data-name="cui::vote">
+      <a href="../CUI/Vote.html">Vote</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/WeekResult" data-name="cui::weekresult">
+      <a href="../CUI/WeekResult.html">WeekResult</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/WellResult" data-name="cui::wellresult(t)">
+      <a href="../CUI/WellResult.html">WellResult</a>
+      
+    </li>
+  
+  <li class="parent " data-id="cui/CUI/Window" data-name="cui::window">
+      <a href="../CUI/Window.html">Window</a>
+      
+        <ul>
+  
+  <li class=" " data-id="cui/CUI/Window/Placement" data-name="cui::window::placement">
+      <a href="../CUI/Window/Placement.html">Placement</a>
+      
+    </li>
+  
+  <li class=" " data-id="cui/CUI/Window/State" data-name="cui::window::state">
+      <a href="../CUI/Window/State.html">State</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    class
+  </span> CUI::<wbr>TerminalBuffer
+
+</h1>
+
+
+  <ul class="superclass-hierarchy"><li class="superclass"><a href="../CUI/TerminalBuffer.html">CUI::TerminalBuffer</a></li><li class="superclass">IO</li><li class="superclass">Reference</li><li class="superclass">Object</li></ul>
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>The output shown by <code><a href="../CUI/Frame.html#terminal%28id%3AString%2Cbuffer%3ATerminalBuffer%2C%2A%2Cprompt%3AString%7CNil%3Dnil%2Cinput%3ABool%3Dtrue%2Csize%3ANumber%3D0%2Cwidth%3ASize%7CNumber%7CNil%3Dnil%2Cheight%3ANumber%3D0%29%3ATerminalResult-instance-method">Frame#terminal</a></code>, with its colors. When its memory is full,
+new lines replace the oldest ones.</p>
+<p>It is an <code>IO</code> to write to, so a process can use it:</p>
+<pre><code class="language-crystal">output <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TerminalBuffer</span>.new
+<span class="t">Process</span>.run(<span class="s">&quot;ls&quot;</span>, output: output, error: output)</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      <a href="https://github.com/Sija/cui.cr/blob/4f03dc1/src/cui/developer.cr#L78" target="_blank">
+        cui/developer.cr
+      </a>
+    
+    <br/>
+  
+
+
+
+
+
+  
+  <h2>
+    <a id="constructors" class="anchor" href="#constructors">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructors
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#new%28%2A%2Clines%3AInt32%3D8192%2Cbytes%3AInt32%3D512%2A1024%29-class-method" class="signature"><strong>.new</strong>(*, lines : Int32 = <span class="n">8192</span>, bytes : Int32 = <span class="n">512</span> <span class="o">*</span> <span class="n">1024</span>)</a>
+        
+          <div class="summary"><p><em>lines</em> is the number of lines and <em>bytes</em> the size of their text to keep.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#clear%3ANil-instance-method" class="signature"><strong>#clear</strong> : Nil</a>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#line_count%3AInt32-instance-method" class="signature"><strong>#line_count</strong> : Int32</a>
+        
+          <div class="summary"><p>The number of lines held now, with the one still being written.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#read%28slice%3ABytes%29%3ANoReturn-instance-method" class="signature"><strong>#read</strong>(slice : Bytes) : NoReturn</a>
+        
+          <div class="summary"><p>Reads at most <em>slice.size</em> bytes from this <code>IO</code> into <em>slice</em>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#write%28slice%3ABytes%29%3ANil-instance-method" class="signature"><strong>#write</strong>(slice : Bytes) : Nil</a>
+        
+          <div class="summary"><p>Writes the contents of <em>slice</em> into this <code>IO</code>.</p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+  <h2>
+    <a id="constructor-detail" class="anchor" href="#constructor-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Constructor Detail
+  </h2>
+  
+    <div class="entry-detail" id="new(*,lines:Int32=8192,bytes:Int32=512*1024)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(*, lines : Int32 = <span class="n">8192</span>, bytes : Int32 = <span class="n">512</span> <span class="o">*</span> <span class="n">1024</span>)
+
+        <a class="method-permalink" href="#new%28%2A%2Clines%3AInt32%3D8192%2Cbytes%3AInt32%3D512%2A1024%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p><em>lines</em> is the number of lines and <em>bytes</em> the size of their text to keep.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/4f03dc1/src/cui/developer.cr#L80" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="clear:Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>clear</strong> : Nil
+
+        <a class="method-permalink" href="#clear%3ANil-instance-method">#</a>
+      </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/4f03dc1/src/cui/developer.cr#L96" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="line_count:Int32-instance-method">
+      <div class="signature">
+        
+        def <strong>line_count</strong> : Int32
+
+        <a class="method-permalink" href="#line_count%3AInt32-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The number of lines held now, with the one still being written.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/4f03dc1/src/cui/developer.cr#L101" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="read(slice:Bytes):NoReturn-instance-method">
+      <div class="signature">
+        
+        def <strong>read</strong>(slice : Bytes) : NoReturn
+
+        <a class="method-permalink" href="#read%28slice%3ABytes%29%3ANoReturn-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class IO
+            </div>
+          
+          <p>Reads at most <em>slice.size</em> bytes from this <code>IO</code> into <em>slice</em>.
+Returns the number of bytes read, which is 0 if and only if there is no
+more data to read (so checking for 0 is the way to detect end of file).</p>
+<pre><code class="language-crystal">io <span class="o">=</span> <span class="t">IO</span><span class="t">::</span><span class="t">Memory</span>.new <span class="s">&quot;hello&quot;</span>
+slice <span class="o">=</span> <span class="t">Bytes</span>.new(<span class="n">4</span>)
+io.read(slice) <span class="c"># =&gt; 4</span>
+slice          <span class="c"># =&gt; Bytes[104, 101, 108, 108]</span>
+io.read(slice) <span class="c"># =&gt; 1</span>
+slice          <span class="c"># =&gt; Bytes[111, 101, 108, 108]</span>
+io.read(slice) <span class="c"># =&gt; 0</span></code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/4f03dc1/src/cui/developer.cr#L88" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="write(slice:Bytes):Nil-instance-method">
+      <div class="signature">
+        
+        def <strong>write</strong>(slice : Bytes) : Nil
+
+        <a class="method-permalink" href="#write%28slice%3ABytes%29%3ANil-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+            <div class="doc-inherited">
+              Description copied from class IO
+            </div>
+          
+          <p>Writes the contents of <em>slice</em> into this <code>IO</code>.</p>
+<pre><code class="language-crystal">io <span class="o">=</span> <span class="t">IO</span><span class="t">::</span><span class="t">Memory</span>.new
+slice <span class="o">=</span> <span class="t">Bytes</span>.new(<span class="n">4</span>) { <span class="o">|</span>i<span class="o">|</span> (<span class="s">&#39;a&#39;</span>.ord <span class="o">+</span> i).to_u8 }
+io.write(slice)
+io.to_s <span class="c"># =&gt; &quot;abcd&quot;</span></code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/4f03dc1/src/cui/developer.cr#L92" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>
