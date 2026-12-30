@@ -157,14 +157,11 @@ class CUI::Frame
   # the heights of the bars.
   def histogram_slider(label : String, value : Range, bounds : Range, bins : Enumerable, *,
                        height : Number = 0, format : String? = nil) : Range(Float32, Float32)
-    min, max = slider_bounds(bounds)
-    low, high = value.begin.to_f32, value.end.to_f32
-    raise ArgumentError.new("Use inclusive bounds") if value.excludes_end?
-    raise ArgumentError.new("Expected a range within the bounds") unless min <= low <= high <= max
     bars = floats(bins)
     opts = LibCUI::HistogramOpts.new(height: height.to_f32, format: number_format(format))
-    LibCUI.histogram_slider_ex(self, label, kept(bars), bars.size, pointerof(low), pointerof(high), min, max, pointerof(opts))
-    moved(value.begin.to_f32, low, min, max)..moved(value.end.to_f32, high, min, max)
+    slide_range(value, bounds) do |low, high, min, max|
+      LibCUI.histogram_slider_ex(self, label, kept(bars), bars.size, low, high, min, max, pointerof(opts))
+    end
   end
 
   # A field that changes a number when dragged sideways, or edits it when clicked.
@@ -243,14 +240,6 @@ class CUI::Frame
     peaks = floats(levels)
     raise ArgumentError.new("Expected 1 to 8 channels") unless 1 <= peaks.size <= 8
     peaks
-  end
-
-  private def slide(value : Number, bounds : Range, &) : Float32
-    min, max = slider_bounds(bounds)
-    current = value.to_f32
-    raise ArgumentError.new("Expected a value within the bounds") unless min <= current <= max
-    yield pointerof(current), min, max
-    moved(value.to_f32, current, min, max)
   end
 
   # A pad to sign on. Returns true while the strokes change: read them with

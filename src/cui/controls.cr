@@ -73,16 +73,11 @@ class CUI::Frame
   def slider(label : String, value : Number, bounds : Range, *, step : Number = 0,
              show_value : Bool = false, format : String? = nil, disabled : Bool = false,
              width : Size | Number? = nil) : Float32
-    min, max = slider_bounds(bounds)
-    current = value.to_f32
     increment = step.to_f32
-    unless min <= current <= max && increment.finite? && increment >= 0
-      raise ArgumentError.new("Expected an in-range value and nonnegative step")
-    end
+    raise ArgumentError.new("Expected a nonnegative step") unless increment.finite? && increment >= 0
     opts = LibCUI::SliderOpts.new(step: increment, show_value: show_value,
       format: number_format(format), disabled: disabled, width: extent(width))
-    LibCUI.slider_ex(self, label, pointerof(current), min, max, pointerof(opts))
-    moved(value.to_f32, current, min, max)
+    slide(value, bounds) { |current, min, max| LibCUI.slider_ex(self, label, current, min, max, pointerof(opts)) }
   end
 
   # Picks a range with two thumbs. Both ranges are inclusive.
@@ -91,14 +86,26 @@ class CUI::Frame
   # price = ui.range_slider("Price", price, 0..500)
   # ```
   def range_slider(label : String, value : Range, bounds : Range) : Range(Float32, Float32)
+    slide_range(value, bounds) { |low, high, min, max| LibCUI.range_slider(self, label, low, high, min, max) }
+  end
+
+  # Yields a pointer to the value, and the bounds, to a native slider.
+  private def slide(value : Number, bounds : Range, &) : Float32
+    min, max = slider_bounds(bounds)
+    current = value.to_f32
+    raise ArgumentError.new("Expected a value within the bounds") unless min <= current <= max
+    yield pointerof(current), min, max
+    moved(value.to_f32, current, min, max)
+  end
+
+  # The same for both ends of a range.
+  private def slide_range(value : Range, bounds : Range, &) : Range(Float32, Float32)
+    raise ArgumentError.new("Use inclusive bounds") if value.excludes_end?
     min, max = slider_bounds(bounds)
     low, high = value.begin.to_f32, value.end.to_f32
-    raise ArgumentError.new("Use inclusive bounds") if value.excludes_end?
     raise ArgumentError.new("Expected a range within the bounds") unless min <= low <= high <= max
-    LibCUI.range_slider(self, label, pointerof(low), pointerof(high), min, max)
-    low = moved(value.begin.to_f32, low, min, max)
-    high = moved(value.end.to_f32, high, min, max)
-    low..high
+    yield pointerof(low), pointerof(high), min, max
+    moved(value.begin.to_f32, low, min, max)..moved(value.end.to_f32, high, min, max)
   end
 
   # The native sliders convert the value to a fraction and back on every frame.
