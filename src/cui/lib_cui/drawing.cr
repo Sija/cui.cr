@@ -98,6 +98,8 @@ lib LibCUI
     scroll_y_px : LibC::Int
     cmd_first : LibC::Int
     cmd_last : LibC::Int
+    dx_px : LibC::Int
+    scroll_x_px : LibC::Int
   end
 
   struct DrawData

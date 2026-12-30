@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # What came after CUI 1.6.0 is not in a release yet.
-revision=f6e58e61ab16ee3f4a51ab1eb6266c65f8a78d25
+revision=e81631ff4980e1f9b1eca98c476f94db1a3325eb
 
 if [ ! -e lib/cui-native/.git ]; then
   git init --quiet lib/cui-native

@@ -60,6 +60,7 @@ GROUPS = {
   "HttpMethod"      => "api_and_monitoring",
   "AxisUnits"       => "instruments",
   "FormatAlign"     => "formatting_and_collaboration",
+  "Role"            => "semantics",
   "Corners"         => "drawing",
   "App"             => "app",
   "SwFormat"        => "renderers",
