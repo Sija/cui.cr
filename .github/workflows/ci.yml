@@ -58,8 +58,9 @@ jobs:
             exit 1
           fi
 
+      # The runners for macOS have a desktop session, which the specs of windows need.
       - name: Run specs
-        run: crystal spec --order random
+        run: crystal spec --order random ${{ runner.os == 'macOS' && '-Dwindow_specs' || '' }}
 
       - name: Check the examples
         shell: bash
