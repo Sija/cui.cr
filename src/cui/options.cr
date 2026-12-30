@@ -10,8 +10,34 @@ class CUI::Frame
     text ? LibCUI.frame_strdup(self, text) : Pointer(UInt8).null
   end
 
-  private def glyph(icon : Icon | String?) : UInt8*
-    cstr(icon.is_a?(Icon) ? icon.glyph : icon)
+  private def glyph(icon : String?) : UInt8*
+    cstr(icon)
+  end
+
+  # Icons are drawn on every frame, so this skips the string of `Icon#glyph`.
+  private def glyph(icon : Icon) : UInt8*
+    char = icon.value.chr
+    # Comes zeroed, which ends the text.
+    memory = LibCUI.frame_alloc(self, LibC::SizeT.new(char.bytesize + 1)).as(UInt8*)
+    index = 0
+    char.each_byte do |byte|
+      memory[index] = byte
+      index += 1
+    end
+    memory
+  end
+
+  # The name of an enum member as a label, such as "In review" for `InReview`.
+  # Members have theirs written at compile time.
+  private def member_label(member : T) : String forall T
+    {% begin %}
+      case member
+      {% for name in T.constants %}
+        when T::{{ name }} then {{ name.stringify.underscore.gsub(/_/, " ").capitalize }}
+      {% end %}
+      else member.to_s.underscore.tr("_", " ").capitalize
+      end
+    {% end %}
   end
 
   private def paint(color : Color | Token?) : LibCUI::Color
@@ -179,7 +205,7 @@ class CUI::Frame
         {% for arg, index in method.args %}
           {% if index > options %} {{ arg.name }}: {{ arg.internal_name }}, {% end %}
         {% end %}
-      ) { |member| member.to_s.underscore.tr("_", " ").capitalize }
+      ) { |member| member_label(member) }
     end
   end
 end
