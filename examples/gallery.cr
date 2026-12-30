@@ -24,17 +24,16 @@ class Gallery < CUI::View
   # What more than one page or dialog shows.
   getter name = CUI::TextBuffer.new("Maya Okafor", capacity: 63)
   getter email = CUI::TextBuffer.new("maya@fieldwork.studio", capacity: 95)
-  property? terms = false
-  property? newsletter = true
-  property? marketing = false
-  property? wifi = true
-  property? bluetooth = false
-  property brightness = 40_f32
 
   getter profile = CUI::Disclosure.new
   getter notifications = CUI::Disclosure.new
   getter palette = CUI::Disclosure.new
   getter confirm = CUI::Disclosure.new
+
+  @public_profile = true
+  @comments = true
+  @mentions = true
+  @digest = false
 
   @drawer = CUI::Disclosure.new # The page list on a narrow window.
   @accent : CUI::Accent = :neutral
@@ -251,7 +250,7 @@ class Gallery < CUI::View
     ui.dialog("Edit profile", profile, description: "Changes are visible to your team.", draggable: true, resizable: true) do
       ui.input("dlg-name", name, label: "Name")
       ui.input("dlg-email", email, label: "Email", icon: :mail)
-      @wifi = ui.switch("Public profile", wifi?)
+      @public_profile = ui.switch("Public profile", @public_profile)
       ui.dialog_footer do
         ui.button("Cancel") { profile.close }
         ui.button("Save changes", variant: :primary) do
@@ -277,9 +276,9 @@ class Gallery < CUI::View
 
   private def notifications_sheet(ui)
     ui.sheet("Notifications", notifications, description: "Choose what we tell you about.") do
-      @newsletter = ui.switch("Comments", newsletter?, description: "When someone replies to you.")
-      @wifi = ui.switch("Mentions", wifi?, description: "When someone mentions you.")
-      @bluetooth = ui.switch("Weekly digest", bluetooth?, description: "A summary every Monday.")
+      @comments = ui.switch("Comments", @comments, description: "When someone replies to you.")
+      @mentions = ui.switch("Mentions", @mentions, description: "When someone mentions you.")
+      @digest = ui.switch("Weekly digest", @digest, description: "A summary every Monday.")
       ui.separator
       ui.label("Recent")
       ui.list_item("Jonas commented on Release 1.0", avatar: "Jonas Berg", subtitle: "2 minutes ago")

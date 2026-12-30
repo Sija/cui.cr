@@ -3,6 +3,10 @@ require "./page"
 class Gallery::Overlays < Gallery::Page
   title "Overlays", :layers
 
+  @only_active = true
+  @archived = false
+  @min_score = 40_f32
+
   def render(ui : CUI::Frame)
     dialogs(ui)
     section(ui, "Popover and context menu", components: ["Popover", "Context menu"])
@@ -32,9 +36,9 @@ class Gallery::Overlays < Gallery::Page
     ui.button("Filters", icon: :filter) { ui.toggle_popover("filters") }
     ui.popover("filters", width: 280) do
       ui.label("Filter results")
-      gallery.newsletter = ui.checkbox("Only active", gallery.newsletter?)
-      gallery.marketing = ui.checkbox("Include archived", gallery.marketing?)
-      gallery.brightness = ui.slider("Minimum score", gallery.brightness, 0..100, show_value: true)
+      @only_active = ui.checkbox("Only active", @only_active)
+      @archived = ui.checkbox("Include archived", @archived)
+      @min_score = ui.slider("Minimum score", @min_score, 0..100, show_value: true)
       ui.row(gap: 8, justify: :end) do
         ui.button("Apply", variant: :primary, size: :sm) { ui.close_popover("filters") }
       end

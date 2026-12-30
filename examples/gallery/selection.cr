@@ -18,6 +18,11 @@ class Gallery::Selection < Gallery::Page
   TEAMS = %w[Design Engineering Marketing Sales Support Finance]
 
   @airplane = false
+  @wifi = true
+  @bluetooth = false
+  @newsletter = true
+  @marketing = false
+  @brightness = 40_f32
   @autosave = Autosave::Periodic
   @place = 1
   @volume = 64_f32
@@ -37,7 +42,7 @@ class Gallery::Selection < Gallery::Page
       components: ["Slider", "Range slider"])
     ui.card(gap: 20) do
       @volume = ui.slider("Volume", @volume, 0..100, show_value: true)
-      gallery.brightness = ui.slider("Brightness", gallery.brightness, 0..100, step: 10, show_value: true, format: "%.0f%%")
+      @brightness = ui.slider("Brightness", @brightness, 0..100, step: 10, show_value: true, format: "%.0f%%")
       @prices = ui.range_slider("Price range", @prices, 0..100)
     end
     section(ui, "Chips and rating", components: ["Chip", "Rating"])
@@ -52,17 +57,17 @@ class Gallery::Selection < Gallery::Page
   private def checkboxes(ui)
     section(ui, "Checkbox")
     ui.card(gap: 14) do
-      gallery.newsletter = ui.checkbox("Email notifications", gallery.newsletter?, description: "Product news, at most once a month.")
-      gallery.marketing = ui.checkbox("Marketing", gallery.marketing?, description: "Offers from our partners.")
-      ui.checkbox("Disabled option", gallery.terms?, disabled: true)
+      @newsletter = ui.checkbox("Email notifications", @newsletter, description: "Product news, at most once a month.")
+      @marketing = ui.checkbox("Marketing", @marketing, description: "Offers from our partners.")
+      ui.checkbox("Disabled option", false, disabled: true)
     end
   end
 
   private def switches(ui)
     section(ui, "Switch")
     ui.card(gap: 14) do
-      gallery.wifi = ui.switch("Wi-Fi", gallery.wifi?)
-      gallery.bluetooth = ui.switch("Bluetooth", gallery.bluetooth?)
+      @wifi = ui.switch("Wi-Fi", @wifi)
+      @bluetooth = ui.switch("Bluetooth", @bluetooth)
       @airplane = ui.switch("Airplane mode", @airplane, description: "Turns off all radios.")
     end
   end

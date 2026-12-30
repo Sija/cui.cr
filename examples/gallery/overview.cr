@@ -12,6 +12,8 @@ class Gallery::Overview < Gallery::Page
     Person.new("Lena Fischer", "lena@fischer.dev", "Viewer"),
   ]
 
+  @weekly = false
+
   def render(ui : CUI::Frame)
     introduction(ui)
     ui.grid(columns: 3, min_column_width: 200, gap: 16) do
@@ -46,7 +48,7 @@ class Gallery::Overview < Gallery::Page
       end
       ui.input("ov-name", gallery.name, label: "Name", placeholder: "Your name")
       ui.input("ov-email", gallery.email, label: "Email", icon: :mail, placeholder: "you@company.com")
-      gallery.terms = ui.checkbox("Email me a weekly summary", gallery.terms?)
+      @weekly = ui.checkbox("Email me a weekly summary", @weekly)
       ui.button("Create workspace", variant: :primary, full_width: true) do
         ui.toast("Workspace created", description: "It is empty for now. Start with a project.", tone: :success)
       end
