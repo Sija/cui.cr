@@ -72,6 +72,41 @@ module CUI
     end
   end
 
+  # The state of `Frame#rich_editor`. An edit that did not fit the buffer is
+  # `refused?`.
+  struct RichEdit
+    # The URL of a followed link. It is as written in the document, `javascript:`
+    # ones too, and not opened for you.
+    getter link : String?
+
+    # :nodoc:
+    def initialize(@result : LibCUI::RichEditorResult)
+      @link = String.new(@result.clicked_link) if @result.clicked_link
+    end
+
+    {% for flag in %w[changed refused focused source_mode] %}
+      def {{ flag.id }}? : Bool
+        @result.{{ flag.id }}
+      end
+    {% end %}
+
+    # Does the HTML have something that the first edit will drop?
+    def unsupported? : Bool
+      @result.has_unsupported
+    end
+
+    {% for field in %w[block_count word_count char_count] %}
+      def {{ field.id }} : Int32
+        @result.{{ field.id }}
+      end
+    {% end %}
+
+    # The size of the HTML in bytes.
+    def length : Int32
+      @result.html_length
+    end
+  end
+
   # The state of `Frame#diff_view`. *current* is the selected change, to pass
   # back on the next frame, and *mode* what fits the width.
   record DiffResult, added : Int32, removed : Int32, changes : Int32,
@@ -120,7 +155,8 @@ class CUI::Frame
   end
 
   # Highlighted code with a copy button. *language* is `"c"`, `"cpp"`, `"js"`,
-  # `"ts"`, `"python"`, `"rust"`, `"go"`, `"json"`, `"shell"`, `"sql"` or `"text"`.
+  # `"ts"`, `"python"`, `"rust"`, `"go"`, `"json"`, `"shell"`, `"sql"`, `"html"`,
+  # `"xml"` or `"text"`.
   #
   # *highlight* emphasizes a range of lines, counted from one. Past *max_height*
   # the code scrolls.
@@ -202,6 +238,44 @@ class CUI::Frame
   # Opens the find bar of a `#code_editor`. `nil` closes it.
   def code_editor_find(id : String, query : String?) : Nil
     LibCUI.code_editor_find(self, id, cstr(query))
+  end
+
+  # Formatted text, edited in place. *buffer* holds it as HTML, which you can also
+  # change yourself.
+  #
+  # It keeps paragraphs, headings, lists, quotes, code blocks, rules, links,
+  # alignment, colors and the usual inline styles. The first edit drops anything
+  # else, such as images, tables, nested lists and classes: check
+  # `RichEdit#unsupported?` before. Sanitize the HTML before a browser shows it.
+  #
+  # *show_source* starts with the HTML itself, and *source_toggle* is the button
+  # that switches to it. *fill* takes the remaining height instead of *height*.
+  # Fonts that are not set come from the theme, with slanted letters for italics.
+  # Only *font* can be `:body`.
+  #
+  # ```
+  # edit = ui.rich_editor("letter", letter, placeholder: "Dear ...")
+  # save(letter.value) if edit.changed?
+  # edit.link.try { |url| CUI.open_url(url) if url.starts_with?("https://") }
+  # ```
+  def rich_editor(id : String, buffer : TextBuffer, *, width : Size | Number? = nil,
+                  height : Number = 360, fill : Bool = false, size : Number = 0,
+                  read_only : Bool = false, toolbar : Bool = true, show_source : Bool = false,
+                  source_toggle : Bool = true, autofocus : Bool = false,
+                  placeholder : String? = nil, font : Font? = nil, bold_font : Font? = nil,
+                  italic_font : Font? = nil, bold_italic_font : Font? = nil,
+                  mono_font : Font? = nil) : RichEdit
+    raise ArgumentError.new("Expected a positive height") unless height > 0
+    opts = LibCUI::RichEditorOpts.new(width: extent(width), height: fill ? -1_f32 : height.to_f32,
+      size: size.to_f32, read_only: read_only, no_toolbar: !toolbar, show_source: show_source,
+      no_source_toggle: !source_toggle, autofocus: autofocus)
+    opts.placeholder = cstr(placeholder)
+    opts.font_regular = font.value if font
+    opts.font_bold = style_font(bold_font)
+    opts.font_italic = style_font(italic_font)
+    opts.font_bold_italic = style_font(bold_italic_font)
+    opts.font_mono = style_font(mono_font)
+    RichEdit.new(LibCUI.rich_editor_ex(self, id, buffer, LibC::SizeT.new(buffer.capacity + 1), pointerof(opts)))
   end
 
   # Compares two texts, side by side or inline. A narrow view is always inline.

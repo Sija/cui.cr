@@ -67,6 +67,62 @@ describe CUI::Frame do
     code.value.should eq("one\nxtwo\n")
   end
 
+  it "highlights markup" do
+    plain, html = {"text", "html"}.map do |language|
+      Stage.open(300, 100) { |ui| ui.code_block("code", %(<a href="x">y</a>), language: language, header: false) }.ctx.pixels
+    end
+    (plain == html).should be_false
+  end
+
+  it "edits rich text" do
+    html = CUI::TextBuffer.new("<p>one <strong>two</strong></p>", capacity: 60)
+    edit = nil.as(CUI::RichEdit?)
+    changed = refused = false
+    stage = Stage.open do |ui|
+      edit = current = ui.rich_editor("doc", html, autofocus: true)
+      changed ||= current.changed?
+      refused ||= current.refused?
+    end
+    current = edit.should_not be_nil
+    {current.block_count, current.word_count, current.char_count}.should eq({1, 2, 7})
+    current.length.should eq(html.value.bytesize)
+    current.focused?.should be_true
+    {changed, current.source_mode?, current.unsupported?}.should eq({false, false, false})
+
+    stage.type("x")
+    changed.should be_true
+    html.value.should contain("xone <strong>two</strong>")
+    before = html.value
+    stage.type("y" * 60)
+    refused.should be_true
+    html.value.should eq(before)
+
+    html.value = "<p>a</p><table></table>"
+    stage.draw 2
+    edit.should_not(be_nil).unsupported?.should be_true
+  end
+
+  it "reports the links of rich text" do
+    html = CUI::TextBuffer.new(%(<p><a href="https://example.com">#{"link " * 20}</a></p>))
+    links = [] of String
+    area = CUI::Rect.new
+    stage = Stage.open(400, 300) do |ui|
+      ui.rich_editor("doc", html, read_only: true, toolbar: false).link.try { |url| links << url }
+      area = ui.last_rect
+    end
+    stage.click(area.x + 40, area.y + 24)
+    links.should eq(["https://example.com"])
+  end
+
+  it "shows the source of rich text" do
+    html = CUI::TextBuffer.new("<p>a</p>")
+    edit = nil.as(CUI::RichEdit?)
+    Stage.open do |ui|
+      edit = ui.rich_editor("doc", html, show_source: true, fill: true, bold_font: :display)
+    end
+    edit.should_not(be_nil).source_mode?.should be_true
+  end
+
   it "compares texts" do
     current = nil.as(Int32?)
     result = nil.as(CUI::DiffResult?)
@@ -95,6 +151,8 @@ describe CUI do
   it "rejects what the widgets cannot show" do
     CUI::Context.new.frame do |ui|
       expect_raises(ArgumentError) { ui.json_view("json", "{}", depth: 0) }
+      expect_raises(ArgumentError) { ui.rich_editor("doc", CUI::TextBuffer.new, height: 0) }
+      expect_raises(ArgumentError) { ui.rich_editor("doc", CUI::TextBuffer.new, bold_font: :body) }
       expect_raises(ArgumentError) { ui.diff_view("diff", "a", "b", context: 0) }
     end
   end

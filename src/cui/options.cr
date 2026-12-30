@@ -46,6 +46,12 @@ class CUI::Frame
     value
   end
 
+  # For fonts whose default is not the body, where the zero of `Font::Body` would mean "not set".
+  private def style_font(font : Font?) : LibCUI::Font
+    raise ArgumentError.new("Expected a font other than the body") if font.try(&.body?)
+    font.try(&.value) || LibCUI::Font.zero
+  end
+
   # Pointers to optional strings, such as the icons of tabs. C reads as many
   # entries as there are items, so the sizes must match.
   private def cstrs(texts : Enumerable?, size : Int32) : UInt8**

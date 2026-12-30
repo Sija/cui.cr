@@ -330,10 +330,10 @@ class CUI::Frame
   end
 
   # Text that becomes a field when clicked. Returns true when an edit is saved,
-  # with Enter or a click elsewhere. Escape reverts it.
+  # with Enter or a click elsewhere. Escape reverts it. *font* cannot be `:body`.
   def inline_edit(id : String, buffer : TextBuffer, *, placeholder : String? = nil,
                   size : Number = 0, font : Font = :medium, width : Size | Number? = nil) : Bool
-    opts = LibCUI::InlineEditOpts.new(font: font.value, size: size.to_f32, width: extent(width))
+    opts = LibCUI::InlineEditOpts.new(font: style_font(font), size: size.to_f32, width: extent(width))
     opts.placeholder = cstr(placeholder)
     events = LibCUI.inline_edit_ex(self, id, buffer, LibC::SizeT.new(buffer.capacity + 1), pointerof(opts))
     events.bits_set?(LibCUI::CHANGED)

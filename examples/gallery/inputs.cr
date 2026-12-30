@@ -7,6 +7,7 @@ class Gallery::Inputs < Gallery::Page
   LANGUAGES = %w[C99 C11 C17 C23 C++17 Objective-C Zig Odin Rust]
 
   @password = CUI::TextBuffer.new(capacity: 63)
+  @new_password = CUI::TextBuffer.new(capacity: 63)
   @search = CUI::TextBuffer.new(capacity: 63)
   @about = CUI::TextBuffer.new("Mathematician and writer. I like engines that compute and interfaces that stay out of the way.",
     capacity: 511)
@@ -50,8 +51,8 @@ class Gallery::Inputs < Gallery::Page
         ui.toast("Code entered", tone: :success) if ui.one_time_code("otp", @code)
       end
       ui.column(gap: 8) do
-        ui.input("new-pw", @password, label: "New password", password: true, placeholder: "Try a long passphrase")
-        ui.password_strength(@password)
+        ui.input("new-pw", @new_password, label: "New password", password: true, placeholder: "Try a long passphrase")
+        ui.password_strength(@new_password)
       end
     end
   end

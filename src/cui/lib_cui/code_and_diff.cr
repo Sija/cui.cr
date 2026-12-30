@@ -91,6 +91,39 @@ lib LibCUI
   fun code_editor_goto = cui_code_editor_goto(Ctx*, UInt8*, LibC::Int, LibC::Int) : Void
   fun code_editor_select = cui_code_editor_select(Ctx*, UInt8*, LibC::Int, LibC::Int) : Void
   fun code_editor_find = cui_code_editor_find(Ctx*, UInt8*, UInt8*) : Void
+
+  struct RichEditorOpts
+    __ : LibC::Int
+    width : Size
+    height : Float32
+    size : Float32
+    read_only : Bool
+    no_toolbar : Bool
+    show_source : Bool
+    no_source_toggle : Bool
+    autofocus : Bool
+    placeholder : UInt8*
+    font_regular : Font
+    font_bold : Font
+    font_italic : Font
+    font_bold_italic : Font
+    font_mono : Font
+  end
+
+  struct RichEditorResult
+    changed : Bool
+    refused : Bool
+    focused : Bool
+    source_mode : Bool
+    has_unsupported : Bool
+    block_count : LibC::Int
+    word_count : LibC::Int
+    char_count : LibC::Int
+    html_length : LibC::Int
+    clicked_link : UInt8*
+  end
+
+  fun rich_editor_ex = cui_rich_editor_ex(Ctx*, UInt8*, UInt8*, LibC::SizeT, RichEditorOpts*) : RichEditorResult
   enum DiffMode
     Split  = 0
     Inline = 1
