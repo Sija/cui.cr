@@ -155,6 +155,31 @@ describe CUI::Frame do
     results.all? { |(from, _)| from >= start }.should be_true
   end
 
+  it "resizes an event that runs past midnight" do
+    event = CUI::CalendarEvent.new("Party", MONDAY + 20.hours, MONDAY + 26.hours)
+    events = [event]
+    stage = Stage.open(900, 900) do |ui|
+      events = ui.week_calendar("week", MONDAY, events, hours: 14..24, hour_height: 40).events
+    end
+    stage.draw
+    # The day ends at 457.
+    stage.ctx.mouse_move(90, 454)
+    stage.draw 1
+    stage.ctx.mouse_button(true)
+    stage.draw 1
+    events.should eq([event])
+    stage.ctx.mouse_move(90, 376)
+    stage.draw 1
+    events[0].finish.should eq(MONDAY + 22.hours)
+    stage.ctx.mouse_button(false)
+    stage.draw 1
+    {events[0].start, events[0].finish}.should eq({MONDAY + 20.hours, MONDAY + 22.hours})
+
+    events = [event]
+    stage.press(:up, CUI::Modifiers::Shift)
+    events[0].finish.should eq(MONDAY + 23.hours + 45.minutes)
+  end
+
   it "moves to a day whose midnight the clock skips" do
     zone = Time::Location.load("America/Santiago")
     friday = Time.local(2026, 9, 4, location: zone)

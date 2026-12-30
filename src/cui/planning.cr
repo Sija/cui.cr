@@ -126,9 +126,16 @@ class CUI::Frame
       updated ||= events.dup
       event = events[shown[slot]]
       days = after.day - before.day
+      finish = finish_of(event)
+      if {after.day, after.start} == {before.day, before.start}
+        # The end of the day stands for a later finish, so this is no change of that.
+        midnight = Time.utc(*event.start.in(zone).date)
+        finish = on_clock(midnight.shift(minutes: minutes_between(0, after.end_)), zone).in(finish.location)
+      else
+        finish = shift_time(finish, zone, days, minutes_between(before.end_, after.end_))
+      end
       updated[shown[slot]] = event.copy_with(
-        start: shift_time(event.start, zone, days, minutes_between(before.start, after.start)),
-        finish: shift_time(finish_of(event), zone, days, minutes_between(before.end_, after.end_)))
+        start: shift_time(event.start, zone, days, minutes_between(before.start, after.start)), finish: finish)
     end
     WeekResult.new(updated || events, clicked >= 0 ? shown[clicked] : nil)
   end
@@ -145,7 +152,7 @@ class CUI::Frame
     (time.hour + time.minute / 60).to_f32
   end
 
-  private def minutes_between(before : Float32, after : Float32) : Int32
+  private def minutes_between(before : Number, after : Number) : Int32
     ((after - before) * 60).round.to_i
   end
 
