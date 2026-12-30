@@ -183,4 +183,12 @@ describe CUI::Frame do
     expect_raises(ArgumentError) { ctx.frame(&.level_meter("l", [0.5], min_db: 0)) }
     ctx.frame(&.level_meter("l", [0.5], decay: 0))
   end
+
+  it "rejects a ruler with more ticks than it can count" do
+    CUI::Context.new.frame do |ui|
+      ui.ruler_slider("Most", 16_000_000, 0..16_000_000).should eq(16_000_000)
+      expect_raises(ArgumentError, "steps") { ui.ruler_slider("Frequency", 20_000_000, 0..100_000_000) }
+      expect_raises(ArgumentError, "steps") { ui.ruler_slider("Fine", 1, 0..1, step: 1e-8) }
+    end
+  end
 end

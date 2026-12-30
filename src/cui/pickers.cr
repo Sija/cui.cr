@@ -141,12 +141,15 @@ class CUI::Frame
     index
   end
 
-  # A tape measure that slides under a marker. *bounds* is inclusive.
-  # *major_every* counts the ticks between two labels.
+  # A tape measure that slides under a marker. *bounds* is inclusive, with up to
+  # 16 million steps. *major_every* counts the ticks between two labels.
   def ruler_slider(label : String, value : Number, bounds : Range, *, step : Number = 1,
                    major_every : Int32 = 10, spacing : Number = 9, format : String? = nil,
                    unit : String? = nil, width : Size | Number? = nil) : Float32
     raise ArgumentError.new("Expected a positive step") unless step > 0
+    # CUI counts ticks with a `Float32`, which stops at 2 ** 24 and never ends.
+    first, last = slider_bounds(bounds)
+    raise ArgumentError.new("Expected up to 16 million steps") unless (last - first) / step.to_f32 <= 16_000_000
     opts = LibCUI::RulerOpts.new(step: step.to_f32, major_every: positive(major_every),
       spacing: positive(spacing).to_f32, format: number_format(format), width: extent(width))
     opts.unit = cstr(unit)
