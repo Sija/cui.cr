@@ -176,8 +176,10 @@ class CUI::Frame
   # above *high* green.
   def coverage(id : String, files : Array(CoverageFile), *, low : Number = 50, high : Number = 80,
                plain : Bool = false, width : Size | Number? = nil, height : Number = 0) : CoverageResult
-    entries = files.map do |file|
-      LibCUI::CoverageFile.new(path: cstr(file.path), lines: file.lines, lines_hit: file.lines_hit,
+    # CUI builds a tree with the names in the paths, and keeps it over frames.
+    paths = FrameState[to_unsafe].last_equal(self.id(id), files.map(&.path))
+    entries = files.map_with_index do |file, index|
+      LibCUI::CoverageFile.new(path: paths[index].to_unsafe, lines: file.lines, lines_hit: file.lines_hit,
         branches: file.branches, branches_hit: file.branches_hit, functions: file.functions,
         functions_hit: file.functions_hit)
     end
