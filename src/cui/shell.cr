@@ -201,9 +201,10 @@ class CUI::Frame
 
   # A small progress bar, from 0 to 1. `nil` shows that the end is unknown.
   def status_bar_progress(value : Number?, *, label : String? = nil, width : Number = 0) : Nil
+    fraction = value ? unit_fraction(value) : 0_f32
     opts = LibCUI::StatusProgressOpts.new(indeterminate: value.nil?, width: width.to_f32)
     opts.label = cstr(label)
-    LibCUI.status_bar_progress_ex(self, (value || 0).to_f32, pointerof(opts))
+    LibCUI.status_bar_progress_ex(self, fraction, pointerof(opts))
   end
 
   def status_bar_spacer : Nil

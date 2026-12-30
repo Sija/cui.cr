@@ -164,4 +164,11 @@ describe CUI::Frame do
     visible.should be_true
     expect_raises(ArgumentError) { stage.ctx.frame(&.prop("Bad", 1.0, 0..1, format: "%s")) }
   end
+
+  it "rejects a progress out of range in a status bar" do
+    ctx = CUI::Context.new
+    {-0.1, 5, Float64::NAN}.each do |value|
+      expect_raises(ArgumentError) { ctx.frame(&.status_bar("status", &.status_bar_progress(value))) }
+    end
+  end
 end
