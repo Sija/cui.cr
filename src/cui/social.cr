@@ -140,12 +140,12 @@ class CUI::Frame
     share
   end
 
-  # A number whose digits roll to a new value.
+  # A number whose digits roll to a new value. *font* cannot be `:body`.
   def counter(id : String, value : Number, *, format : String? = nil, size : Number = 0,
               font : Font = :display, color : Color | Token? = nil,
               group_thousands : Bool = false) : Nil
     opts = LibCUI::CounterOpts.new(format: number_format(format), size: size.to_f32,
-      font: font.value, color: paint(color), group_thousands: group_thousands)
+      font: style_font(font), color: paint(color), group_thousands: group_thousands)
     LibCUI.counter_ex(self, id, value.to_f64, pointerof(opts))
   end
 

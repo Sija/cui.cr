@@ -93,4 +93,11 @@ describe CUI::Frame do
     end
     (before == after).should be_true
   end
+
+  it "rejects the body font, which CUI takes for its default" do
+    CUI::Context.new.frame do |ui|
+      expect_raises(ArgumentError) { ui.counter("sales", 1, font: :body) }
+      expect_raises(ArgumentError) { ui.inline_edit("name", CUI::TextBuffer.new, font: :body) }
+    end
+  end
 end
