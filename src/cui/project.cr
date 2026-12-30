@@ -211,9 +211,9 @@ module CUI
     zone.lookup(seconds).offset
   end
 
-  # Text in the fixed size of a C field, which ends with a zero.
-  #
   # :nodoc:
+  #
+  # Text in the fixed size of a C field, which ends with a zero.
   def self.chars(text : String, field : StaticArray(UInt8, N)) : StaticArray(UInt8, N) forall N
     if text.bytesize >= N || text.includes?('\0')
       raise ArgumentError.new("Expected text of up to #{N - 1} bytes without NUL")

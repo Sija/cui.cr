@@ -1,14 +1,14 @@
 require "weak_ref"
 
 module CUI
+  # :nodoc:
+  #
   # What belongs to one native context but has to live in Crystal: objects that
   # CUI reads when the frame ends, from memory that the garbage collector does not
   # scan, and what their callbacks raised.
   #
   # The `Context` or `Window` that opened it owns it. Callbacks know only the
   # native context, and find it by that.
-  #
-  # :nodoc:
   class FrameState
     @@all = {} of Void* => WeakRef(FrameState)
     @@lock = Mutex.new

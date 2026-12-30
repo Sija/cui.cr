@@ -21,10 +21,10 @@ module CUI
   record EventTrackResult, times : Array(Float64), selected : Int32?, added : Int32?,
     removed : Int32?, dragging : Bool
 
+  # :nodoc:
+  #
   # Writes the labels of an axis with a block. An exception must not unwind the C
   # code that calls it.
-  #
-  # :nodoc:
   class AxisLabel
     CALLBACK = LibCUI::AxisLabelFn.new do |user, value, output, capacity|
       user.as(AxisLabel).write(value, output.to_slice(capacity.to_i32))

@@ -67,9 +67,9 @@ module CUI
       end
     end
 
-    # CUI finds out by the address of the lines whether they changed.
-    #
     # :nodoc:
+    #
+    # CUI finds out by the address of the lines whether they changed.
     def draw(context, id : String, opts : LibCUI::BlameOpts*) : LibCUI::BlameResult
       LibCUI.blame_ex(context, id, @text, @line_commits, lines.size, @native, commits.size, opts)
     end
