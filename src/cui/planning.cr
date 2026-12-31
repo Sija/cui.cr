@@ -134,6 +134,7 @@ class CUI::Frame
         finish = on_clock(midnight.shift(minutes: minutes_between(0, after.end_)), zone).in(finish.location)
       else
         begins, finish = move(event, zone, days, minutes_between(before.start, after.start))
+        finish = nil unless event.finish
       end
       updated[shown[slot]] = event.copy_with(start: begins, finish: finish)
     end

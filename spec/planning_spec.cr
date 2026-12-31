@@ -46,6 +46,16 @@ describe CUI::Frame do
     expect_raises(ArgumentError) { stage.ctx.frame(&.week_calendar("bad", MONDAY, events, hours: 8...18)) }
   end
 
+  it "moves an event of the week without a finish" do
+    events = [CUI::CalendarEvent.new("Standup", MONDAY + 9.hours)]
+    stage = Stage.open(800, 600) do |ui|
+      events = ui.week_calendar("week", MONDAY, events, hours: 8..18, hour_height: 40).events
+    end
+    stage.draw
+    stage.drag({90, 57 + 50}, {90 + 106, 57 + 90})
+    {events[0].start, events[0].finish}.should eq({MONDAY + 1.day + 10.hours, nil})
+  end
+
   it "browses months" do
     month, day, activated = MONDAY, nil.as(Time?), nil.as(Time?)
     events = [CUI::CalendarEvent.new("Trip", MONDAY, MONDAY + 2.days, all_day: true, tone: :info)]
