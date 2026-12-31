@@ -145,6 +145,14 @@ describe "CUI.run" do
       count.should eq(1)
     end
 
+    it "gives the window to calls of the system" do
+      CUI.run("test", hidden: true) do |_, window|
+        window.native_handle.null?.should be_false
+        window.native_display.null?.should eq({{ flag?(:darwin) || flag?(:win32) }})
+        window.quit
+      end
+    end
+
     it "invalidates the window when the block raises" do
       saved = nil.as(CUI::Window?)
       expect_raises(Exception, "unwind") do

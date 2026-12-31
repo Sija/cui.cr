@@ -234,6 +234,19 @@ module CUI
       LibCUI.app_set_custom_title_bar(handle, value)
     end
 
+    # The window for calls to the system: an `NSWindow*`, a `HWND`, a `wl_surface*`,
+    # or the number of an X11 window as an address. It stays CUI's, so do not close
+    # or keep it.
+    def native_handle : Void*
+      LibCUI.app_native_window(handle)
+    end
+
+    # The connection to X11 or Wayland that the window belongs to: a `Display*` or a
+    # `wl_display*`. Null on other systems. Do not close it.
+    def native_display : Void*
+      LibCUI.app_native_display(handle)
+    end
+
     # Is the window drawn without a GPU?
     def software_rendered? : Bool
       LibCUI.app_is_software(handle)

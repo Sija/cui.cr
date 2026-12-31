@@ -194,6 +194,8 @@ A window cannot change threads, but since 1.21 Crystal can continue a program on
 - With `Fiber::ExecutionContext.isolate_main_thread!`, [proposed for 1.23](https://github.com/crystal-lang/crystal/pull/18177), it gives the main fiber a context of its own. This applies to the whole program: `spawn` in the main fiber runs in the default context, on another thread and in parallel with the block. Plain `spawn` is then enough for background work, but share data with those fibers only through a `Channel` or a lock.
 - Without it, `spawn` in the main fiber stays on the window's thread and waits with it, so use another context as above. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`.
 
+For what CUI does not cover, `window.native_handle` and `window.native_display` give the window to calls of the system.
+
 To ask before closing, set `window.intercept_close = true`, check `window.close_requested?` and call `window.quit` when done.
 
 ## Optional block syntax
