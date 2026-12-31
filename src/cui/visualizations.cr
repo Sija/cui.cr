@@ -21,8 +21,8 @@ module CUI
 
     def initialize(@name : String, points : Enumerable, *, sizes : Enumerable? = nil,
                    @color : Color | Token? = nil)
-      @points = points.map { |(x, y)| Vec2.new(x: x.to_f32, y: y.to_f32) }.to_a
-      @sizes = sizes.try(&.map(&.to_f32).to_a)
+      @points = points.to_a { |(x, y)| Vec2.new(x: x.to_f32, y: y.to_f32) }
+      @sizes = sizes.try(&.to_a(&.to_f32))
       if (all = @sizes) && all.size != @points.size
         raise ArgumentError.new("Expected #{@points.size} sizes, got #{all.size}")
       end
@@ -278,7 +278,7 @@ class CUI::Frame
   end
 
   private def shares(items : Enumerable, colors : Enumerable?) : Array(LibCUI::VizItem)
-    entries = items.map { |(label, value)| LibCUI::VizItem.new(label: cstr(label), value: value.to_f32) }.to_a
+    entries = items.to_a { |(label, value)| LibCUI::VizItem.new(label: cstr(label), value: value.to_f32) }
     if colors
       paints(colors, entries.size).each_with_index { |color, index| entries.to_unsafe[index].color = color }
     end
@@ -286,7 +286,7 @@ class CUI::Frame
   end
 
   private def paints(colors : Enumerable, size : Int32) : Array(LibCUI::Color)
-    painted = colors.map { |color| paint(color) }.to_a
+    painted = colors.to_a { |color| paint(color) }
     raise ArgumentError.new("Expected #{size} colors, got #{painted.size}") unless painted.size == size
     painted
   end

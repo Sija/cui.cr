@@ -84,7 +84,7 @@ class CUI::Frame
   # entries as there are items, so the sizes must match.
   private def cstrs(texts : Enumerable?, size : Int32) : UInt8**
     return Pointer(UInt8*).null unless texts
-    pointers = texts.map { |text| glyph(text) }.to_a
+    pointers = texts.to_a { |text| glyph(text) }
     raise ArgumentError.new("Expected #{size} entries, got #{pointers.size}") unless pointers.size == size
     pointers.to_unsafe
   end
@@ -100,7 +100,7 @@ class CUI::Frame
 
   # The same for a list of strings.
   private def kept_labels(texts : Enumerable) : UInt8**
-    kept(texts.map { |text| glyph(text) }.to_a)
+    kept(texts.to_a { |text| glyph(text) })
   end
 
   # Indexes that C reports as -1 when there is none.
@@ -151,7 +151,7 @@ class CUI::Frame
   end
 
   private def floats(values : Enumerable) : Array(Float32)
-    values.map(&.to_f32).to_a
+    values.to_a(&.to_f32)
   end
 
   # Defines the method along with an overload that runs a block on activation.

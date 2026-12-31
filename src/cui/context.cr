@@ -210,7 +210,7 @@ module CUI
 
     # Drops files at a position, for `Frame#dropped_files`.
     def drop_files(paths : Enumerable(Path | String), x : Number = 0, y : Number = 0)
-      names = paths.map(&.to_s).to_a
+      names = paths.to_a(&.to_s)
       LibCUI.input_file_drop(idle, names.map(&.to_unsafe), names.size, x.to_f32, y.to_f32)
     end
 

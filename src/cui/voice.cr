@@ -8,7 +8,7 @@ module CUI
   # Fits the levels of a recording into fewer *columns*, to keep with a message.
   def self.resample_voice(levels : Enumerable, columns : Int32) : Array(Float32)
     raise ArgumentError.new("Expected at least one column") unless columns > 0
-    loudness = levels.map(&.to_f32).to_a
+    loudness = levels.to_a(&.to_f32)
     resampled = Array(Float32).new(columns, 0_f32)
     count = LibCUI.voice_resample(loudness, loudness.size, resampled, columns)
     resampled.first(count)

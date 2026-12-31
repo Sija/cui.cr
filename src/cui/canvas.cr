@@ -51,13 +51,13 @@ module CUI
 
     # Joined lines through *points*. *closed* also joins the last to the first.
     def polyline(points : Enumerable, color : Color | Token, *, width : Number = 1, closed : Bool = false) : Nil
-      places = points.map { |place| point(place) }.to_a
+      places = points.to_a { |place| point(place) }
       LibCUI.draw_polyline(@context, places, places.size, width.to_f32, paint(color), closed)
     end
 
     # A filled shape, which must be convex.
     def polygon(points : Enumerable, color : Color | Token) : Nil
-      places = points.map { |place| point(place) }.to_a
+      places = points.to_a { |place| point(place) }
       LibCUI.draw_polygon(@context, places, places.size, paint(color))
     end
 

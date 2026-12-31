@@ -13,7 +13,7 @@ class Gallery::Creative < Gallery::Page
     "Expired"     => CUI::TagStatus::Expired,
   }
 
-  COLORS      = {0xeef0f5, 0x5c6370, 0x37c6d0, 0x1f3a5f, 0xf2bd68}.map { |color| CUI::Color.rgb(color) }.to_a
+  COLORS      = {0xeef0f5, 0x5c6370, 0x37c6d0, 0x1f3a5f, 0xf2bd68}.to_a { |color| CUI::Color.rgb(color) }
   BACKGROUNDS = %w[hidden visible]
   FORMATS     = {"png" => "2.4 MB", "jpg" => "640 KB", "webp" => "410 KB"}
 

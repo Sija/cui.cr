@@ -40,7 +40,7 @@ module CUI
     # The chosen options of the field called *name*.
     def [](name : String) : Array(String)
       index = index(name)
-      fields[index].options.each_with_index.select { |_, option| masks[index].bit(option) == 1 }.map(&.first).to_a
+      fields[index].options.each_with_index.select { |_, option| masks[index].bit(option) == 1 }.to_a(&.first)
     end
 
     # Chooses options of the field called *name*.

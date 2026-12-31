@@ -22,7 +22,7 @@ module CUI
   # Counts of `Frame#time_histogram`, one per bucket.
   record HistogramSeries, name : String, counts : Array(Float32), tone : Tone = Tone::Neutral do
     def self.new(name : String, counts : Enumerable, tone : Tone = Tone::Neutral)
-      new(name, counts.map(&.to_f32).to_a, tone)
+      new(name, counts.to_a(&.to_f32), tone)
     end
   end
 

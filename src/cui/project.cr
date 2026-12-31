@@ -114,7 +114,7 @@ module CUI
     # The operators for values of a type, such as `"contains"` or `">="`.
     def self.operators(type : QueryType) : Array(String)
       (0..).each.map { |index| LibCUI.query_op_name(type, index) }.take_while { |name| !name.null? }
-        .map { |name| String.new(name) }.to_a
+        .to_a { |name| String.new(name) }
     end
 
     # Does a record match, given its value of each field as text?

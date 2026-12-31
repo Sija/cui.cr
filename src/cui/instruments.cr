@@ -9,7 +9,7 @@ module CUI
 
     def initialize(values : Enumerable, name : String? = nil, *, @accent : Bool = false)
       @name = name
-      @values = values.map(&.to_f32).to_a
+      @values = values.to_a(&.to_f32)
     end
   end
 
