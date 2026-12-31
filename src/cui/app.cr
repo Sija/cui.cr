@@ -1,3 +1,11 @@
+require "./main_thread"
+
+{% if flag?(:darwin) %}
+  lib LibC
+    fun pthread_main_np : Int
+  end
+{% end %}
+
 module CUI
   # The native window passed to the block of `CUI.run`. Only `#wake` may be
   # called from another thread.
@@ -7,16 +15,23 @@ module CUI
     alias Placement = LibCUI::WindowPlacement
     alias State = LibCUI::WindowState
 
-    @wake_lock = Mutex.new
+    # `Mutex` suspends fibers, which plain threads cannot do.
+    @wake_lock = Thread::Mutex.new
 
     # What the block raised while the system held the event loop.
     @error : Exception? = nil
+
+    # The system ties the window and its graphics to the thread that opened it.
+    @thread : Thread = Thread.current
 
     private def initialize(@handle : LibCUI::App*, @draw : Frame, Window ->)
     end
 
     # :nodoc:
     def self.run(desc : LibCUI::AppDesc, backdrop : Backdrop?, opacity : UInt8, &draw : Frame, Window ->)
+      {% if flag?(:darwin) %}
+        raise Error.new("Open windows on the main thread. #{THREAD_HINT}") if LibC.pthread_main_np == 0
+      {% end %}
       handle = if backdrop
                  LibCUI.app_create_with_backdrop(pointerof(desc), backdrop, opacity)
                else
@@ -28,9 +43,15 @@ module CUI
         window.run
       ensure
         window.invalidate
-        context = LibCUI.app_ui(handle)
-        LibCUI.app_destroy(handle)
-        FrameState.close(context)
+        if window.on_own_thread?
+          context = LibCUI.app_ui(handle)
+          LibCUI.app_destroy(handle)
+          FrameState.close(context)
+        else
+          # Destroying the window on another thread would crash, so leave it. The
+          # system can still resize it, which must not call the block.
+          LibCUI.app_set_live_frame(handle, nil, nil)
+        end
       end
     end
 
@@ -52,6 +73,24 @@ module CUI
 
     private def draw : Nil
       Frame.draw(LibCUI.app_ui(@handle)) { |frame| @draw.call(frame, self) }
+      check_thread!
+    end
+
+    {% if Fiber.has_constant?(:ExecutionContext) &&
+            Fiber::ExecutionContext.has_constant?(:ISOLATE_MAIN_THREAD) %}
+      private THREAD_HINT = "Fibers of `spawn` run on other threads, " \
+                            "where only `Window#wake` may be called"
+    {% else %}
+      private THREAD_HINT = "Crystal can move the program to another thread " \
+                            "when its default execution context has more than one"
+    {% end %}
+
+    protected def on_own_thread? : Bool
+      @thread == Thread.current
+    end
+
+    private def check_thread! : Nil
+      raise Error.new("The window's block changed threads. #{THREAD_HINT}") unless on_own_thread?
     end
 
     # An exception must not unwind the system's own loop, so `#run` raises it
@@ -59,6 +98,8 @@ module CUI
     protected def draw_live : Nil
       draw
     rescue error
+      # Going back into the system's loop would crash, without a word on why.
+      abort(error.inspect_with_backtrace) unless on_own_thread?
       @error = error
       quit
     end
@@ -71,6 +112,7 @@ module CUI
     # CUI takes null for "the current window", so never pass it on.
     private def handle
       raise Error.new("Window is closed") if @handle.null?
+      check_thread!
       @handle
     end
 
@@ -251,8 +293,14 @@ module CUI
   #
   # Frames come only with input and animations: see `Frame#redraw_in` and
   # `Window#wake`, or pass *continuous* for games and video. Waiting for the
-  # next one blocks the thread, so run background work on another thread
-  # rather than in a fiber of this one.
+  # next one blocks the thread, so run background work in another execution
+  # context rather than in a fiber of this one.
+  #
+  # The window cannot change threads. Where Crystal has
+  # `Fiber::ExecutionContext.isolate_main_thread!`, `require "cui"` calls it: the
+  # main fiber keeps its thread, and `spawn` runs fibers in parallel with the
+  # block. Without it, leave the parallelism of `Fiber::ExecutionContext.default`
+  # at 1, or Crystal can move the block to another thread, which raises an `Error`.
   #
   # *placement* reopens a window where `Window#placement` said it was, and
   # replaces the size. *app_id* is the name of the app's `.desktop` file on Linux.

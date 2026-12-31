@@ -155,7 +155,33 @@ picked = true if area.clicked
 
 Call `window.quit` to close the window from the block, where Crystal does not allow `break`: CUI also calls the block while the user drags an edge of the window, to redraw it at the new size.
 
-Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)` on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work on another thread, publish its result safely and call `window.wake`, the only method allowed outside the window's thread.
+Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)` on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work in another execution context, publish its result safely and call `window.wake`, the only method allowed outside the window's thread. Crystal has execution contexts by default since 1.21.
+
+```crystal
+workers = Fiber::ExecutionContext::Parallel.new("workers", 2)
+results = Channel(String).new(8)
+report = "Not built yet"
+CUI.run("Report") do |ui, window|
+  # Calls of `wake` before a frame share it, so take all results.
+  loop do
+    select
+    when built = results.receive
+      report = built
+    else
+      break
+    end
+  end
+  ui.text(report)
+  if ui.button("Build")
+    workers.spawn { results.send(build_report); window.wake }
+  end
+end
+```
+
+A window cannot change threads, but since 1.21 Crystal can continue a program on another thread after a slow file open or DNS lookup. `require "cui"` prevents that for the main thread, and such calls block the window until they return. How it does so depends on Crystal:
+
+- With `Fiber::ExecutionContext.isolate_main_thread!`, [proposed for 1.23](https://github.com/crystal-lang/crystal/pull/18177), it gives the main fiber a context of its own. This applies to the whole program: `spawn` in the main fiber runs in the default context, on another thread and in parallel with the block. Plain `spawn` is then enough for background work, but share data with those fibers only through a `Channel` or a lock.
+- Without it, `spawn` in the main fiber stays on the window's thread and waits with it, so use another context as above. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`.
 
 To ask before closing, set `window.intercept_close = true`, check `window.close_requested?` and call `window.quit` when done.
 

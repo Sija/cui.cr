@@ -5,7 +5,51 @@ lib LibCUI
   fun app_live_frame = cui__app_live_frame(App*) : Void
 end
 
+class CUI::Window
+  # Makes the window belong to another thread, as if the block had moved.
+  setter thread : Thread
+end
+
+lib LibC
+  {% if flag?(:win32) %}
+    fun cui_spec_sleep = Sleep(ms : UInt32) : Void
+  {% else %}
+    fun cui_spec_usleep = usleep(us : UInt32) : Int
+  {% end %}
+end
+
+# Blocks for longer than Crystal waits before it gives up on the thread.
+def slow_call
+  {% if Fiber.class.has_method?(:syscall) %}
+    Fiber.syscall do
+      {% if flag?(:win32) %} LibC.cui_spec_sleep(100) {% else %} LibC.cui_spec_usleep(100_000) {% end %}
+    end
+  {% end %}
+end
+
 describe "CUI.run" do
+  it "keeps the main thread after a slow call" do
+    thread = Thread.current
+    slow_call
+    Thread.current.should be(thread)
+  end
+
+  {% if Fiber.has_constant?(:ExecutionContext) && Fiber::ExecutionContext.has_constant?(:ISOLATE_MAIN_THREAD) %}
+    it "keeps the main thread when the default context has more than one" do
+      thread = Thread.current
+      Fiber::ExecutionContext.default.resize(4)
+      begin
+        done = Channel(Thread).new
+        8.times { spawn { slow_call; done.send(Thread.current) } }
+        slow_call
+        8.times { done.receive.should_not be(thread) }
+        Thread.current.should be(thread)
+      ensure
+        Fiber::ExecutionContext.default.resize(1)
+      end
+    end
+  {% end %}
+
   it "validates dimensions before opening a window" do
     expect_raises(ArgumentError) { CUI.run("invalid", width: 0) { } }
   end
@@ -17,7 +61,80 @@ describe "CUI.run" do
     CUI.opacity_byte(1).should eq(255)
   end
 
+  {% if flag?(:darwin) %}
+    it "refuses to open a window outside the main thread" do
+      error = nil.as(Exception?)
+      Thread.new do
+        CUI.run("test", hidden: true) { |_, window| window.quit }
+      rescue ex
+        error = ex
+      end.join
+      error.should be_a(CUI::Error)
+      error.try(&.message).to_s.should contain("main thread")
+    end
+  {% end %}
+
   {% if flag?(:window_specs) %}
+    it "draws after a slow call in the block" do
+      frames = 0
+      CUI.run("test", hidden: true, continuous: true) do |ui, window|
+        frames += 1
+        slow_call if frames == 1
+        window.title = "still here"
+        ui.canvas("dot", 20, 20) { slow_call if frames == 1 }
+        window.quit if frames == 3
+      end
+      frames.should eq(3)
+    end
+
+    {% if Fiber.has_constant?(:ExecutionContext) && Fiber::ExecutionContext.has_constant?(:ISOLATE_MAIN_THREAD) %}
+      it "runs spawned fibers while the window waits" do
+        done = Channel(String).new(1)
+        message = nil.as(String?)
+        frames = 0
+        start = Time.instant
+        CUI.run("test", hidden: true) do |ui, window|
+          frames += 1
+          if frames == 1
+            spawn do
+              window.title = "other thread"
+            rescue error : CUI::Error
+              done.send(error.message.to_s)
+              window.wake
+            end
+          end
+          select
+          when received = done.receive
+            message = received
+          else
+          end
+          # Gives up in the end, in case the fiber never runs.
+          ui.redraw_in(5.seconds)
+          window.quit if message || Time.instant - start > 5.seconds
+        end
+        message.to_s.should contain("Window#wake")
+      end
+    {% end %}
+
+    it "raises when the block continues on another thread" do
+      other = Thread.new { }
+      other.join
+      frames = 0
+      handle = Pointer(LibCUI::App).null
+      expect_raises(CUI::Error, "changed threads") do
+        CUI.run("test", hidden: true, continuous: true) do |_, window|
+          frames += 1
+          handle = window.@handle
+          window.thread = other
+          expect_raises(CUI::Error, "changed threads") { window.title = "moved" }
+          window.wake
+        end
+      end
+      # The window stays open, but the system no longer reaches the block.
+      LibCUI.app_live_frame(handle)
+      frames.should eq(1)
+    end
+
     it "runs and quits a hidden native window" do
       count = 0
       CUI.run("test", hidden: true) do |ui, app|
@@ -202,6 +319,26 @@ describe "CUI.run" do
         window.quit if frames == 60
       end
       shot.should_not be_nil
+    end
+
+    it "wakes from several threads at once" do
+      errors = Atomic(Int32).new(0)
+      threads = [] of Thread
+      CUI.run("test", hidden: true, continuous: true) do |_, window|
+        if threads.empty?
+          4.times do
+            threads << Thread.new do
+              5000.times { window.wake }
+            rescue
+              errors.add(1)
+            end
+          end
+        else
+          window.quit
+        end
+      end
+      threads.each(&.join)
+      errors.get.should eq(0)
     end
 
     it "wakes from another thread" do
