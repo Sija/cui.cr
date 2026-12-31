@@ -1384,6 +1384,7 @@ report <span class="o">=</span> <span class="s">&quot;Not built yet&quot;</span>
 <li>With <code>Fiber::ExecutionContext.isolate_main_thread!</code>, <a href="https://github.com/crystal-lang/crystal/pull/18177">proposed for 1.23</a>, it gives the main fiber a context of its own. This applies to the whole program: <code>spawn</code> in the main fiber runs in the default context, on another thread and in parallel with the block. Plain <code>spawn</code> is then enough for background work, but share data with those fibers only through a <code>Channel</code> or a lock.</li>
 <li>Without it, <code>spawn</code> in the main fiber stays on the window's thread and waits with it, so use another context as above. Leave the parallelism of <code>Fiber::ExecutionContext.default</code> at 1, or the block can still move, and <code>CUI.run</code> raises a <code><a href="CUI/Error.html">CUI::Error</a></code>.</li>
 </ul>
+<p>For what CUI does not cover, <code>window.native_handle</code> and <code>window.native_display</code> give the window to calls of the system.</p>
 <p>To ask before closing, set <code>window.intercept_close = true</code>, check <code>window.close_requested?</code> and call <code>window.quit</code> when done.</p>
 <h2><a id="optional-block-syntax" class="anchor" href="#optional-block-syntax">
   <svg class="octicon-link" aria-hidden="true">

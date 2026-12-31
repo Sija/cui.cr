@@ -1250,7 +1250,7 @@ called from another thread.</p>
   </h2>
   
     
-      <a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L12" target="_blank">
+      <a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L12" target="_blank">
         cui/app.cr
       </a>
     
@@ -1348,6 +1348,20 @@ called from another thread.</p>
         <a href="#move%28x%3AInt32%2Cy%3AInt32%29%3ANil-instance-method" class="signature"><strong>#move</strong>(x : Int32, y : Int32) : Nil</a>
         
           <div class="summary"><p>Moves the window, in the desktop coordinates of a <code><a href="../CUI/Window/Placement.html">Placement</a></code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#native_display%3APointer%28Void%29-instance-method" class="signature"><strong>#native_display</strong> : Pointer(Void)</a>
+        
+          <div class="summary"><p>The connection to X11 or Wayland that the window belongs to: a <code>Display*</code> or a <code>wl_display*</code>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#native_handle%3APointer%28Void%29-instance-method" class="signature"><strong>#native_handle</strong> : Pointer(Void)</a>
+        
+          <div class="summary"><p>The window for calls to the system: an <code>NSWindow*</code>, a <code>HWND</code>, a <code>wl_surface*</code>, or the number of an X11 window as an address.</p></div>
         
       </li>
     
@@ -1514,7 +1528,7 @@ and only decides once the window shows.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L210" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L210" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1536,7 +1550,7 @@ which is clear, to 1.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L221" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L221" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1557,7 +1571,7 @@ which is clear, to 1.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L261" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L274" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1578,7 +1592,7 @@ which is clear, to 1.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L147" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L147" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1599,7 +1613,7 @@ which is clear, to 1.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L226" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L226" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1621,7 +1635,7 @@ before setting <code><a href="../CUI/Frame.html#theme%3D%28mode%3AThemeMode%29-i
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L204" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L204" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1642,7 +1656,7 @@ before setting <code><a href="../CUI/Frame.html#theme%3D%28mode%3AThemeMode%29-i
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L193" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L193" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1668,7 +1682,7 @@ request to close only sets <code><a href="../CUI/Window.html#close_requested%3F%
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L142" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L142" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1684,7 +1698,7 @@ request to close only sets <code><a href="../CUI/Window.html#close_requested%3F%
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L184" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1700,7 +1714,7 @@ request to close only sets <code><a href="../CUI/Window.html#close_requested%3F%
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L188" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L188" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1721,7 +1735,52 @@ request to close only sets <code><a href="../CUI/Window.html#close_requested%3F%
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L167" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L167" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="native_display:Pointer(Void)-instance-method">
+      <div class="signature">
+        
+        def <strong>native_display</strong> : Pointer(Void)
+
+        <a class="method-permalink" href="#native_display%3APointer%28Void%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The connection to X11 or Wayland that the window belongs to: a <code>Display*</code> or a
+<code>wl_display*</code>. Null on other systems. Do not close it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L246" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="native_handle:Pointer(Void)-instance-method">
+      <div class="signature">
+        
+        def <strong>native_handle</strong> : Pointer(Void)
+
+        <a class="method-permalink" href="#native_handle%3APointer%28Void%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>The window for calls to the system: an <code>NSWindow*</code>, a <code>HWND</code>, a <code>wl_surface*</code>,
+or the number of an X11 window as an address. It stays CUI's, so do not close
+or keep it.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L240" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1744,7 +1803,7 @@ when they cancel. <em>extensions</em> limit the choice, under <em>filter_name</e
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L248" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L261" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1765,7 +1824,7 @@ when they cancel. <em>extensions</em> limit the choice, under <em>filter_name</e
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L172" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L172" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1786,7 +1845,7 @@ when they cancel. <em>extensions</em> limit the choice, under <em>filter_name</e
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L120" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L120" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1807,7 +1866,7 @@ when they cancel. <em>extensions</em> limit the choice, under <em>filter_name</e
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1830,7 +1889,7 @@ the way into or out of fullscreen.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L233" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L233" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1851,7 +1910,7 @@ the way into or out of fullscreen.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L161" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L161" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1872,7 +1931,7 @@ the way into or out of fullscreen.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L198" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L198" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1893,7 +1952,7 @@ the way into or out of fullscreen.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L254" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L267" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1915,7 +1974,7 @@ it last in the block of <code><a href="../CUI.html#run%28title%3AString%2C%2A%2C
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L279" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L292" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1936,7 +1995,7 @@ it last in the block of <code><a href="../CUI.html#run%28title%3AString%2C%2A%2C
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L156" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1957,7 +2016,7 @@ it last in the block of <code><a href="../CUI.html#run%28title%3AString%2C%2A%2C
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L238" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L251" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1979,7 +2038,7 @@ few frames to show.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1995,7 +2054,7 @@ few frames to show.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L151" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L151" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2018,7 +2077,7 @@ window is closed.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/cui.cr/blob/b2b84e0/src/cui/app.cr#L129" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/cui.cr/blob/720e306/src/cui/app.cr#L129" target="_blank">View source</a>]
         
       </div>
     </div>
