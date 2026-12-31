@@ -77,6 +77,16 @@ describe CUI::Frame do
     (pixels[0] == pixels[1]).should be_true
   end
 
+  it "keeps the names of covered files when an option is invalid" do
+    CUI::Context.new(700, 260).frame do |ui|
+      ui.coverage("coverage", [CUI::CoverageFile.new("src/layout.cr", 100, 70)])
+      expect_raises(ArgumentError) do
+        ui.coverage("coverage", [CUI::CoverageFile.new("src/render.cr", 100, 70)], low: -1)
+      end
+      CUI::FrameState[ui.to_unsafe].@texts.values.should eq([["src/layout.cr"]])
+    end
+  end
+
   it "blames lines" do
     commits = [CUI::BlameCommit.new("abcdef1234", "Ada", "Start", Time.utc(2025, 1, 1))]
     blame = CUI::Blame.new(["# a", "puts 1"], [0, 0], commits, language: "crystal")
