@@ -36,6 +36,48 @@ describe CUI::Style do
     width.should be < before
   end
 
+  it "changes sizes for a block only" do
+    inside = outside = 0_f32
+    Stage.open do |ui|
+      ui.style.with(control_md: 60) do
+        ui.button("Tall")
+        inside = ui.last_rect.h
+      end
+      ui.button("Usual")
+      outside = ui.last_rect.h
+    end
+    inside.should eq(60)
+    outside.should be < 60
+
+    CUI::Context.open(100, 100) do |ctx|
+      ctx.frame do |ui|
+        before = {ui.style.control_md, ui.style.text_body}
+        ui.style.with(control_md: 28, text_body: 12) { {ui.style.control_md, ui.style.text_body} }.should eq({28, 12})
+        {ui.style.control_md, ui.style.text_body}.should eq(before)
+        expect_raises(Exception, "boom") { ui.style.with(control_md: 28) { raise "boom" } }
+        expect_raises(ArgumentError) { ui.style.with(control_md: 28, text_body: -1) { } }
+        {ui.style.control_md, ui.style.text_body}.should eq(before)
+      end
+    end
+  end
+
+  it "changes a color for a block only" do
+    violet = CUI::Color.rgb(0x7747ff)
+    CUI::Context.open(100, 100) do |ctx|
+      ctx.frame do |ui|
+        before = ui.style[:accent]
+        ui.style.with(:accent, violet) do |old|
+          old.should eq(before)
+          ui.style[:accent].should eq(violet)
+        end
+        ui.style[:accent].should eq(before)
+        expect_raises(Exception, "boom") { ui.style.with(:accent, violet) { raise "boom" } }
+        expect_raises(ArgumentError) { ui.style.with(:none, violet) { } }
+        ui.style[:accent].should eq(before)
+      end
+    end
+  end
+
   it "keeps a color it was given and drops it with the mode" do
     CUI::Context.open do |ctx|
       ctx.frame { |ui| ui.style[:accent] = CUI::Color.rgb(0x7747ff) }
