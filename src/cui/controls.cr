@@ -176,6 +176,7 @@ class CUI::Frame
     opts.label = cstr(label)
     opts.placeholder = cstr(placeholder)
     LibCUI.select_ex(self, id, pointers, items.size, pointerof(selected), pointerof(opts))
+    note_picker(id)
     picked(selected, index)
   end, optional: true)
 

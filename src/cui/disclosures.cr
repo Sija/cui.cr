@@ -48,7 +48,9 @@ class CUI::Frame
     opts.description = cstr(description)
     opts.confirm_label = cstr(confirm_label)
     opts.cancel_label = cstr(cancel_label)
-    LibCUI.confirm_popover_ex(self, id, pointerof(opts))
+    confirmed = LibCUI.confirm_popover_ex(self, id, pointerof(opts))
+    note_picker(id)
+    confirmed
   end
 
   # Text cut to a few *lines*, with a button to show the rest. *fade_to* is the

@@ -265,6 +265,7 @@ class CUI::Frame
   def board_menu(id : String, & : BoardTarget ->) : Nil
     target = LibCUI::BoardTarget.new
     return unless LibCUI.board_menu_begin(self, id, pointerof(target))
+    overlays.add_menu
     begin
       yield BoardTarget.new(found(target.item), found(target.link), target.x, target.y)
     ensure

@@ -173,3 +173,103 @@ describe CUI::Frame do
     end
   end
 end
+
+# What `CUI::Frame` says is open: a menu, a dialog, and anything at all.
+private def open_in(stage) : {Bool, Bool, Bool}
+  opened = {false, false, false}
+  stage.ctx.frame do |ui|
+    opened = {ui.menu_open?, ui.dialog_open?, ui.overlay_open?}
+  end
+  stage.draw 1
+  opened
+end
+
+describe CUI::Frame do
+  it "knows which overlays are open" do
+    dialog, sheet, picker, palette = Array.new(4) { CUI::Disclosure.new }
+    menu = CUI::Rect.new
+    stage = Stage.open do |ui|
+      ui.menu("More") { ui.menu_item("One") }
+      menu = ui.last_rect if ui.frame_count < 3
+      ui.dialog("Question", dialog) { }
+      ui.sheet("Details", sheet) { }
+      ui.file_picker("file", picker)
+      ui.command_palette(palette, [] of CUI::Command)
+    end
+    open_in(stage).should eq({false, false, false})
+    stage.click(menu)
+    open_in(stage).should eq({true, false, true})
+    stage.press(:escape)
+    stage.draw
+    open_in(stage).should eq({false, false, false})
+    [dialog, sheet, picker].each do |state|
+      state.open
+      open_in(stage).should eq({false, true, true})
+      # Code can close it at any time.
+      state.close
+      open_in(stage).should eq({false, false, false})
+      stage.draw
+    end
+    palette.open
+    open_in(stage).should eq({false, false, true})
+  end
+
+  {% for name, call in {
+                         select:            %(ui.select("pick", %w[a b], 0)),
+                         multi_select:      %(ui.multi_select("pick", %w[a b], [] of Int32)),
+                         date_picker:       %(ui.date_picker("pick", nil)),
+                         date_range_picker: %(ui.date_range_picker("pick", nil)),
+                         time_picker:       %(ui.time_picker("pick", 9.hours)),
+                         color_picker:      %(ui.color_picker("pick", CUI::Color.rgb(0x7747ff))),
+                         model_picker:      %(ui.model_picker("pick", [CUI::AssistantModel.new("A")], 0)),
+                         confirm_popover:   %(ui.button("Delete") { ui.open_popover("pick") }; ui.confirm_popover("pick")),
+                       } %}
+    it "knows when the popup of `{{ name.id }}` is open" do
+      area = CUI::Rect.new
+      stage = Stage.open do |ui|
+        ui.column { ui.box(id: "area") { {{ call.id }} } }
+        area = ui.rect("area")
+      end
+      open_in(stage).should eq({false, false, false})
+      stage.click(area.x + 20, area.y + 16)
+      stage.draw 5
+      open_in(stage).should eq({true, false, true})
+    end
+  {% end %}
+
+  it "knows when the lists of a split button and an inspector are open" do
+    stage = Stage.open { |ui| ui.split_button("Merge", %w[Squash Rebase]) }
+    2.times { stage.press(:tab) }
+    open_in(stage).should eq({false, false, false})
+    stage.press(:enter)
+    open_in(stage).should eq({true, false, true})
+
+    stage = Stage.open { |ui| ui.inspector("inspector") { ui.prop_select("Fruit", %w[a b]) } }
+    stage.press(:tab)
+    open_in(stage).should eq({false, false, false})
+    stage.press(:enter)
+    open_in(stage).should eq({true, false, true})
+  end
+
+  it "closes the popup of a picker that went away" do
+    area = CUI::Rect.new
+    shown = true
+    pressed = 0
+    stage = Stage.open do |ui|
+      ui.column(gap: 200) do
+        ui.box(id: "area") { ui.select("one", %w[a b], 0) } if shown
+        area = ui.rect("area") if shown
+        ui.select("two", %w[a b], 0)
+      end
+      pressed += 1 if ui.shortcut?(:delete) && !ui.menu_open?
+    end
+    stage.click(area.x + 20, area.y + 16)
+    stage.draw 5
+    stage.press(:delete)
+    pressed.should eq(0)
+    shown = false
+    stage.draw 1
+    stage.press(:delete)
+    pressed.should eq(1)
+  end
+end

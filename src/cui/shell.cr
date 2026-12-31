@@ -54,6 +54,7 @@ class CUI::Frame
     opts = LibCUI::MenuBarMenuOpts.new(mnemonic: mnemonic ? mnemonic.ord.to_u8 : 0_u8,
       width: width.to_f32, disabled: disabled)
     return unless LibCUI.menu_bar_menu_begin(self, label, pointerof(opts))
+    overlays.add_menu
     begin
       yield self
     ensure
@@ -421,6 +422,7 @@ class CUI::Frame
     pointers = choice_labels(items, index)
     opts = prop_options(tooltip, disabled)
     LibCUI.prop_enum_ex(self, label, pointers, pointers.size, pointerof(index), pointerof(opts))
+    note_picker(label)
     index
   end
 

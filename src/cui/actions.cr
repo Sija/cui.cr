@@ -36,6 +36,7 @@ class CUI::Frame
       item_icons: cstrs(icons, items.size))
     opts.icon = glyph(icon)
     chosen = LibCUI.split_button_ex(self, label, kept_labels(items), items.size, pointerof(opts))
+    note_picker(label)
     found chosen
   end
 
@@ -147,6 +148,7 @@ class CUI::Frame
     opts.status = cstr(status)
     opts.avatar = avatar.to_unsafe if avatar
     return unless LibCUI.user_menu_begin(self, name, pointerof(opts))
+    overlays.add_menu
     begin
       yield self
     ensure
