@@ -43,6 +43,17 @@ describe CUI::Frame do
     events[1].finish.should eq(MONDAY + 1.day + 11.hours)
     events[0].start.should eq(MONDAY + 30.days)
     expect_raises(ArgumentError) { stage.ctx.frame(&.week_calendar("bad", MONDAY, events, hours: 9..9)) }
+    expect_raises(ArgumentError) { stage.ctx.frame(&.week_calendar("bad", MONDAY, events, hours: 8...18)) }
+  end
+
+  it "moves an event of the week without a finish" do
+    events = [CUI::CalendarEvent.new("Standup", MONDAY + 9.hours)]
+    stage = Stage.open(800, 600) do |ui|
+      events = ui.week_calendar("week", MONDAY, events, hours: 8..18, hour_height: 40).events
+    end
+    stage.draw
+    stage.drag({90, 57 + 50}, {90 + 106, 57 + 90})
+    {events[0].start, events[0].finish}.should eq({MONDAY + 1.day + 10.hours, nil})
   end
 
   it "browses months" do
@@ -153,5 +164,94 @@ describe CUI::Frame do
     results.should contain({start + 2.days, nil})
     results.should contain({start, start + 3.days})
     results.all? { |(from, _)| from >= start }.should be_true
+  end
+
+  it "resizes an event that runs past midnight" do
+    event = CUI::CalendarEvent.new("Party", MONDAY + 20.hours, MONDAY + 26.hours)
+    events = [event]
+    stage = Stage.open(900, 900) do |ui|
+      events = ui.week_calendar("week", MONDAY, events, hours: 14..24, hour_height: 40).events
+    end
+    stage.draw
+    # The day ends at 457.
+    stage.ctx.mouse_move(90, 454)
+    stage.draw 1
+    stage.ctx.mouse_button(true)
+    stage.draw 1
+    events.should eq([event])
+    stage.ctx.mouse_move(90, 376)
+    stage.draw 1
+    events[0].finish.should eq(MONDAY + 22.hours)
+    stage.ctx.mouse_button(false)
+    stage.draw 1
+    {events[0].start, events[0].finish}.should eq({MONDAY + 20.hours, MONDAY + 22.hours})
+
+    events = [event]
+    stage.press(:up, CUI::Modifiers::Shift)
+    events[0].finish.should eq(MONDAY + 23.hours + 45.minutes)
+  end
+
+  it "moves to a day whose midnight the clock skips" do
+    zone = Time::Location.load("America/Santiago")
+    friday = Time.local(2026, 9, 4, location: zone)
+    first = Time.local(2026, 9, 6, 1, location: zone)
+
+    tasks = [] of CUI::GanttTask
+    starts = (190..320).step(6).map do |x|
+      tasks = [CUI::GanttTask.new("Ship", friday)]
+      stage = Stage.open(900, 500) { |ui| tasks = ui.gantt("plan", tasks, friday, 14, day_width: 40).tasks }
+      stage.drag({x, 76}, {x + 80, 76})
+      tasks[0].start
+    end
+    starts.to_a.should contain(first)
+
+    events = [] of CUI::CalendarEvent
+    selected = nil.as(Time?)
+    picked = [] of Time?
+    stage = Stage.open(900, 800) do |ui|
+      result = ui.month_calendar("month", friday, events, selected, today: friday)
+      selected = result.selected
+    end
+    (100..700).step(40) do |y|
+      stage.click(850, y)
+      picked << selected
+    end
+    picked.should contain(first)
+  end
+
+  it "keeps the duration of an event moved to a start that the clock skips" do
+    zone = Time::Location.load("America/Santiago")
+    saturday = Time.local(2026, 9, 5, location: zone)
+    at = ->(day : Int32, hour : Int32, minute : Int32) { Time.local(2026, 9, day, hour, minute, location: zone) }
+    {
+      { {0, 45}, {1, 15}, {1, 45}, {2, 15} },
+      { {0, 0}, {1, 0}, {1, 0}, {2, 0} },
+      { {0, 15}, {3, 0}, {1, 15}, {4, 0} },
+      { {1, 30}, {3, 0}, {1, 30}, {3, 0} },
+    }.each do |start, finish, new_start, new_finish|
+      event = CUI::CalendarEvent.new("Night", at.call(5, *start), at.call(5, *finish))
+      expected = {at.call(6, *new_start), at.call(6, *new_finish)}
+
+      events = [event]
+      stage = Stage.open(800, 600) do |ui|
+        events = ui.week_calendar("week", saturday, events, hours: 0..10, hour_height: 40).events
+      end
+      stage.draw
+      y = 57 + start[0] * 40 + start[1] * 40 / 60 + 8
+      stage.drag({90, y}, {90 + 106, y})
+      {events[0].start, events[0].finish}.should eq(expected)
+
+      events = [event]
+      stage = Stage.open(900, 800) do |ui|
+        events = ui.month_calendar("month", saturday, events, movable: true, today: saturday).events
+      end
+      stage.draw
+      (100..400).step(4).find do |v|
+        stage.drag({700, v}, {700 + 128, v})
+        stage.draw
+        events[0].start != event.start
+      end
+      {events[0].start, events[0].finish}.should eq(expected)
+    end
   end
 end

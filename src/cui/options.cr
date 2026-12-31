@@ -85,6 +85,35 @@ class CUI::Frame
     (Time.utc(*time.date).to_unix // 86_400).to_i
   end
 
+  private def native_date(time : Time) : LibCUI::Date
+    LibCUI::Date.new(year: time.year, month: time.month, day: time.day)
+  end
+
+  # The start of a day in *zone*.
+  private def crystal_date(date : LibCUI::Date, zone : Time::Location) : Time
+    on_clock(Time.utc(date.year, date.month, date.day), zone)
+  end
+
+  # Moves by the clock of *zone*, and keeps the zone of *time*.
+  private def shift_time(time : Time, zone : Time::Location, days : Int32, minutes : Int32 = 0) : Time
+    return time if days.zero? && minutes.zero?
+    on_clock(wall_clock(time, zone).shift(days: days, minutes: minutes), zone).in(time.location)
+  end
+
+  # What the clock of *zone* shows at *time*, as a time in UTC.
+  private def wall_clock(time : Time, zone : Time::Location) : Time
+    time.in(zone).to_local_in(Time::Location::UTC)
+  end
+
+  # When the clock of *zone* shows the time that *wall* has in UTC. One that the
+  # clock skips is as much after the change. Crystal can put it before the change
+  # instead, which for a midnight is on the previous day.
+  private def on_clock(wall : Time, zone : Time::Location) : Time
+    time = wall.to_local_in(zone)
+    behind = wall - wall_clock(time, zone)
+    behind.positive? ? time + behind : time
+  end
+
   # CUI passes one double to printf, so any other conversion reads garbage.
   private def number_format(format : String?) : UInt8*
     if format && !format.matches?(/\A(?:[^%]|%%)*%[-+ #0]*\d{0,3}(?:\.\d{0,2})?[aefgAEFG](?:[^%]|%%)*\z/)
