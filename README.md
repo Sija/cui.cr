@@ -174,7 +174,10 @@ CUI.run("Report") do |ui, window|
 end
 ```
 
-A window cannot change threads. Since 1.21, Crystal can continue a program on another thread after a slow file open or DNS lookup, so `require "cui"` turns that off for the main thread: such calls block the window until they return. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`.
+A window cannot change threads, but since 1.21 Crystal can continue a program on another thread after a slow file open or DNS lookup. `require "cui"` prevents that for the main thread, and such calls block the window until they return. How it does so depends on Crystal:
+
+- With `Fiber::ExecutionContext.isolate_main_thread!`, [proposed for 1.23](https://github.com/crystal-lang/crystal/pull/18177), it gives the main fiber a context of its own. This applies to the whole program: `spawn` in the main fiber runs in the default context, on another thread and in parallel with the block. Plain `spawn` is then enough for background work, but share data with those fibers only through a `Channel` or a lock.
+- Without it, `spawn` in the main fiber stays on the window's thread and waits with it, so use another context as above. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`.
 
 To ask before closing, set `window.intercept_close = true`, check `window.close_requested?` and call `window.quit` when done.
 

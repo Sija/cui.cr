@@ -34,6 +34,22 @@ describe "CUI.run" do
     Thread.current.should be(thread)
   end
 
+  {% if Fiber.has_constant?(:ExecutionContext) && Fiber::ExecutionContext.has_constant?(:ISOLATE_MAIN_THREAD) %}
+    it "keeps the main thread when the default context has more than one" do
+      thread = Thread.current
+      Fiber::ExecutionContext.default.resize(4)
+      begin
+        done = Channel(Thread).new
+        8.times { spawn { slow_call; done.send(Thread.current) } }
+        slow_call
+        8.times { done.receive.should_not be(thread) }
+        Thread.current.should be(thread)
+      ensure
+        Fiber::ExecutionContext.default.resize(1)
+      end
+    end
+  {% end %}
+
   it "validates dimensions before opening a window" do
     expect_raises(ArgumentError) { CUI.run("invalid", width: 0) { } }
   end
@@ -70,6 +86,35 @@ describe "CUI.run" do
       end
       frames.should eq(3)
     end
+
+    {% if Fiber.has_constant?(:ExecutionContext) && Fiber::ExecutionContext.has_constant?(:ISOLATE_MAIN_THREAD) %}
+      it "runs spawned fibers while the window waits" do
+        done = Channel(String).new(1)
+        message = nil.as(String?)
+        frames = 0
+        start = Time.instant
+        CUI.run("test", hidden: true) do |ui, window|
+          frames += 1
+          if frames == 1
+            spawn do
+              window.title = "other thread"
+            rescue error : CUI::Error
+              done.send(error.message.to_s)
+              window.wake
+            end
+          end
+          select
+          when received = done.receive
+            message = received
+          else
+          end
+          # Gives up in the end, in case the fiber never runs.
+          ui.redraw_in(5.seconds)
+          window.quit if message || Time.instant - start > 5.seconds
+        end
+        message.to_s.should contain("Window#wake")
+      end
+    {% end %}
 
     it "raises when the block continues on another thread" do
       other = Thread.new { }

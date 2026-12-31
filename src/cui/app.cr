@@ -73,8 +73,14 @@ module CUI
       check_thread!
     end
 
-    private THREAD_HINT = "Crystal can move the program to another thread " \
-                          "when its default execution context has more than one"
+    {% if Fiber.has_constant?(:ExecutionContext) &&
+            Fiber::ExecutionContext.has_constant?(:ISOLATE_MAIN_THREAD) %}
+      private THREAD_HINT = "Fibers of `spawn` run on other threads, " \
+                            "where only `Window#wake` may be called"
+    {% else %}
+      private THREAD_HINT = "Crystal can move the program to another thread " \
+                            "when its default execution context has more than one"
+    {% end %}
 
     protected def on_own_thread? : Bool
       @thread == Thread.current
@@ -287,9 +293,11 @@ module CUI
   # next one blocks the thread, so run background work in another execution
   # context rather than in a fiber of this one.
   #
-  # The window cannot change threads. Leave the parallelism of
-  # `Fiber::ExecutionContext.default` at 1, or Crystal can move the block to
-  # another thread, which raises an `Error`.
+  # The window cannot change threads. Where Crystal has
+  # `Fiber::ExecutionContext.isolate_main_thread!`, `require "cui"` calls it: the
+  # main fiber keeps its thread, and `spawn` runs fibers in parallel with the
+  # block. Without it, leave the parallelism of `Fiber::ExecutionContext.default`
+  # at 1, or Crystal can move the block to another thread, which raises an `Error`.
   #
   # *placement* reopens a window where `Window#placement` said it was, and
   # replaces the size. *app_id* is the name of the app's `.desktop` file on Linux.
