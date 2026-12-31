@@ -155,9 +155,26 @@ picked = true if area.clicked
 
 Call `window.quit` to close the window from the block, where Crystal does not allow `break`: CUI also calls the block while the user drags an edge of the window, to redraw it at the new size.
 
-Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)` on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work on another thread, publish its result safely and call `window.wake`, the only method allowed outside the window's thread.
+Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)` on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work in another execution context, publish its result safely and call `window.wake`, the only method allowed outside the window's thread. Crystal has execution contexts by default since 1.21.
 
-A window cannot change threads. Since 1.21, Crystal can continue a program on another thread after a slow file open or DNS lookup, so `require "cui"` turns that off for the main thread: such calls block the window until they return. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`. For background work, start another execution context.
+```crystal
+workers = Fiber::ExecutionContext::Parallel.new("workers", 2)
+results = Channel(String).new(8)
+report = "Not built yet"
+CUI.run("Report") do |ui, window|
+  select
+  when built = results.receive
+    report = built
+  else # nothing new
+  end
+  ui.text(report)
+  if ui.button("Build")
+    workers.spawn { results.send(build_report); window.wake }
+  end
+end
+```
+
+A window cannot change threads. Since 1.21, Crystal can continue a program on another thread after a slow file open or DNS lookup, so `require "cui"` turns that off for the main thread: such calls block the window until they return. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`.
 
 To ask before closing, set `window.intercept_close = true`, check `window.close_requested?` and call `window.quit` when done.
 

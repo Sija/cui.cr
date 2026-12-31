@@ -284,8 +284,8 @@ module CUI
   #
   # Frames come only with input and animations: see `Frame#redraw_in` and
   # `Window#wake`, or pass *continuous* for games and video. Waiting for the
-  # next one blocks the thread, so run background work on another thread
-  # rather than in a fiber of this one.
+  # next one blocks the thread, so run background work in another execution
+  # context rather than in a fiber of this one.
   #
   # The window cannot change threads. Leave the parallelism of
   # `Fiber::ExecutionContext.default` at 1, or Crystal can move the block to
