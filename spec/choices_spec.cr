@@ -2,6 +2,15 @@ require "./spec_helper"
 
 record Country, name : String
 
+enum ReviewState
+  Ready
+  Done
+
+  def to_s : String
+    ready? ? "awaiting_review" : "closed"
+  end
+end
+
 describe "choices" do
   it "selects items, enum members and nothing at all" do
     CUI::Context.open do |ctx|
@@ -18,6 +27,14 @@ describe "choices" do
         expect_raises(ArgumentError) { ui.segmented("bad", countries, Country.new("Peru"), &.name) }
       end
     end
+  end
+
+  it "labels enum members by their name or their own `to_s`" do
+    draw = ->(view : CUI::Frame ->) { Stage.open(600, 60, &view).ctx.pixels }
+    names = draw.call(->(ui : CUI::Frame) { ui.segmented("id", ["Apple", "Pear", "Dragon fruit"], 0); nil })
+    (draw.call(->(ui : CUI::Frame) { ui.segmented("id", Fruit::Apple); nil }) == names).should be_true
+    names = draw.call(->(ui : CUI::Frame) { ui.segmented("id", ["Awaiting review", "Closed"], 0); nil })
+    (draw.call(->(ui : CUI::Frame) { ui.segmented("id", ReviewState::Ready); nil }) == names).should be_true
   end
 
   it "picks an enum member from the open list" do
