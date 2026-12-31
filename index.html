@@ -1343,6 +1343,15 @@ events <span class="o">=</span> calendar.events</code></pre>
   canvas.circle({area.x <span class="o">+</span> <span class="n">10</span>, area.y <span class="o">+</span> <span class="n">10</span>}, <span class="n">8</span>, <span class="n">:accent</span>)
 <span class="k">end</span>
 picked <span class="o">=</span> <span class="n">true</span> <span class="k">if</span> area.clicked</code></pre>
+<h3><a id="style" class="anchor" href="#style">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Style</h3>
+<p><code>ui.style</code> holds the sizes and colors of the theme. Set them for good, or for a block:</p>
+<pre><code class="language-crystal">ui.style.radius_control <span class="o">=</span> <span class="n">18</span>
+ui.style.<span class="k">with</span>(control_md: <span class="n">28</span>, text_body: <span class="n">12</span>) { ui.button(<span class="s">&quot;Small&quot;</span>) }</code></pre>
+<p>What a widget looks up only when the frame is painted stays as it was outside the block. These are the colors of checkboxes, switches, radio buttons, sliders, charts and canvases, and some sizes of charts.</p>
 <h2><a id="window" class="anchor" href="#window">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
