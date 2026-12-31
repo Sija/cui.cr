@@ -78,6 +78,29 @@ describe CUI::Style do
     bitmap[20, 60].should_not eq(bitmap[60, 60])
   end
 
+  # CUI looks up these colors when it paints the frame, after the block.
+  it "does not reach the colors of controls and canvases" do
+    violet = CUI::Color.rgb(0x7747ff)
+    painted = ->(view : CUI::Frame ->) { Stage.open(100, 100, &view).ctx.bitmap.pixels.dup }
+
+    usual = painted.call(->(ui : CUI::Frame) { ui.switch("##on", true); nil })
+    scoped = painted.call(->(ui : CUI::Frame) do
+      ui.style.with(:control_on, violet) { ui.switch("##on", true) }
+      nil
+    end)
+    scoped.should eq(usual)
+
+    stage = Stage.open(100, 100) do |ui|
+      ui.style.with(:accent, violet) do
+        color = ui.style[:accent]
+        ui.canvas("token", 40, 40) { |canvas, area| canvas.rect(area, :accent) }
+        ui.canvas("color", 40, 40) { |canvas, area| canvas.rect(area, color) }
+      end
+    end
+    stage.ctx.bitmap[20, 20].should_not eq(violet)
+    stage.ctx.bitmap[20, 60].should eq(violet)
+  end
+
   it "changes a color for a block only" do
     violet = CUI::Color.rgb(0x7747ff)
     CUI::Context.open(100, 100) do |ctx|
