@@ -66,7 +66,7 @@ class CUI::Frame
         stacked : Bool = false, grid : Bool = true, legend : Bool = true,
         min : Number = 0, max : Number = 0, x_range : Range? = nil,
         annotations : Array(Annotation)? = nil) : Nil
-      raise ArgumentError.new("Expected max above min") if min > max
+      check_limits(min, max)
       entries = series.map do |line|
         LibCUI::Series.new(name: cstr(line.name), values: line.values.to_unsafe,
           count: line.values.size, color: paint(line.color))
@@ -95,6 +95,17 @@ class CUI::Frame
       LibCUI.{{ kind.id }}_chart_ex(self, id, entries, entries.size, pointerof(opts))
     end
   {% end %}
+
+  private def check_limits(min : Number, max : Number) : Nil
+    raise ArgumentError.new("Expected max above min") if min > max
+    return if min == max
+    first, last = min.to_f32, max.to_f32
+    raise ArgumentError.new("Expected finite limits") unless (last - first).finite?
+    # CUI adds up to 7 steps between them as a `Float32`. Smaller steps than its
+    # precision add nothing, so the chart would never end.
+    least = Math.max(first.abs, last.abs) * Float32::EPSILON * 8
+    raise ArgumentError.new("Expected limits further apart") if last - first < least
+  end
 
   private def native_annotation(mark : Annotation) : LibCUI::ChartAnnotation
     LibCUI::ChartAnnotation.new(kind: mark.kind, x: mark.x, y: mark.y, label: cstr(mark.label),

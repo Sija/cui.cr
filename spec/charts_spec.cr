@@ -30,4 +30,17 @@ describe CUI::Frame do
       end
     end
   end
+
+  it "rejects limits too close for the steps between them" do
+    series = [CUI::Series.new("Bytes", [16_777_216, 16_777_218])]
+    CUI::Context.open(300, 200) do |ctx|
+      ctx.frame do |ui|
+        expect_raises(ArgumentError) { ui.bar_chart("bar", series, min: 16_777_216, max: 16_777_218) }
+        expect_raises(ArgumentError) { ui.line_chart("line", series, min: 16_777_216, max: 16_777_218) }
+        expect_raises(ArgumentError) { ui.line_chart("equal", series, min: 1e9, max: 1e9 + 1) }
+        expect_raises(ArgumentError) { ui.line_chart("infinite", series, max: Float64::INFINITY) }
+        ui.line_chart("close", series, min: 16_777_216, max: 16_777_240)
+      end
+    end
+  end
 end
