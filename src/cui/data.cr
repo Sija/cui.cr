@@ -2,7 +2,7 @@ module CUI
   # A column of `Frame#table`. It takes a share of the free width by default.
   struct Column
     getter title : String
-    getter width : Size
+    getter width : LibCUI::Size
     getter align : TextAlign
     getter? sortable : Bool
     getter? descending_first : Bool
@@ -12,7 +12,7 @@ module CUI
     def initialize(@title : String, *, width : Size | Number = CUI.grow,
                    @align : TextAlign = :start, @sortable : Bool = false,
                    @descending_first : Bool = false)
-      @width = width.is_a?(Size) ? width : CUI.px(width)
+      @width = CUI.native_size(width)
     end
   end
 

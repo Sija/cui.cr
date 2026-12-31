@@ -77,7 +77,7 @@ Feed input between `ctx.frame` calls. After `ctx.semantics = true`, `ctx.semanti
 | Development | `terminal`, `log_view`, `problems`, `pipeline`, `commit_graph`, `blame`, `coverage`, `test_explorer`, `stack_trace`, `regex_tester`, `flame_graph`, `trace_view`, `keymap` |
 | Services | `request_bar`, `response_status`, `api_explorer`, `key_value_editor`, `query_builder`, `waterfall`, `uptime`, `time_histogram`, `feature_flags` |
 
-Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `CUI.grow` or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
+Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :danger`. Sizes are points, `:grow`, `CUI.grow(2)` for a larger share, or `CUI.percent(50)`. Colors are theme tokens or a `CUI::Color`, such as `CUI::Color.parse("#7747ff")`. Run `crystal docs` for every option.
 
 ### Choices
 

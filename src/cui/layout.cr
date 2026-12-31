@@ -8,7 +8,7 @@ class CUI::Frame
                         } %}
     # {{ about.id }}
     #
-    # Sizes are points, `CUI.grow` or `CUI.percent`, and fit the content by
+    # Sizes are points, `:grow`, `CUI.grow` or `CUI.percent`, and fit the content by
     # default. A side such as *pad_top* overrides *pad_x* and *pad_y*, which
     # override *pad*. Name the container with *id* to look up its `#rect`.
     def {{ kind.id }}(*, id : String? = nil,

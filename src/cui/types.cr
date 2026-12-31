@@ -18,7 +18,9 @@ module CUI
   alias Renderer = LibCUI::RendererKind
   alias ScrollPhase = LibCUI::ScrollPhase
   alias Side = LibCUI::Side
-  alias Size = LibCUI::Size
+  # What size options take, besides a plain number of points: `CUI.grow`, `CUI.px`,
+  # `CUI.percent`, or `:grow`.
+  alias Size = LibCUI::Size | SizeName
   alias SpinnerStyle = LibCUI::SpinnerStyle
   alias TabsVariant = LibCUI::TabsVariant
   alias TextMetrics = LibCUI::TextMetrics
@@ -38,20 +40,35 @@ module CUI
     Icons   = LibCUI::FONT_ICONS
   end
 
+  # A size with a name, for options such as `width: :grow`.
+  enum SizeName
+    # The same as `CUI.grow`.
+    Grow
+  end
+
   # Take a share of the remaining space, in proportion to *weight*.
-  def self.grow(weight : Number = 1) : Size
-    Size.new(kind: LibCUI::SizeKind::Grow, value: weight.to_f32)
+  def self.grow(weight : Number = 1) : LibCUI::Size
+    LibCUI::Size.new(kind: LibCUI::SizeKind::Grow, value: weight.to_f32)
   end
 
   # An exact size in points. Size options also take a plain number.
-  def self.px(points : Number) : Size
-    Size.new(kind: LibCUI::SizeKind::Fixed, value: points.to_f32)
+  def self.px(points : Number) : LibCUI::Size
+    LibCUI::Size.new(kind: LibCUI::SizeKind::Fixed, value: points.to_f32)
   end
 
   # A percentage, from 0 to 100, of the parent's inner size.
-  def self.percent(value : Number) : Size
+  def self.percent(value : Number) : LibCUI::Size
     raise ArgumentError.new("Percentage out of range") unless (0..100).includes?(value)
-    Size.new(kind: LibCUI::SizeKind::Percent, value: value.to_f32)
+    LibCUI::Size.new(kind: LibCUI::SizeKind::Percent, value: value.to_f32)
+  end
+
+  # :nodoc:
+  def self.native_size(size : Size | Number) : LibCUI::Size
+    case size
+    in LibCUI::Size then size
+    in SizeName     then grow
+    in Number       then px(size)
+    end
   end
 
   # Open state shared between the code that opens something and the widget that
