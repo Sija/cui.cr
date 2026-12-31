@@ -181,6 +181,7 @@ class CUI::Frame
     check_choice(models, selected)
     opts = LibCUI::ModelPickerOpts.new(ghost: ghost, placement: placement)
     LibCUI.model_picker_ex(self, id, native_models(models), models.size, pointerof(selected), pointerof(opts))
+    note_picker(id, :model)
     selected
   end
 

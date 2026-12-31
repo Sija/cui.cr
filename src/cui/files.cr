@@ -31,6 +31,7 @@ class CUI::Frame
   def path_bar_menu(id : String, & : Int32 ->) : Nil
     segment = -1
     return unless LibCUI.path_bar_menu_begin(self, id, pointerof(segment))
+    overlays.add_menu
     begin
       yield segment
     ensure
@@ -79,6 +80,7 @@ class CUI::Frame
     opts.name = cstr(name)
     opts.filter = file_filter(extensions)
     opts.filter_label = cstr(filter_name)
+    overlays.add_dialog(state)
     buffer = Bytes.new(4096)
     return unless LibCUI.file_picker_ex(self, id, state, buffer, LibC::SizeT.new(buffer.size), pointerof(opts))
     Path[String.new(buffer.to_unsafe)]

@@ -313,6 +313,7 @@ class CUI::Frame
   def tree_menu(id : String, & : Int32 ->) : Nil
     node = -1
     return unless LibCUI.tree_table_menu_begin(self, id, pointerof(node))
+    overlays.add_menu
     begin
       yield node
     ensure

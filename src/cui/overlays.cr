@@ -23,6 +23,7 @@ class CUI::Frame
       placement: placement, width: width.to_f32)
     opts.icon = glyph(icon)
     return unless LibCUI.menu_begin(self, label, pointerof(opts))
+    overlays.add_menu
     begin
       yield self
     ensure
@@ -34,6 +35,7 @@ class CUI::Frame
   # the pointer, such as a hoverable card.
   def context_menu(id : String, &) : Nil
     return unless LibCUI.context_menu_begin(self, id)
+    overlays.add_menu
     begin
       yield self
     ensure
@@ -75,6 +77,7 @@ class CUI::Frame
     opts = LibCUI::PopoverOpts.new(placement: placement, width: width.to_f32,
       pad: explicit(pad), gap: explicit(gap))
     return unless LibCUI.popover_begin(self, id, pointerof(opts))
+    overlays.add_menu
     begin
       yield self
     ensure
@@ -126,6 +129,7 @@ class CUI::Frame
     opts = LibCUI::DialogOpts.new(width: width.to_f32, persistent: !dismissible,
       no_close_button: !close_button, draggable: draggable, resizable: resizable)
     opts.description = cstr(description)
+    overlays.add_dialog(state)
     return unless LibCUI.dialog_begin(self, title, state, pointerof(opts))
     begin
       yield self
@@ -150,6 +154,7 @@ class CUI::Frame
             size : Number = 400, description : String? = nil, &) : Nil
     opts = LibCUI::SheetOpts.new(side: side, size: size.to_f32)
     opts.description = cstr(description)
+    overlays.add_dialog(state)
     return unless LibCUI.sheet_begin(self, title, state, pointerof(opts))
     begin
       yield self
@@ -168,6 +173,7 @@ class CUI::Frame
   # end
   # ```
   def command_palette(state : Disclosure, commands : Array(Command)) : Command?
+    overlays.add_palette(state)
     entries = commands.map do |command|
       LibCUI::Command.new(title: cstr(command.title), icon: glyph(command.icon),
         group: cstr(command.group), shortcut: cstr(command.shortcut))

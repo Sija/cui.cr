@@ -160,6 +160,7 @@ class CUI::Frame
   def color_picker(id : String, color : Color) : Color
     value = color.to_unsafe
     LibCUI.color_picker(self, id, pointerof(value))
+    note_picker(id, :color)
     Color.new(value)
   end
 
@@ -204,7 +205,9 @@ class CUI::Frame
     opts = LibCUI::DateOpts.new(width: extent(width))
     opts.label = cstr(label)
     opts.placeholder = cstr(placeholder)
-    pick_date(date) { |value| LibCUI.date_picker_ex(self, id, value, pointerof(opts)) }
+    picked = pick_date(date) { |value| LibCUI.date_picker_ex(self, id, value, pointerof(opts)) }
+    note_picker(id, :date)
+    picked
   end
 
   # An inline calendar. Returns the start of the picked day, or the given time

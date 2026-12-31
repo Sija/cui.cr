@@ -48,6 +48,7 @@ class CUI::Frame
     opts.label = cstr(label)
     opts.placeholder = cstr(placeholder)
     changed = LibCUI.multi_select_ex(self, id, kept_labels(items), items.size, flags, pointerof(opts))
+    note_picker(id, :multi_select)
     changed ? flags.each_index.select { |index| flags[index] }.to_a : chosen
   end
 
@@ -76,7 +77,9 @@ class CUI::Frame
     opts = LibCUI::DateRangeOpts.new(width: extent(width), no_presets: !presets)
     opts.label = cstr(label)
     opts.placeholder = cstr(placeholder)
-    pick_dates(range) { |value| LibCUI.date_range_picker_ex(self, id, value, pointerof(opts)) }
+    picked = pick_dates(range) { |value| LibCUI.date_range_picker_ex(self, id, value, pointerof(opts)) }
+    note_picker(id, :date_range)
+    picked
   end
 
   # An inline calendar of one or two months that picks a range of days. Click the
@@ -110,7 +113,9 @@ class CUI::Frame
     raise ArgumentError.new("Expected a step from 1 to 60") unless 1 <= minute_step <= 60
     opts = LibCUI::TimeOpts.new(twelve_hour: twelve_hour, minute_step: minute_step, width: extent(width))
     opts.label = cstr(label)
-    pick_time(time) { |hour, minute| LibCUI.time_picker_ex(self, id, hour, minute, pointerof(opts)) }
+    picked = pick_time(time) { |hour, minute| LibCUI.time_picker_ex(self, id, hour, minute, pointerof(opts)) }
+    note_picker(id, :time)
+    picked
   end
 
   # A clock face with a hand to drag. See `#time_picker`.

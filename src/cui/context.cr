@@ -9,6 +9,7 @@ module CUI
 
     # :nodoc:
     def self.draw(handle : LibCUI::Ctx*, &)
+      FrameState[handle].overlays.next_frame { |popup| LibCUI.popup_set(handle, popup, false) }
       ui = new(handle)
       begin
         yield ui

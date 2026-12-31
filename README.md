@@ -106,6 +106,8 @@ CUI.run("Projects") do |ui|
 end
 ```
 
+`ui.dialog_open?`, `ui.menu_open?` and `ui.overlay_open?` tell what is open, for shortcuts that must not reach what is behind it.
+
 ### Tables
 
 Clicks on the headers update the `CUI::TableSort`, and you sort the rows. The third click on a header clears the sorting (`sort.column` is `nil`), unless you pass `clearable: false`.
