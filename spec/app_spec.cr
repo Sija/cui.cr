@@ -120,14 +120,18 @@ describe "CUI.run" do
       other = Thread.new { }
       other.join
       frames = 0
+      handle = Pointer(LibCUI::App).null
       expect_raises(CUI::Error, "changed threads") do
         CUI.run("test", hidden: true, continuous: true) do |_, window|
           frames += 1
+          handle = window.@handle
           window.thread = other
           expect_raises(CUI::Error, "changed threads") { window.title = "moved" }
           window.wake
         end
       end
+      # The window stays open, but the system no longer reaches the block.
+      LibCUI.app_live_frame(handle)
       frames.should eq(1)
     end
 

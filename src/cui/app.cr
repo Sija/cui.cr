@@ -43,11 +43,14 @@ module CUI
         window.run
       ensure
         window.invalidate
-        # Destroying the window on another thread would crash, so leave it.
         if window.on_own_thread?
           context = LibCUI.app_ui(handle)
           LibCUI.app_destroy(handle)
           FrameState.close(context)
+        else
+          # Destroying the window on another thread would crash, so leave it. The
+          # system can still resize it, which must not call the block.
+          LibCUI.app_set_live_frame(handle, nil, nil)
         end
       end
     end
