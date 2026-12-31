@@ -59,6 +59,12 @@ class CUI::Frame
     LibCUI.key_down(self, key)
   end
 
+  # The modifier keys that are held, such as during a click that extends a
+  # selection. The window only hears of them while it is active.
+  def modifiers : Modifiers
+    Modifiers.new(LibCUI.key_mods(self))
+  end
+
   # Was the key pressed with exactly these modifiers?
   #
   # *primary* is Command on macOS and Ctrl elsewhere. *super_key* is always
@@ -111,6 +117,22 @@ class CUI::Frame
   # `SemanticsNode#id`.
   def focus(id : Id) : Nil
     LibCUI.focus_id(self, id)
+  end
+
+  # The control that has the keyboard focus, or `nil`.
+  def focused_id : Id?
+    id = LibCUI.focused_id(self)
+    id unless id.zero?
+  end
+
+  # Does the control called *id* in the current scope have the keyboard focus?
+  def focused?(id : String) : Bool
+    focused?(self.id(id))
+  end
+
+  # Does the control with this id, such as `#last_id`, have the keyboard focus?
+  def focused?(id : Id) : Bool
+    focused_id == id
   end
 
   # Clears the keyboard focus.

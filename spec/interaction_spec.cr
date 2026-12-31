@@ -72,6 +72,48 @@ describe CUI::Frame do
     buffer.value.should eq("b")
   end
 
+  it "knows which control has the keyboard focus" do
+    first, second = CUI::TextBuffer.new, CUI::TextBuffer.new
+    target = nil.as(String?)
+    focused = [] of Bool
+    id = same = nil.as(CUI::Id?)
+    stage = Stage.open do |ui|
+      target.try { |name| ui.focus(name) }
+      ui.input("first", first)
+      ui.scope("form") do
+        ui.input("second", second)
+        focused = [ui.focused?("first"), ui.focused?("second")]
+      end
+      focused.unshift(ui.focused?("first"))
+      id = ui.focused_id
+      same = ui.id("first")
+    end
+    focused.should eq([false, false, false])
+    id.should be_nil
+    target = "first"
+    stage.draw 2
+    # A name counts in its own scope only.
+    focused.should eq([true, false, false])
+    id.should eq(same)
+    target = nil
+    stage.press(:tab)
+    focused.should eq([false, false, true])
+    stage.ctx.frame(&.blur)
+    stage.draw 1
+    id.should be_nil
+  end
+
+  it "reports the held modifiers" do
+    CUI::Context.open do |ctx|
+      ctx.frame(&.modifiers.none?.should(be_true))
+      held = CUI.modifiers(shift: true, alt: true)
+      ctx.key(:a, true, held)
+      ctx.frame(&.modifiers.should(eq(held)))
+      ctx.key(:none, false)
+      ctx.frame(&.modifiers.none?.should(be_true))
+    end
+  end
+
   it "names a shortcut" do
     shortcut = CUI::Shortcut.new(:p, ctrl: true, shift: true)
     shortcut.modifiers.should eq(CUI.modifiers(ctrl: true, shift: true))
