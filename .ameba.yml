@@ -1,22 +1,2 @@
 Naming/BlockParameterName:
   AllowedNames: [a, b, e, i, j, k, v, x, y, k1, k2, v1, v2, db, ex, id, io, ip, op, tx, ui, wg, ws]
-
-# Mistakes the bodies of `activatable def` and `choosable def` for arguments.
-Lint/AssignmentInCallArgument:
-  Excluded:
-    - src/cui/actions.cr
-    - src/cui/assistant.cr
-    - src/cui/buttons.cr
-    - src/cui/collaboration.cr
-    - src/cui/controls.cr
-    - src/cui/creative.cr
-    - src/cui/data.cr
-    - src/cui/disclosures.cr
-    - src/cui/effects.cr
-    - src/cui/feedback.cr
-    - src/cui/navigation.cr
-    - src/cui/overlays.cr
-    - src/cui/pickers.cr
-    - src/cui/project.cr
-    - src/cui/shell.cr
-    - src/cui/text.cr
