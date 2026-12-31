@@ -162,10 +162,14 @@ workers = Fiber::ExecutionContext::Parallel.new("workers", 2)
 results = Channel(String).new(8)
 report = "Not built yet"
 CUI.run("Report") do |ui, window|
-  select
-  when built = results.receive
-    report = built
-  else # nothing new
+  # Calls of `wake` before a frame share it, so take all results.
+  loop do
+    select
+    when built = results.receive
+      report = built
+    else
+      break
+    end
   end
   ui.text(report)
   if ui.button("Build")
