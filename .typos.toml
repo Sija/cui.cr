@@ -1,0 +1,3 @@
+[default.extend-identifiers]
+# The name that Clang gives to a parameter.
+ParmVarDecl = "ParmVarDecl"
