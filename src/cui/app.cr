@@ -15,7 +15,8 @@ module CUI
     alias Placement = LibCUI::WindowPlacement
     alias State = LibCUI::WindowState
 
-    @wake_lock = Mutex.new
+    # `Mutex` suspends fibers, which plain threads cannot do.
+    @wake_lock = Thread::Mutex.new
 
     # What the block raised while the system held the event loop.
     @error : Exception? = nil

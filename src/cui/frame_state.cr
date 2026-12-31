@@ -11,7 +11,8 @@ module CUI
   # native context, and find it by that.
   class FrameState
     @@all = {} of Void* => WeakRef(FrameState)
-    @@lock = Mutex.new
+    # `Mutex` suspends fibers, which plain threads cannot do.
+    @@lock = Thread::Mutex.new
 
     # Replaces what a collected context at the same address left behind.
     def self.open(context : LibCUI::Ctx*) : self

@@ -1008,4 +1008,20 @@ describe CUI::Context do
       expect_raises(ArgumentError) { ctx.resize(0, 1) }
     end
   end
+
+  it "draws contexts on several threads at once" do
+    errors = Atomic(Int32).new(0)
+    threads = Array.new(4) do
+      Thread.new do
+        ctx = CUI::Context.new(100, 50)
+        200.times do
+          ctx.frame { |ui| 20.times { |i| ui.canvas("dot #{i}", 5, 5) { } } }
+        end
+      rescue
+        errors.add(1)
+      end
+    end
+    threads.each(&.join)
+    errors.get.should eq(0)
+  end
 end

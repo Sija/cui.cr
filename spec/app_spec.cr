@@ -272,6 +272,26 @@ describe "CUI.run" do
       shot.should_not be_nil
     end
 
+    it "wakes from several threads at once" do
+      errors = Atomic(Int32).new(0)
+      threads = [] of Thread
+      CUI.run("test", hidden: true, continuous: true) do |_, window|
+        if threads.empty?
+          4.times do
+            threads << Thread.new do
+              5000.times { window.wake }
+            rescue
+              errors.add(1)
+            end
+          end
+        else
+          window.quit
+        end
+      end
+      threads.each(&.join)
+      errors.get.should eq(0)
+    end
+
     it "wakes from another thread" do
       frames = 0
       thread = nil.as(Thread?)
