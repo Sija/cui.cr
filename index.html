@@ -1346,7 +1346,30 @@ picked <span class="o">=</span> <span class="n">true</span> <span class="k">if</
 <p><code>CUI.run</code> takes the size, theme, accent and more. The block's second argument is the <code><a href="CUI/Window.html">CUI::Window</a></code>, with the title, size, state, file dialogs and screenshots. Save <code>window.placement</code> and pass it back as <code>placement:</code> to reopen a window where it was.</p>
 <p><code>backdrop:</code> asks for a system material behind the window, and <code>backdrop_opacity:</code> sets how much of the theme's background covers it. With <code>custom_title_bar: true</code> the app draws its own title bar, on Windows and macOS. Not every system has them, so check <code>window.backdrop</code> and <code>window.custom_title_bar?</code> for what the window got. <code>examples/backdrop.cr</code> and <code>examples/titlebar.cr</code> show both.</p>
 <p>Call <code>window.quit</code> to close the window from the block, where Crystal does not allow <code>break</code>: CUI also calls the block while the user drags an edge of the window, to redraw it at the new size.</p>
-<p>Frames come with input and animations. For a clock, call <code>ui.redraw_in(1.second)</code> on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work on another thread, publish its result safely and call <code>window.wake</code>, the only method allowed outside the window's thread.</p>
+<p>Frames come with input and animations. For a clock, call <code>ui.redraw_in(1.second)</code> on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work in another execution context, publish its result safely and call <code>window.wake</code>, the only method allowed outside the window's thread. Crystal has execution contexts by default since 1.21.</p>
+<pre><code class="language-crystal">workers <span class="o">=</span> <span class="t">Fiber</span><span class="t">::</span><span class="t">ExecutionContext</span><span class="t">::</span><span class="t">Parallel</span>.new(<span class="s">&quot;workers&quot;</span>, <span class="n">2</span>)
+results <span class="o">=</span> <span class="t">Channel</span>(<span class="t">String</span>).new(<span class="n">8</span>)
+report <span class="o">=</span> <span class="s">&quot;Not built yet&quot;</span>
+<span class="t">CUI</span>.run(<span class="s">&quot;Report&quot;</span>) <span class="k">do</span> <span class="o">|</span>ui, window<span class="o">|</span>
+  <span class="c"># Calls of `wake` before a frame share it, so take all results.</span>
+  loop <span class="k">do</span>
+    <span class="k">select</span>
+    <span class="k">when</span> built <span class="o">=</span> results.receive
+      report <span class="o">=</span> built
+    <span class="k">else</span>
+      <span class="k">break</span>
+    <span class="k">end</span>
+  <span class="k">end</span>
+  ui.text(report)
+  <span class="k">if</span> ui.button(<span class="s">&quot;Build&quot;</span>)
+    workers.spawn { results.send(build_report); window.wake }
+  <span class="k">end</span>
+<span class="k">end</span></code></pre>
+<p>A window cannot change threads, but since 1.21 Crystal can continue a program on another thread after a slow file open or DNS lookup. <code>require &quot;cui&quot;</code> prevents that for the main thread, and such calls block the window until they return. How it does so depends on Crystal:</p>
+<ul>
+<li>With <code>Fiber::ExecutionContext.isolate_main_thread!</code>, <a href="https://github.com/crystal-lang/crystal/pull/18177">proposed for 1.23</a>, it gives the main fiber a context of its own. This applies to the whole program: <code>spawn</code> in the main fiber runs in the default context, on another thread and in parallel with the block. Plain <code>spawn</code> is then enough for background work, but share data with those fibers only through a <code>Channel</code> or a lock.</li>
+<li>Without it, <code>spawn</code> in the main fiber stays on the window's thread and waits with it, so use another context as above. Leave the parallelism of <code>Fiber::ExecutionContext.default</code> at 1, or the block can still move, and <code>CUI.run</code> raises a <code><a href="CUI/Error.html">CUI::Error</a></code>.</li>
+</ul>
 <p>To ask before closing, set <code>window.intercept_close = true</code>, check <code>window.close_requested?</code> and call <code>window.quit</code> when done.</p>
 <h2><a id="optional-block-syntax" class="anchor" href="#optional-block-syntax">
   <svg class="octicon-link" aria-hidden="true">
