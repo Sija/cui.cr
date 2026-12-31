@@ -102,6 +102,23 @@ describe CUI::Frame do
     edit.should_not(be_nil).unsupported?.should be_true
   end
 
+  it "knows where the links in markdown are" do
+    places = [] of CUI::Rect
+    clicked = nil.as(String?)
+    stage = Stage.open(300, 200) do |ui|
+      result = ui.markdown("text", "A [link](#first)\n\n[another](#second)")
+      result.link.try { |url| clicked = url }
+      places = Array.new(3) { |index| ui.markdown_link_rect("text", index) }
+      ui.markdown_link_rect(ui.id("text"), 0).should eq(places[0])
+    end
+    first, second, none = places
+    first.x.should be > second.x
+    first.y.should be < second.y
+    none.w.should eq(0)
+    stage.click(second)
+    clicked.should eq("#second")
+  end
+
   it "reports the links of rich text" do
     html = CUI::TextBuffer.new(%(<p><a href="https://example.com">#{"link " * 20}</a></p>))
     links = [] of String
