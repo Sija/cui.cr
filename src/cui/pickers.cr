@@ -48,7 +48,7 @@ class CUI::Frame
     opts.label = cstr(label)
     opts.placeholder = cstr(placeholder)
     changed = LibCUI.multi_select_ex(self, id, kept_labels(items), items.size, flags, pointerof(opts))
-    note_picker(id)
+    note_picker(id, :multi_select)
     changed ? flags.each_index.select { |index| flags[index] }.to_a : chosen
   end
 
@@ -78,7 +78,7 @@ class CUI::Frame
     opts.label = cstr(label)
     opts.placeholder = cstr(placeholder)
     picked = pick_dates(range) { |value| LibCUI.date_range_picker_ex(self, id, value, pointerof(opts)) }
-    note_picker(id)
+    note_picker(id, :date_range)
     picked
   end
 
@@ -114,7 +114,7 @@ class CUI::Frame
     opts = LibCUI::TimeOpts.new(twelve_hour: twelve_hour, minute_step: minute_step, width: extent(width))
     opts.label = cstr(label)
     picked = pick_time(time) { |hour, minute| LibCUI.time_picker_ex(self, id, hour, minute, pointerof(opts)) }
-    note_picker(id)
+    note_picker(id, :time)
     picked
   end
 

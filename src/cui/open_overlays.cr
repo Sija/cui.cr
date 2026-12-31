@@ -1,8 +1,26 @@
 lib LibCUI
-  # Both are only in the source of CUI, not in its headers. The first one tells
-  # whether a popup is open above what is being drawn.
-  fun keys_covered = cui__keys_covered(ctx : Ctx*) : Bool
-  fun close_all_popups = cui__close_all_popups(ctx : Ctx*) : Void
+  # What CUI keeps for each popup. Both functions and this struct are only in the
+  # source of CUI, not in its headers.
+  struct Popup
+    id : Id
+    parent_layer : Id
+    anchor : Id
+    trigger : Id
+    anchor_rect : Rect
+    open : Bool
+    at_mouse : Bool
+    mouse : Vec2
+    opened_frame : UInt64
+    z : Int32
+    last_frame : UInt64
+    t : Float32
+    # How far it has faded in, from 0 to 1.
+    shown : Float32
+    speed : Float32
+  end
+
+  fun popup_get = cui__popup_get(ctx : Ctx*, id : Id, create : Bool) : Popup*
+  fun popup_set = cui__popup_set(ctx : Ctx*, id : Id, open : Bool) : Void
 end
 
 class CUI::FrameState
@@ -12,45 +30,48 @@ class CUI::FrameState
 
   # :nodoc:
   class Overlays
+    # What CUI changes in the id of a picker to get that of its popup.
+    enum Picker : UInt32
+      Select         =  0x5E1E
+      MultiSelect    =  0x3517
+      Date           =  0xDA7E
+      DateRange      =  0xDA7F
+      Time           =  0x7177
+      Color          = 0xC010E
+      Model          =  0x30DE
+      SplitButton    =  0x6557 # 0x5B17 ^ 0x3E40
+      ConfirmPopover =       0
+    end
+
     # What one frame has drawn.
     private class Drawn
       getter dialogs = [] of Disclosure
       getter palettes = [] of Disclosure
+      # The popups of all pickers, and those of them that were open.
       getter pickers = [] of Id
-      # Those that a popup was open above, which may be their own.
-      getter covered = [] of Id
+      getter open_pickers = [] of Id
       property? menu = false
 
       def clear : Nil
         dialogs.clear
         palettes.clear
         pickers.clear
-        covered.clear
+        open_pickers.clear
         self.menu = false
       end
     end
 
-    @frame = 0_u64
     @now = Drawn.new
     @last = Drawn.new
 
-    # Starts anew for each *frame*. The block closes all popups: that of a picker which
-    # went away would stay open for CUI, and keep the keyboard for good.
-    def at(frame : UInt64, & : ->) : self
-      return self if frame == @frame
-      # A frame without any call has drawn no picker.
-      next_one = frame == @frame + 1
-      gone = next_one ? !(@last.covered - @now.pickers).empty? : !@now.covered.empty?
+    # Call it before each frame. Yields the popups of the pickers that went away
+    # while they were open. They would stay open for CUI, and keep the keyboard for
+    # good.
+    def next_frame(& : Id ->) : Nil
+      gone = @last.open_pickers.reject { |popup| @now.pickers.includes?(popup) }
       @last, @now = @now, @last
-      @last.clear unless next_one
       @now.clear
-      @frame = frame
-      if gone
-        yield
-        @last.menu = false
-        @last.covered.clear
-      end
-      self
+      gone.each { |popup| yield popup }
     end
 
     def add_dialog(dialog : Disclosure) : Nil
@@ -61,10 +82,10 @@ class CUI::FrameState
       @now.palettes << palette
     end
 
-    def add_picker(id : Id, *, covered : Bool) : Nil
-      @now.pickers << id
-      return unless covered
-      @now.covered << id
+    def add_picker(popup : Id, *, open : Bool) : Nil
+      @now.pickers << popup
+      return unless open
+      @now.open_pickers << popup
       add_menu
     end
 
@@ -115,11 +136,20 @@ class CUI::Frame
   end
 
   private def overlays : FrameState::Overlays
-    FrameState[to_unsafe].overlays.at(frame_count) { LibCUI.close_all_popups(self) }
+    FrameState[to_unsafe].overlays
   end
 
   # Call it after a widget with a popup of its own that takes no block.
-  private def note_picker(id : String) : Nil
-    overlays.add_picker(self.id(id), covered: LibCUI.keys_covered(self))
+  private def note_picker(id : String, kind : FrameState::Overlays::Picker) : Nil
+    popup = self.id(id) ^ kind.value
+    state = LibCUI.popup_get(self, popup, false)
+    # It is still on screen while it fades out.
+    open = !state.null? && (state.value.open || state.value.shown > 0)
+    overlays.add_picker(popup, open: open)
+  end
+
+  # The row of an inspector scopes its editor, which has a name of its own.
+  private def note_prop_picker(label : String, kind : FrameState::Overlays::Picker) : Nil
+    scope(label) { note_picker("##v", kind) }
   end
 end

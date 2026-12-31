@@ -413,6 +413,7 @@ class CUI::Frame
     opts = prop_options(tooltip, disabled)
     color = value.to_unsafe
     LibCUI.prop_color_ex(self, label, pointerof(color), pointerof(opts))
+    note_prop_picker(label, :color)
     Color.new(color)
   end
 
@@ -422,7 +423,7 @@ class CUI::Frame
     pointers = choice_labels(items, index)
     opts = prop_options(tooltip, disabled)
     LibCUI.prop_enum_ex(self, label, pointers, pointers.size, pointerof(index), pointerof(opts))
-    note_picker(label)
+    note_prop_picker(label, :select)
     index
   end
 

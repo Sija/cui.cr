@@ -49,7 +49,7 @@ class CUI::Frame
     opts.confirm_label = cstr(confirm_label)
     opts.cancel_label = cstr(cancel_label)
     confirmed = LibCUI.confirm_popover_ex(self, id, pointerof(opts))
-    note_picker(id)
+    note_picker(id, :confirm_popover)
     confirmed
   end
 

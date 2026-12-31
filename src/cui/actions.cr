@@ -36,7 +36,7 @@ class CUI::Frame
       item_icons: cstrs(icons, items.size))
     opts.icon = glyph(icon)
     chosen = LibCUI.split_button_ex(self, label, kept_labels(items), items.size, pointerof(opts))
-    note_picker(label)
+    note_picker(label, :split_button)
     found chosen
   end
 

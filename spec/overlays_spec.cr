@@ -175,19 +175,15 @@ describe CUI::Frame do
 end
 
 # What `CUI::Frame` says is open: a menu, a dialog, and anything at all.
-private def open_in(stage) : {Bool, Bool, Bool}
-  opened = {false, false, false}
-  stage.ctx.frame do |ui|
-    opened = {ui.menu_open?, ui.dialog_open?, ui.overlay_open?}
-  end
-  stage.draw 1
-  opened
+private def opened(ui) : {Bool, Bool, Bool}
+  {ui.menu_open?, ui.dialog_open?, ui.overlay_open?}
 end
 
 describe CUI::Frame do
   it "knows which overlays are open" do
     dialog, sheet, picker, palette = Array.new(4) { CUI::Disclosure.new }
     menu = CUI::Rect.new
+    open = {true, true, true}
     stage = Stage.open do |ui|
       ui.menu("More") { ui.menu_item("One") }
       menu = ui.last_rect if ui.frame_count < 3
@@ -195,23 +191,30 @@ describe CUI::Frame do
       ui.sheet("Details", sheet) { }
       ui.file_picker("file", picker)
       ui.command_palette(palette, [] of CUI::Command)
+      open = opened(ui)
     end
-    open_in(stage).should eq({false, false, false})
+    stage.draw 1
+    open.should eq({false, false, false})
     stage.click(menu)
-    open_in(stage).should eq({true, false, true})
+    stage.draw 1
+    open.should eq({true, false, true})
     stage.press(:escape)
     stage.draw
-    open_in(stage).should eq({false, false, false})
+    stage.draw 1
+    open.should eq({false, false, false})
     [dialog, sheet, picker].each do |state|
       state.open
-      open_in(stage).should eq({false, true, true})
+      stage.draw 1
+      open.should eq({false, true, true})
       # Code can close it at any time.
       state.close
-      open_in(stage).should eq({false, false, false})
+      stage.draw 1
+      open.should eq({false, false, false})
       stage.draw
     end
     palette.open
-    open_in(stage).should eq({false, false, true})
+    stage.draw 1
+    open.should eq({false, false, true})
   end
 
   {% for name, call in {
@@ -226,50 +229,109 @@ describe CUI::Frame do
                        } %}
     it "knows when the popup of `{{ name.id }}` is open" do
       area = CUI::Rect.new
+      open = {true, true, true}
       stage = Stage.open do |ui|
         ui.column { ui.box(id: "area") { {{ call.id }} } }
+        open = opened(ui)
         area = ui.rect("area")
       end
-      open_in(stage).should eq({false, false, false})
+      stage.draw 1
+      open.should eq({false, false, false})
       stage.click(area.x + 20, area.y + 16)
       stage.draw 5
-      open_in(stage).should eq({true, false, true})
+      stage.draw 1
+      open.should eq({true, false, true})
     end
   {% end %}
 
-  it "knows when the lists of a split button and an inspector are open" do
-    stage = Stage.open { |ui| ui.split_button("Merge", %w[Squash Rebase]) }
-    2.times { stage.press(:tab) }
-    open_in(stage).should eq({false, false, false})
-    stage.press(:enter)
-    open_in(stage).should eq({true, false, true})
+  {% for name, call in {
+                         split_button:        %(ui.split_button("Merge", %w[Squash Rebase])),
+                         prop_select:         %(ui.inspector("i") { ui.prop_select("Fruit", %w[a b]) }),
+                         "prop with a color": %(ui.inspector("i") { ui.prop("Tint", CUI::Color.rgb(0x7747ff)) }),
+                       } %}
+    it "knows when the popup of `{{ name.id }}` is open" do
+      open = {true, true, true}
+      stage = Stage.open do |ui|
+        {{ call.id }}
+        open = opened(ui)
+      end
+      {{ name.id == "split_button" ? 2 : 1 }}.times { stage.press(:tab) }
+      open.should eq({false, false, false})
+      stage.press(:enter)
+      stage.draw 1
+      open.should eq({true, false, true})
+    end
+  {% end %}
 
-    stage = Stage.open { |ui| ui.inspector("inspector") { ui.prop_select("Fruit", %w[a b]) } }
+  it "counts a picker as open until its popup has faded out" do
+    open = false
+    stage = Stage.open do |ui|
+      ui.select("pick", %w[a b], 0)
+      open = ui.menu_open?
+    end
     stage.press(:tab)
-    open_in(stage).should eq({false, false, false})
     stage.press(:enter)
-    open_in(stage).should eq({true, false, true})
+    stage.draw
+    open.should be_true
+    stage.press(:escape)
+    stage.draw 2
+    open.should be_true
+    stage.draw
+    open.should be_false
+  end
+
+  it "does not count a picker as open below the popup of another widget" do
+    area = CUI::Rect.new
+    open = card = false
+    stage = Stage.open do |ui|
+      ui.button("Crystal")
+      area = ui.last_rect
+      card = false
+      ui.hover_card("card", delay: 0.seconds) { card = true }
+      ui.select("pick", %w[a b], 0)
+      open = ui.menu_open?
+    end
+    stage.ctx.mouse_move(area.x + 5, area.y + 5)
+    stage.draw
+    card.should be_true
+    open.should be_false
   end
 
   it "closes the popup of a picker that went away" do
-    area = CUI::Rect.new
     shown = true
-    pressed = 0
+    open = false
     stage = Stage.open do |ui|
-      ui.column(gap: 200) do
-        ui.box(id: "area") { ui.select("one", %w[a b], 0) } if shown
-        area = ui.rect("area") if shown
-        ui.select("two", %w[a b], 0)
-      end
-      pressed += 1 if ui.shortcut?(:delete) && !ui.menu_open?
+      next unless shown
+      ui.select("pick", %w[a b], 0)
+      open = ui.menu_open?
     end
-    stage.click(area.x + 20, area.y + 16)
+    stage.press(:tab)
+    stage.press(:enter)
+    stage.draw 5
+    open.should be_true
+    shown = false
+    stage.draw 2
+    shown = true
+    stage.draw
+    open.should be_false
+  end
+
+  it "leaves the popover that replaces a picker open" do
+    shown = true
+    body = false
+    stage = Stage.open do |ui|
+      body = false
+      ui.select("pick", %w[a b], 0) if shown
+      ui.button("More")
+      ui.open_popover("more") if ui.shortcut?(:delete)
+      ui.popover("more") { body = true }
+    end
+    stage.press(:tab)
+    stage.press(:enter)
     stage.draw 5
     stage.press(:delete)
-    pressed.should eq(0)
     shown = false
-    stage.draw 1
-    stage.press(:delete)
-    pressed.should eq(1)
+    stage.draw
+    body.should be_true
   end
 end
