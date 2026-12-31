@@ -157,6 +157,8 @@ Call `window.quit` to close the window from the block, where Crystal does not al
 
 Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)` on every frame. Waiting for the next frame blocks the thread, so other fibers of that thread do not run: do background work on another thread, publish its result safely and call `window.wake`, the only method allowed outside the window's thread.
 
+A window cannot change threads. Since 1.21, Crystal can continue a program on another thread after a slow file open or DNS lookup, so `require "cui"` turns that off for the main thread: such calls block the window until they return. Leave the parallelism of `Fiber::ExecutionContext.default` at 1, or the block can still move, and `CUI.run` raises a `CUI::Error`. For background work, start another execution context.
+
 To ask before closing, set `window.intercept_close = true`, check `window.close_requested?` and call `window.quit` when done.
 
 ## Optional block syntax

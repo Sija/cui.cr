@@ -5,7 +5,35 @@ lib LibCUI
   fun app_live_frame = cui__app_live_frame(App*) : Void
 end
 
+class CUI::Window
+  # Makes the window belong to another thread, as if the block had moved.
+  setter thread : Thread
+end
+
+lib LibC
+  {% if flag?(:win32) %}
+    fun cui_spec_sleep = Sleep(ms : UInt32) : Void
+  {% else %}
+    fun cui_spec_usleep = usleep(us : UInt32) : Int
+  {% end %}
+end
+
+# Blocks for longer than Crystal waits before it gives up on the thread.
+def slow_call
+  {% if Fiber.class.has_method?(:syscall) %}
+    Fiber.syscall do
+      {% if flag?(:win32) %} LibC.cui_spec_sleep(100) {% else %} LibC.cui_spec_usleep(100_000) {% end %}
+    end
+  {% end %}
+end
+
 describe "CUI.run" do
+  it "keeps the main thread after a slow call" do
+    thread = Thread.current
+    slow_call
+    Thread.current.should be(thread)
+  end
+
   it "validates dimensions before opening a window" do
     expect_raises(ArgumentError) { CUI.run("invalid", width: 0) { } }
   end
@@ -17,7 +45,47 @@ describe "CUI.run" do
     CUI.opacity_byte(1).should eq(255)
   end
 
+  {% if flag?(:darwin) %}
+    it "refuses to open a window outside the main thread" do
+      error = nil.as(Exception?)
+      Thread.new do
+        CUI.run("test", hidden: true) { |_, window| window.quit }
+      rescue ex
+        error = ex
+      end.join
+      error.should be_a(CUI::Error)
+      error.try(&.message).to_s.should contain("main thread")
+    end
+  {% end %}
+
   {% if flag?(:window_specs) %}
+    it "draws after a slow call in the block" do
+      frames = 0
+      CUI.run("test", hidden: true, continuous: true) do |ui, window|
+        frames += 1
+        slow_call if frames == 1
+        window.title = "still here"
+        ui.canvas("dot", 20, 20) { slow_call if frames == 1 }
+        window.quit if frames == 3
+      end
+      frames.should eq(3)
+    end
+
+    it "raises when the block continues on another thread" do
+      other = Thread.new { }
+      other.join
+      frames = 0
+      expect_raises(CUI::Error, "changed threads") do
+        CUI.run("test", hidden: true, continuous: true) do |_, window|
+          frames += 1
+          window.thread = other
+          expect_raises(CUI::Error, "changed threads") { window.title = "moved" }
+          window.wake
+        end
+      end
+      frames.should eq(1)
+    end
+
     it "runs and quits a hidden native window" do
       count = 0
       CUI.run("test", hidden: true) do |ui, app|
