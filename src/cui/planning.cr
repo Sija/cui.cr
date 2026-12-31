@@ -127,16 +127,15 @@ class CUI::Frame
       updated ||= events.dup
       event = events[shown[slot]]
       days = after.day - before.day
-      finish = finish_of(event)
+      begins, finish = event.start, finish_of(event)
       if {after.day, after.start} == {before.day, before.start}
         # The end of the day stands for a later finish, so this is no change of that.
         midnight = Time.utc(*event.start.in(zone).date)
         finish = on_clock(midnight.shift(minutes: minutes_between(0, after.end_)), zone).in(finish.location)
       else
-        finish = shift_time(finish, zone, days, minutes_between(before.end_, after.end_))
+        begins, finish = move(event, zone, days, minutes_between(before.start, after.start))
       end
-      updated[shown[slot]] = event.copy_with(
-        start: shift_time(event.start, zone, days, minutes_between(before.start, after.start)), finish: finish)
+      updated[shown[slot]] = event.copy_with(start: begins, finish: finish)
     end
     WeekResult.new(updated || events, clicked >= 0 ? shown[clicked] : nil)
   end
@@ -147,6 +146,19 @@ class CUI::Frame
 
   private def finish_of(task : GanttTask) : Time
     task.finish || (task.milestone ? task.start : shift_time(task.start, task.start.location, 1))
+  end
+
+  # Moves both ends of a timed event by the clock of *zone*. When that skips the new
+  # start, or repeats an hour so that the finish comes first, the event keeps its
+  # duration instead: a drag moves it on every frame, which would shrink it more
+  # and more.
+  private def move(event : CalendarEvent, zone : Time::Location, days : Int32, minutes : Int32 = 0) : {Time, Time}
+    finish = finish_of(event)
+    start = shift_time(event.start, zone, days, minutes)
+    moved = shift_time(finish, zone, days, minutes)
+    on_time = wall_clock(start, zone) == wall_clock(event.start, zone).shift(days: days, minutes: minutes)
+    moved = (start + (finish - event.start)).in(finish.location) unless on_time && moved > start
+    {start, moved}
   end
 
   private def hour_of(time : Time) : Float32
@@ -186,9 +198,12 @@ class CUI::Frame
     if result.moved >= 0
       events = events.dup
       event = events[result.moved]
-      start_zone = event.all_day ? event.start.location : zone
-      events[result.moved] = event.copy_with(start: shift_time(event.start, start_zone, result.moved_days),
-        finish: event.finish.try { |finish| shift_time(finish, event.all_day ? finish.location : zone, result.moved_days) })
+      if event.all_day
+        begins, finish = {event.start, finish_of(event)}.map { |time| shift_time(time, time.location, result.moved_days) }
+      else
+        begins, finish = move(event, zone, result.moved_days)
+      end
+      events[result.moved] = event.copy_with(start: begins, finish: event.finish && finish)
     end
     month = crystal_date(shown, zone) if result.month_changed
     if day.year.zero?

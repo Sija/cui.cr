@@ -208,4 +208,40 @@ describe CUI::Frame do
     end
     picked.should contain(first)
   end
+
+  it "keeps the duration of an event moved to a start that the clock skips" do
+    zone = Time::Location.load("America/Santiago")
+    saturday = Time.local(2026, 9, 5, location: zone)
+    at = ->(day : Int32, hour : Int32, minute : Int32) { Time.local(2026, 9, day, hour, minute, location: zone) }
+    {
+      { {0, 45}, {1, 15}, {1, 45}, {2, 15} },
+      { {0, 0}, {1, 0}, {1, 0}, {2, 0} },
+      { {0, 15}, {3, 0}, {1, 15}, {4, 0} },
+      { {1, 30}, {3, 0}, {1, 30}, {3, 0} },
+    }.each do |start, finish, new_start, new_finish|
+      event = CUI::CalendarEvent.new("Night", at.call(5, *start), at.call(5, *finish))
+      expected = {at.call(6, *new_start), at.call(6, *new_finish)}
+
+      events = [event]
+      stage = Stage.open(800, 600) do |ui|
+        events = ui.week_calendar("week", saturday, events, hours: 0..10, hour_height: 40).events
+      end
+      stage.draw
+      y = 57 + start[0] * 40 + start[1] * 40 / 60 + 8
+      stage.drag({90, y}, {90 + 106, y})
+      {events[0].start, events[0].finish}.should eq(expected)
+
+      events = [event]
+      stage = Stage.open(900, 800) do |ui|
+        events = ui.month_calendar("month", saturday, events, movable: true, today: saturday).events
+      end
+      stage.draw
+      (100..400).step(4).find do |v|
+        stage.drag({700, v}, {700 + 128, v})
+        stage.draw
+        events[0].start != event.start
+      end
+      {events[0].start, events[0].finish}.should eq(expected)
+    end
+  end
 end

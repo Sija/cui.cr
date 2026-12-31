@@ -97,8 +97,12 @@ class CUI::Frame
   # Moves by the clock of *zone*, and keeps the zone of *time*.
   private def shift_time(time : Time, zone : Time::Location, days : Int32, minutes : Int32 = 0) : Time
     return time if days.zero? && minutes.zero?
-    wall = time.in(zone).to_local_in(Time::Location::UTC).shift(days: days, minutes: minutes)
-    on_clock(wall, zone).in(time.location)
+    on_clock(wall_clock(time, zone).shift(days: days, minutes: minutes), zone).in(time.location)
+  end
+
+  # What the clock of *zone* shows at *time*, as a time in UTC.
+  private def wall_clock(time : Time, zone : Time::Location) : Time
+    time.in(zone).to_local_in(Time::Location::UTC)
   end
 
   # When the clock of *zone* shows the time that *wall* has in UTC. One that the
@@ -106,7 +110,7 @@ class CUI::Frame
   # instead, which for a midnight is on the previous day.
   private def on_clock(wall : Time, zone : Time::Location) : Time
     time = wall.to_local_in(zone)
-    behind = wall - time.to_local_in(Time::Location::UTC)
+    behind = wall - wall_clock(time, zone)
     behind.positive? ? time + behind : time
   end
 
