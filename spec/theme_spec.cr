@@ -57,8 +57,25 @@ describe CUI::Style do
         expect_raises(Exception, "boom") { ui.style.with(control_md: 28) { raise "boom" } }
         expect_raises(ArgumentError) { ui.style.with(control_md: 28, text_body: -1) { } }
         {ui.style.control_md, ui.style.text_body}.should eq(before)
+        # What the block sets itself stays.
+        ui.style.with(control_md: 28) { ui.style.text_body = 20 }
+        {ui.style.control_md, ui.style.text_body}.should eq({before[0], 20})
       end
     end
+  end
+
+  it "paints what the block draws in the color" do
+    violet = CUI::Color.rgb(0x7747ff)
+    stage = Stage.open do |ui|
+      ui.style.with(:accent, violet) do
+        ui.column(width: 40, height: 40, background: :accent) { }
+      end
+      ui.column(width: 40, height: 40, background: :accent) { }
+    end
+    bitmap = stage.ctx.bitmap
+    bitmap[20, 20].should eq(violet)
+    bitmap[20, 60].should_not eq(violet)
+    bitmap[20, 60].should_not eq(bitmap[60, 60])
   end
 
   it "changes a color for a block only" do
