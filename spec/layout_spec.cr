@@ -12,6 +12,32 @@ describe CUI::Frame do
     {rect.x, rect.y, rect.w, rect.h}.should eq({20, 0, 760, 90})
   end
 
+  it "takes :grow as a size" do
+    sizes = [] of CUI::Rect
+    Stage.open(300, 200) do |ui|
+      sizes.clear
+      ui.row(id: "named", width: :grow, height: 40) { }
+      ui.row(id: "called", width: CUI.grow, height: 40) { }
+      ui.row(id: "fixed", width: 50, height: 40) { }
+      ui.column(id: "rest", width: CUI.percent(50), height: :grow) { }
+      ui.canvas("drawing", :grow, 10) { }
+      ui.skeleton(:grow)
+      ui.text("Text", width: :grow)
+      %w[named called fixed rest].each { |id| sizes << ui.rect(id) }
+    end
+    named, called, fixed, rest = sizes
+    named.w.should eq(300)
+    called.w.should eq(300)
+    fixed.w.should eq(50)
+    rest.w.should eq(150)
+    rest.h.should be > 0
+  end
+
+  it "takes :grow as the width of a column" do
+    CUI::Column.new("Name", width: :grow).should eq(CUI::Column.new("Name"))
+    CUI::Column.new("Size", width: 80).width.should eq(CUI.px(80))
+  end
+
   it "fits as many grid columns as the minimum width allows" do
     tops = [] of Float32
     stage = Stage.open(400, 300) do |ui|

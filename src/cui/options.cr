@@ -53,12 +53,8 @@ class CUI::Frame
     end
   end
 
-  private def extent(size : Size | Number?) : Size
-    case size
-    when Size   then size
-    when Number then CUI.px(size)
-    else             Size.new
-    end
+  private def extent(size : Size | Number?) : LibCUI::Size
+    size ? CUI.native_size(size) : LibCUI::Size.new
   end
 
   # Keeps an explicit zero apart from "not set", where C would use its default.
