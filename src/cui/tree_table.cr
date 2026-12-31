@@ -19,7 +19,7 @@ module CUI
   # The nodes of `Frame#tree_table`. Keep the instance across frames.
   #
   # Nodes are numbered from zero, in the order they are added, so a parallel array
-  # can hold your data.
+  # can hold your data. Add and clear them outside the block of the table.
   #
   # ```
   # tree = CUI::Tree.new
@@ -32,6 +32,7 @@ module CUI
     @root = -1
     # The last child by its parent, or by -1 at the top, as far as known.
     @last = {} of Int32 => Int32
+    @drawn = false
 
     def size : Int32
       @nodes.size
@@ -40,6 +41,7 @@ module CUI
     # Adds a node after the other children of *parent*, and returns its number. A
     # *folder* shows a chevron even without children.
     def add(name : String, parent : Int32? = nil, *, folder : Bool = false, open : Bool = false) : Int32
+      check_not_drawn
       check(parent) if parent
       index = size
       flags = 0_u32
@@ -61,6 +63,7 @@ module CUI
     end
 
     def clear : Nil
+      check_not_drawn
       @last.clear
       @nodes.clear
       @names.clear
@@ -68,21 +71,25 @@ module CUI
     end
 
     def name(node : Int32) : String
+      check(node)
       @names[node]
     end
 
     def rename(node : Int32, name : String) : Nil
+      check(node)
       @names[node] = name
     end
 
     # The parent of a node, or `nil` at the top level.
     def parent(node : Int32) : Int32?
+      check(node)
       parent = @nodes[node].parent
       parent if parent >= 0
     end
 
     # The children of a node, or the top level nodes.
     def children(node : Int32? = nil) : Array(Int32)
+      check(node) if node
       found = [] of Int32
       child = node ? @nodes[node].first_child : @root
       while child >= 0
@@ -150,7 +157,8 @@ module CUI
       check(target)
       @last.clear
       @root = LibCUI.tree_move(@nodes, size, @root, nodes, nodes.size, target, place.value)
-      set(target, LibCUI::TREE_HAS_CHILDREN, true) if place.inside?
+      moved = place.inside? && nodes.any? { |node| parent(node) == target }
+      set(target, LibCUI::TREE_HAS_CHILDREN, true) if moved
     end
 
     # :ditto:
@@ -162,12 +170,28 @@ module CUI
     getter root
 
     # :nodoc:
+    #
+    # CUI holds a pointer to the nodes until the table ends, so they must not move.
+    def draw(&)
+      outer, @drawn = @drawn, true
+      begin
+        yield
+      ensure
+        @drawn = outer
+      end
+    end
+
+    # :nodoc:
     def to_unsafe
       @nodes.to_unsafe
     end
 
     private def last_child(parent : Int32?) : Int32?
       @last[parent || -1]? || children(parent).last?
+    end
+
+    private def check_not_drawn : Nil
+      raise Error.new("Cannot add or clear nodes while the tree is drawn") if @drawn
     end
 
     private def check(node) : Nil
@@ -179,6 +203,7 @@ module CUI
     end
 
     private def flag?(node, flag) : Bool
+      check(node)
       @nodes[node].flags.bits_set?(flag)
     end
 
@@ -242,13 +267,17 @@ class CUI::Frame
       user.as(TreeCallbacks).can_drop?(target, TreePlace.new(place))
     }
     opts.sort = sort.to_unsafe if sort
-    LibCUI.tree_table_begin_ex(self, id, grid_columns(columns), columns.size, tree, tree.size, pointerof(opts))
-    begin
-      while (node = LibCUI.tree_table_row(self)) >= 0
-        yield node
+    entries = grid_columns(columns)
+    events = tree.draw do
+      LibCUI.tree_table_begin_ex(self, id, entries, columns.size, tree, tree.size, pointerof(opts))
+      begin
+        while (node = LibCUI.tree_table_row(self)) >= 0
+          yield node
+        end
+      ensure
+        ended = LibCUI.tree_table_end(self)
       end
-    ensure
-      events = LibCUI.tree_table_end(self)
+      ended
     end
     callbacks.error.try { |error| raise error }
     tree_events(position, events)

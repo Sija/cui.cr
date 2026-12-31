@@ -58,6 +58,35 @@ describe CUI::Frame do
     result.try(&.lines).should eq(75)
   end
 
+  it "keeps the names of covered files" do
+    final = {80, "failed in 12 of 340 steps, see the log for the details of each"}
+    pixels = [[{70, "ok"}, {80, "ok"}, final], [final]].map do |states|
+      hit, note = states.first
+      stage = Stage.open(700, 260) do |ui|
+        ui.list_item("Build", subtitle: note)
+        # New strings on every frame.
+        ui.coverage("coverage", {"layout" => hit, "render" => 40}.map { |name, lines| CUI::CoverageFile.new("src/#{name}.cr", 100, lines) })
+        GC.collect
+      end
+      states.each do |state|
+        hit, note = state
+        stage.draw
+      end
+      stage.ctx.pixels
+    end
+    (pixels[0] == pixels[1]).should be_true
+  end
+
+  it "keeps the names of covered files when an option is invalid" do
+    CUI::Context.new(700, 260).frame do |ui|
+      ui.coverage("coverage", [CUI::CoverageFile.new("src/layout.cr", 100, 70)])
+      expect_raises(ArgumentError) do
+        ui.coverage("coverage", [CUI::CoverageFile.new("src/render.cr", 100, 70)], low: -1)
+      end
+      CUI::FrameState[ui.to_unsafe].@texts.values.should eq([["src/layout.cr"]])
+    end
+  end
+
   it "blames lines" do
     commits = [CUI::BlameCommit.new("abcdef1234", "Ada", "Start", Time.utc(2025, 1, 1))]
     blame = CUI::Blame.new(["# a", "puts 1"], [0, 0], commits, language: "crystal")

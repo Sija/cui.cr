@@ -162,6 +162,41 @@ describe CUI::Tree do
     expect_raises(Exception, "boom") { stage.drag({100, 60}, {100, 120}) }
   end
 
+  it "marks no folder when nothing moves" do
+    tree = CUI::Tree.new
+    top = tree.add("top")
+    child = tree.add("child", top)
+    tree.move([child], child, :inside)
+    tree.move([top], child, :inside)
+    tree.move([] of Int32, child, :inside)
+    tree.folder?(child).should be_false
+    tree.children(top).should eq([child])
+  end
+
+  it "rejects unknown nodes" do
+    tree = CUI::Tree.new
+    tree.add("top")
+    {-1, 1}.each do |node|
+      expect_raises(IndexError) { tree.name(node) }
+      expect_raises(IndexError) { tree.rename(node, "x") }
+      expect_raises(IndexError) { tree.parent(node) }
+      expect_raises(IndexError) { tree.children(node) }
+      expect_raises(IndexError) { tree.folder?(node) }
+      expect_raises(IndexError) { tree.open?(node) }
+      expect_raises(IndexError) { tree.selected?(node) }
+    end
+  end
+
+  it "cannot grow or clear while it is drawn" do
+    tree = CUI::Tree.new
+    tree.add("top")
+    ctx = CUI::Context.new(400, 300)
+    expect_raises(CUI::Error, "drawn") { ctx.frame(&.tree_table("files", COLUMNS, tree, height: 200) { tree.add("x") }) }
+    expect_raises(CUI::Error, "drawn") { ctx.frame(&.tree_table("files", COLUMNS, tree, height: 200) { tree.clear }) }
+    tree.size.should eq(1)
+    tree.add("after").should eq(1)
+  end
+
   it "appends to children after a sort and a move" do
     tree = CUI::Tree.new
     top = tree.add("top")

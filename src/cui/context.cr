@@ -109,19 +109,20 @@ module CUI
       @active = true
       failed = false
       begin
-        result = Frame.draw(@handle) { |ui| yield ui }
+        Frame.draw(@handle) { |ui| yield ui }
       rescue error
         failed = true
         raise error
       ensure
-        LibCUI.end_frame(@handle)
-        @active = false
-        @rendered = true
-        # The error of the frame comes first.
-        @state.try(&.finish(failed: true)) if failed
+        # An error raised here after a `break` out of the block runs this again.
+        if @active
+          LibCUI.end_frame(@handle)
+          @active = false
+          @rendered = true
+          # The error of the frame comes first.
+          @state.try(&.finish(failed: failed))
+        end
       end
-      @state.try(&.finish)
-      result
     end
 
     # A new RGBA buffer, independent of subsequent frames and context lifetime.
