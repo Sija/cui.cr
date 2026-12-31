@@ -1212,7 +1212,7 @@
     github: Sija/cui.cr</code></pre>
 </li>
 <li>
-<p>Install Git, CMake, a C compiler and platform development headers (X11 and OpenGL on Linux; Xcode command line tools on macOS). Run <code>shards install</code>. The postinstall script fetches the source of CUI, at a pinned commit after 1.6.0, and builds a static library. No system CUI installation is required.</p>
+<p>Install Git, CMake, a C compiler and platform development headers (X11 and OpenGL on Linux; Xcode command line tools on macOS). Run <code>shards install</code>. The postinstall script fetches the source of CUI, at a pinned commit after 1.6.0, and builds a static library. No system CUI installation is required. <code>shards prune</code> deletes that source and library, since they are not shards: run <code>sh lib/cui/tools/build.sh</code> to get them back.</p>
 </li>
 </ol>
 <h2><a id="usage" class="anchor" href="#usage">
