@@ -132,6 +132,11 @@ module CUI
   end
 end
 
+lib LibCUI
+  # Only in the source of CUI, not in its headers.
+  fun hash = cui__hash(data : Void*, size : LibC::SizeT, seed : UInt32) : UInt32
+end
+
 class CUI::Frame
   # Shows markdown as native content: headings, lists, tasks, tables, quotes,
   # links and highlighted code. HTML shows as plain text.
@@ -152,6 +157,24 @@ class CUI::Frame
       size: size.to_f32, color: paint(color), streaming: streaming, compact: compact)
     # CUI paints from the text itself when the frame ends.
     MarkdownResult.new(LibCUI.markdown_ex(self, id, LibCUI.frame_strdup(self, content), pointerof(opts)))
+  end
+
+  # The area of a link in the `#markdown` called *id* in the current scope, from
+  # the latest finished layout. *index* counts its links from zero. Empty when there
+  # is no such link. One over several lines has the area of its last line.
+  #
+  # ```
+  # ui.markdown("notes", "See [the guide](https://example.com).")
+  # area = ui.markdown_link_rect("notes", 0)
+  # ```
+  def markdown_link_rect(id : String, index : Int32) : Rect
+    markdown_link_rect(self.id(id), index)
+  end
+
+  # The same for the id of a `#markdown`.
+  def markdown_link_rect(id : Id, index : Int32) : Rect
+    # As `md_link_id` of CUI makes it.
+    rect(LibCUI.hash(pointerof(index), LibC::SizeT.new(sizeof(Int32)), id ^ 0x3D11A_u32))
   end
 
   # Highlighted code with a copy button. *language* is `"c"`, `"cpp"`, `"js"`,
