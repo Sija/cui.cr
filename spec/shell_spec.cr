@@ -181,6 +181,7 @@ describe CUI::Frame do
     end
     count.should eq(Int32::MAX)
     count = Int32::MAX - 1000
+    seen.clear
     stage.drag({200, 15}, {5000, 15})
     seen.min.should be >= Int32::MAX - 1000
     seen.max.should be > Int32::MAX - 1000
