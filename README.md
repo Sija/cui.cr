@@ -20,6 +20,7 @@ Crystal views and bindings for [CUI](https://github.com/yappologistic/CUI), an i
 require "cui"
 
 count = 0
+
 CUI.run("Counter", width: 360, height: 200) do |frame, window|
   frame.column(pad: 16, gap: 8) do
     frame.heading("Count: #{count}")
@@ -36,6 +37,7 @@ Buttons return activation. Controls such as `checkbox`, `slider`, `select` and `
 ```crystal
 name = CUI::TextBuffer.new(capacity: 80)
 enabled = true
+
 CUI::Context.open(320, 180) do |ctx|
   ctx.frame do |frame|
     frame.input("name", name, placeholder: "Name")
@@ -86,7 +88,7 @@ Options take symbols, such as `variant: :primary`, `icon: :trash2` or `color: :d
 ```crystal
 priority = ui.segmented("priority", priority) # an enum: UpNext shows as "Up next"
 country = ui.select("country", countries, country, placeholder: "Pick one", &.name)
-index = ui.tabs("pages", ["General", "Billing"], index)
+index = ui.tabs("pages", %w[General Billing], index)
 ```
 
 ### Dialogs and other things that open
@@ -95,6 +97,7 @@ Keep a `CUI::Disclosure` for the open state, and call the widget on every frame.
 
 ```crystal
 confirm = CUI::Disclosure.new
+
 CUI.run("Projects") do |ui|
   ui.button("Delete") { confirm.open }
   ui.dialog("Delete project?", confirm, description: "This cannot be undone.") do
@@ -111,8 +114,12 @@ end
 Clicks on the headers update the `CUI::TableSort`, and you sort the rows. The third click on a header clears the sorting (`sort.column` is `nil`), unless you pass `clearable: false`.
 
 ```crystal
-columns = [CUI::Column.new("Name", sortable: true), CUI::Column.new("Total", width: 100, align: :end)]
+columns = [
+  CUI::Column.new("Name", sortable: true),
+  CUI::Column.new("Total", width: 100, align: :end),
+]
 sort = CUI::TableSort.new(0)
+
 ui.table("orders", columns, sort: sort) do
   orders.each do |order|
     ui.table_row do
@@ -172,6 +179,7 @@ Frames come with input and animations. For a clock, call `ui.redraw_in(1.second)
 workers = Fiber::ExecutionContext::Parallel.new("workers", 2)
 results = Channel(String).new(8)
 report = "Not built yet"
+
 CUI.run("Report") do |ui, window|
   # Calls of `wake` before a frame share it, so take all results.
   loop do
@@ -182,9 +190,14 @@ CUI.run("Report") do |ui, window|
       break
     end
   end
+
   ui.text(report)
+
   if ui.button("Build")
-    workers.spawn { results.send(build_report); window.wake }
+    workers.spawn do
+      results.send(build_report)
+      window.wake
+    end
   end
 end
 ```
@@ -206,6 +219,7 @@ Use `frame.build` for nested layouts. It runs immediately and returns the last e
 require "cui"
 
 name = CUI::TextBuffer.new
+
 CUI.run("Profile") do |frame, window|
   frame.build do
     column(pad: 24, gap: 8) do
