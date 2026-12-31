@@ -148,6 +148,16 @@ describe CUI do
     CUI.diff("", "").should be_empty
   end
 
+  it "shows small JSON with a huge limit" do
+    CUI::Context.new.frame do |ui|
+      ui.json_view("json", %([1, [2], {"a": null}]), max_nodes: Int32::MAX).should be_true
+      ui.json_view("flat", "[1,2,3,4]", max_nodes: 5).should be_true
+      ui.json_view("large", "[1,2,3,4]", max_nodes: 4).should be_false
+      ui.json_view("one", "1", max_nodes: Int32::MAX).should be_true
+      ui.json_view("empty", "", max_nodes: Int32::MAX).should be_false
+    end
+  end
+
   it "rejects what the widgets cannot show" do
     CUI::Context.new.frame do |ui|
       expect_raises(ArgumentError) { ui.json_view("json", "{}", depth: 0) }

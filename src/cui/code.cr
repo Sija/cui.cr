@@ -184,8 +184,10 @@ class CUI::Frame
   def json_view(id : String, json : String, *, depth : Int32 = 2, max_height : Number = 0,
                 max_nodes : Int32 = 4096, plain : Bool = false) : Bool
     raise ArgumentError.new("Expected a positive depth") unless depth > 0
+    # CUI allocates all of them, and each value takes at least a byte of the text.
+    limit = Math.min(positive(max_nodes), json.bytesize + 1)
     opts = LibCUI::JsonOpts.new(expand_depth: depth, max_height: max_height.to_f32,
-      max_nodes: positive(max_nodes), plain: plain)
+      max_nodes: limit, plain: plain)
     LibCUI.json_view_ex(self, id, json, pointerof(opts))
   end
 

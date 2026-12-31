@@ -201,9 +201,10 @@ class CUI::Frame
 
   # A small progress bar, from 0 to 1. `nil` shows that the end is unknown.
   def status_bar_progress(value : Number?, *, label : String? = nil, width : Number = 0) : Nil
+    fraction = value ? unit_fraction(value) : 0_f32
     opts = LibCUI::StatusProgressOpts.new(indeterminate: value.nil?, width: width.to_f32)
     opts.label = cstr(label)
-    LibCUI.status_bar_progress_ex(self, (value || 0).to_f32, pointerof(opts))
+    LibCUI.status_bar_progress_ex(self, fraction, pointerof(opts))
   end
 
   def status_bar_spacer : Nil
@@ -349,6 +350,10 @@ class CUI::Frame
     yield self if LibCUI.inspector_group(self, title, nil)
   end
 
+  # The least and the greatest `Int32` that a `Float32` can hold.
+  private INT_MIN = -2147483648_f32
+  private INT_MAX =  2147483520_f32
+
   # A row that edits a number: drag it, type or use the arrow keys. Returns the
   # updated value. *bounds* is inclusive.
   def prop(label : String, value : Float32 | Float64, bounds : Range? = nil, *, step : Number = 0,
@@ -360,10 +365,16 @@ class CUI::Frame
     current == original ? value : value.class.new(current)
   end
 
-  # :ditto:
+  # A row that edits a whole number, as above. CUI edits it as a `Float32`, so one
+  # beyond 16 777 216 moves in steps of more than 1.
   def prop(label : String, value : Int32, bounds : Range? = nil, *, step : Int32 = 1,
            suffix : String? = nil, tooltip : String? = nil, disabled : Bool = false) : Int32
     opts = prop_options(tooltip, disabled, bounds, step, nil, suffix)
+    # CUI edits the value as a float, and rounding a bound up would overflow it.
+    opts.min = opts.min.clamp(INT_MIN, INT_MAX)
+    opts.max = opts.max.clamp(INT_MIN, INT_MAX)
+    # Equal ones would count as "not set".
+    raise ArgumentError.new("Expected bounds within Int32 that a Float32 can tell apart") if bounds && opts.min == opts.max
     LibCUI.prop_int_ex(self, label, pointerof(value), pointerof(opts))
     value
   end

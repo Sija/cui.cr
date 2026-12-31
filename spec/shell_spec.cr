@@ -164,4 +164,33 @@ describe CUI::Frame do
     visible.should be_true
     expect_raises(ArgumentError) { stage.ctx.frame(&.prop("Bad", 1.0, 0..1, format: "%s")) }
   end
+
+  it "rejects a progress out of range in a status bar" do
+    ctx = CUI::Context.new
+    {-0.1, 5, Float64::NAN}.each do |value|
+      expect_raises(ArgumentError) { ctx.frame(&.status_bar("status", &.status_bar_progress(value))) }
+    end
+  end
+
+  it "keeps a whole number within the range of its type" do
+    count = Int32::MAX
+    seen = [] of Int32
+    stage = Stage.open(400, 200) do |ui|
+      ui.inspector("numbers") { count = ui.prop("Count", count, 0..Int32::MAX) }
+      seen << count
+    end
+    count.should eq(Int32::MAX)
+    count = Int32::MAX - 1000
+    seen.clear
+    stage.drag({200, 15}, {5000, 15})
+    seen.min.should be >= Int32::MAX - 1000
+    seen.max.should be > Int32::MAX - 1000
+  end
+
+  it "rejects bounds that no whole number of its type can reach" do
+    stage = Stage.open(400, 200) { }
+    [3_000_000_000..4_000_000_000, -5_000_000_000..-3_000_000_000].each do |bounds|
+      expect_raises(ArgumentError) { stage.ctx.frame(&.inspector("numbers", &.prop("Count", 1, bounds))) }
+    end
+  end
 end
