@@ -147,6 +147,17 @@ end
 picked = true if area.clicked
 ```
 
+### Style
+
+`ui.style` holds the sizes and colors of the theme. Set them for good, or for a block:
+
+```crystal
+ui.style.radius_control = 18
+ui.style.with(control_md: 28, text_body: 12) { ui.button("Small") }
+```
+
+What a widget looks up only when the frame is painted stays as it was outside the block. These are the colors of checkboxes, switches, radio buttons, sliders, charts and canvases, and some sizes of charts.
+
 ## Window
 
 `CUI.run` takes the size, theme, accent and more. The block's second argument is the `CUI::Window`, with the title, size, state, file dialogs and screenshots. Save `window.placement` and pass it back as `placement:` to reopen a window where it was.

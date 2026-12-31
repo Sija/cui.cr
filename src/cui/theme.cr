@@ -4,6 +4,9 @@ module CUI
   #
   # Changing the theme mode or accent rebuilds the colors and keeps the rest.
   struct Style
+    private SIZES = %w[radius_control radius_panel radius_surface control_sm control_md control_lg
+      text_xs text_sm text_body text_lg font_scale spacing motion]
+
     # :nodoc:
     def initialize(@frame : Frame)
     end
@@ -46,6 +49,57 @@ module CUI
       raise ArgumentError.new("Invalid token") if token.none? || token.count?
       colors = pointerof(theme.value.@colors).as(LibCUI::Color*)
       colors[token.value] = color.to_unsafe
+    end
+
+    {% begin %}
+      # Changes sizes for what the block draws, and puts the old ones back.
+      #
+      # Charts and some other widgets look up a few of their sizes, such as those of
+      # texts, only when the frame is painted. They get the old ones.
+      #
+      # ```
+      # ui.style.with(control_md: 28, text_body: 12) { toolbar(ui) }
+      # ```
+      def with(*, {% for size in SIZES %} {{ size.id }} : Number? = nil, {% end %} &)
+        {% for size in SIZES %}
+          old_{{ size.id }} = self.{{ size.id }}
+        {% end %}
+        begin
+          {% for size in SIZES %}
+            self.{{ size.id }} = {{ size.id }} if {{ size.id }}
+          {% end %}
+          yield
+        ensure
+          {% for size in SIZES %}
+            self.{{ size.id }} = old_{{ size.id }} if {{ size.id }}
+          {% end %}
+        end
+      end
+    {% end %}
+
+    # Changes the color of a token for what the block draws, and puts the old one
+    # back. Yields the old one.
+    #
+    # It reaches texts, icons, buttons and backgrounds. Checkboxes, switches, radio
+    # buttons, sliders, charts and `Frame#canvas` look up colors only when the frame is
+    # painted, and get the old one. Set it for the whole frame to change those, or
+    # look it up in the block to use it in a canvas:
+    #
+    # ```
+    # ui.style.with(:accent, violet) do
+    #   ui.text("Violet", color: :accent)
+    #   color = ui.style[:accent]
+    #   ui.canvas("dot", 8, 8) { |canvas, area| canvas.rect(area, color) }
+    # end
+    # ```
+    def with(token : Token, color : Color, &)
+      old = self[token]
+      self[token] = color
+      begin
+        yield old
+      ensure
+        self[token] = old
+      end
     end
 
     private def theme : LibCUI::Theme*
