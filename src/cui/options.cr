@@ -28,9 +28,11 @@ class CUI::Frame
   end
 
   # The name of an enum member as a label, such as "In review" for `InReview`.
-  # Members have theirs written at compile time.
+  # Members have theirs written at compile time, unless the enum has its own `to_s`.
   private def member_label(member : T) : String forall T
-    {% begin %}
+    {% if T.methods.any? { |method| method.name == "to_s" } %}
+      member.to_s.underscore.tr("_", " ").capitalize
+    {% else %}
       case member
       {% for name in T.constants %}
         when T::{{ name }} then {{ name.stringify.underscore.gsub(/_/, " ").capitalize }}
