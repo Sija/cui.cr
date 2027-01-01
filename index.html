@@ -1228,6 +1228,7 @@
 <pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;cui&quot;</span>
 
 count <span class="o">=</span> <span class="n">0</span>
+
 <span class="t">CUI</span>.run(<span class="s">&quot;Counter&quot;</span>, width: <span class="n">360</span>, height: <span class="n">200</span>) <span class="k">do</span> <span class="o">|</span>frame, window<span class="o">|</span>
   frame.column(pad: <span class="n">16</span>, gap: <span class="n">8</span>) <span class="k">do</span>
     frame.heading(<span class="s">&quot;Count: </span><span class="i">#{</span>count<span class="i">}</span><span class="s">&quot;</span>)
@@ -1239,6 +1240,7 @@ count <span class="o">=</span> <span class="n">0</span>
 <p>Buttons return activation. Controls such as <code>checkbox</code>, <code>slider</code>, <code>select</code> and <code>tabs</code> take a value and return the updated one: assign it back to your model. <code>input</code> edits a reusable <code><a href="CUI/TextBuffer.html">CUI::TextBuffer</a></code> and returns flags such as <code>changed?</code> and <code>submitted?</code>. Buffer capacity counts UTF-8 bytes.</p>
 <pre><code class="language-crystal">name <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TextBuffer</span>.new(capacity: <span class="n">80</span>)
 enabled <span class="o">=</span> <span class="n">true</span>
+
 <span class="t">CUI</span><span class="t">::</span><span class="t">Context</span>.open(<span class="n">320</span>, <span class="n">180</span>) <span class="k">do</span> <span class="o">|</span>ctx<span class="o">|</span>
   ctx.frame <span class="k">do</span> <span class="o">|</span>frame<span class="o">|</span>
     frame.input(<span class="s">&quot;name&quot;</span>, name, placeholder: <span class="s">&quot;Name&quot;</span>)
@@ -1288,7 +1290,7 @@ enabled <span class="o">=</span> <span class="n">true</span>
 <p><code>select</code>, <code>tabs</code>, <code>segmented</code> and <code>radio_group</code> choose an index, an item of a list, or an enum member. <code>select</code> and <code>radio_group</code> also accept <code>nil</code> for &quot;nothing chosen yet&quot;.</p>
 <pre><code class="language-crystal">priority <span class="o">=</span> ui.segmented(<span class="s">&quot;priority&quot;</span>, priority) <span class="c"># an enum: UpNext shows as &quot;Up next&quot;</span>
 country <span class="o">=</span> ui.<span class="k">select</span>(<span class="s">&quot;country&quot;</span>, countries, country, placeholder: <span class="s">&quot;Pick one&quot;</span>, <span class="o">&amp;</span>.name)
-index <span class="o">=</span> ui.tabs(<span class="s">&quot;pages&quot;</span>, [<span class="s">&quot;General&quot;</span>, <span class="s">&quot;Billing&quot;</span>], index)</code></pre>
+index <span class="o">=</span> ui.tabs(<span class="s">&quot;pages&quot;</span>, <span class="s">%w[General Billing]</span>, index)</code></pre>
 <h3><a id="dialogs-and-other-things-that-open" class="anchor" href="#dialogs-and-other-things-that-open">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -1296,6 +1298,7 @@ index <span class="o">=</span> ui.tabs(<span class="s">&quot;pages&quot;</span>,
 </a>Dialogs and other things that open</h3>
 <p>Keep a <code><a href="CUI/Disclosure.html">CUI::Disclosure</a></code> for the open state, and call the widget on every frame. Its block runs only while it is on screen.</p>
 <pre><code class="language-crystal">confirm <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">Disclosure</span>.new
+
 <span class="t">CUI</span>.run(<span class="s">&quot;Projects&quot;</span>) <span class="k">do</span> <span class="o">|</span>ui<span class="o">|</span>
   ui.button(<span class="s">&quot;Delete&quot;</span>) { confirm.open }
   ui.dialog(<span class="s">&quot;Delete project?&quot;</span>, confirm, description: <span class="s">&quot;This cannot be undone.&quot;</span>) <span class="k">do</span>
@@ -1311,8 +1314,12 @@ index <span class="o">=</span> ui.tabs(<span class="s">&quot;pages&quot;</span>,
   </svg>
 </a>Tables</h3>
 <p>Clicks on the headers update the <code><a href="CUI/TableSort.html">CUI::TableSort</a></code>, and you sort the rows. The third click on a header clears the sorting (<code>sort.column</code> is <code>nil</code>), unless you pass <code>clearable: false</code>.</p>
-<pre><code class="language-crystal">columns <span class="o">=</span> [<span class="t">CUI</span><span class="t">::</span><span class="t">Column</span>.new(<span class="s">&quot;Name&quot;</span>, sortable: <span class="n">true</span>), <span class="t">CUI</span><span class="t">::</span><span class="t">Column</span>.new(<span class="s">&quot;Total&quot;</span>, width: <span class="n">100</span>, align: <span class="n">:end</span>)]
+<pre><code class="language-crystal">columns <span class="o">=</span> [
+  <span class="t">CUI</span><span class="t">::</span><span class="t">Column</span>.new(<span class="s">&quot;Name&quot;</span>, sortable: <span class="n">true</span>),
+  <span class="t">CUI</span><span class="t">::</span><span class="t">Column</span>.new(<span class="s">&quot;Total&quot;</span>, width: <span class="n">100</span>, align: <span class="n">:end</span>),
+]
 sort <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TableSort</span>.new(<span class="n">0</span>)
+
 ui.table(<span class="s">&quot;orders&quot;</span>, columns, sort: sort) <span class="k">do</span>
   orders.each <span class="k">do</span> <span class="o">|</span>order<span class="o">|</span>
     ui.table_row <span class="k">do</span>
@@ -1364,6 +1371,7 @@ ui.style.<span class="k">with</span>(control_md: <span class="n">28</span>, text
 <pre><code class="language-crystal">workers <span class="o">=</span> <span class="t">Fiber</span><span class="t">::</span><span class="t">ExecutionContext</span><span class="t">::</span><span class="t">Parallel</span>.new(<span class="s">&quot;workers&quot;</span>, <span class="n">2</span>)
 results <span class="o">=</span> <span class="t">Channel</span>(<span class="t">String</span>).new(<span class="n">8</span>)
 report <span class="o">=</span> <span class="s">&quot;Not built yet&quot;</span>
+
 <span class="t">CUI</span>.run(<span class="s">&quot;Report&quot;</span>) <span class="k">do</span> <span class="o">|</span>ui, window<span class="o">|</span>
   <span class="c"># Calls of `wake` before a frame share it, so take all results.</span>
   loop <span class="k">do</span>
@@ -1374,9 +1382,14 @@ report <span class="o">=</span> <span class="s">&quot;Not built yet&quot;</span>
       <span class="k">break</span>
     <span class="k">end</span>
   <span class="k">end</span>
+
   ui.text(report)
+
   <span class="k">if</span> ui.button(<span class="s">&quot;Build&quot;</span>)
-    workers.spawn { results.send(build_report); window.wake }
+    workers.spawn <span class="k">do</span>
+      results.send(build_report)
+      window.wake
+    <span class="k">end</span>
   <span class="k">end</span>
 <span class="k">end</span></code></pre>
 <p>A window cannot change threads, but since 1.21 Crystal can continue a program on another thread after a slow file open or DNS lookup. <code>require &quot;cui&quot;</code> prevents that for the main thread, and such calls block the window until they return. How it does so depends on Crystal:</p>
@@ -1395,6 +1408,7 @@ report <span class="o">=</span> <span class="s">&quot;Not built yet&quot;</span>
 <pre><code class="language-crystal"><span class="k">require</span> <span class="s">&quot;cui&quot;</span>
 
 name <span class="o">=</span> <span class="t">CUI</span><span class="t">::</span><span class="t">TextBuffer</span>.new
+
 <span class="t">CUI</span>.run(<span class="s">&quot;Profile&quot;</span>) <span class="k">do</span> <span class="o">|</span>frame, window<span class="o">|</span>
   frame.build <span class="k">do</span>
     column(pad: <span class="n">24</span>, gap: <span class="n">8</span>) <span class="k">do</span>
